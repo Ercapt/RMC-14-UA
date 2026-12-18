@@ -1,0 +1,63 @@
+- type: entity
+  id: MRTrench
+  name: траншея
+  description: Це траншея. Найкращий військовий винахід за останні 1000 років. Ймовірно це друге, що ви побачите у війську... Першим буде лопата.
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _Mriya/Structures/Misc/Trenches/dirt.rsi
+    layers:
+    - state: dirt_c
+      map: [ "trench" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.TrenchVisuals.State:
+        trench:
+          dirt_c: { state: dirt_c }
+          dirt_n: { state: dirt_n }
+          dirt_e: { state: dirt_e }
+          dirt_w: { state: dirt_w }
+          dirt_s: { state: dirt_s }
+          dirt_en: { state: dirt_en }
+          dirt_wn: { state: dirt_wn }
+          dirt_se: { state: dirt_se }
+          dirt_sw: { state: dirt_sw }
+          dirt_nwe: { state: dirt_nwe }
+          dirt_sen: { state: dirt_sen }
+          dirt_swe: { state: dirt_swe }
+          dirt_swn: { state: dirt_swn }
+          dirt_wsen: { state: dirt_wsen }
+          dirt_ew: { state: dirt_ew }
+          dirt_sn: { state: dirt_sn }
+  - type: Climbable
+    delay: 1
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Trench
+
+- type: entity
+  id: MRTrenchBarrier
+  name: невидима стіна траншеї
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      trenchBarrier:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.04,0.5,0.04"
+        hard: true
+        mask:
+        - MobMask
+        layer:
+        - MidImpassable
+  - type: TrenchBarrier

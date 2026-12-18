@@ -63,7 +63,7 @@ public sealed class BarricadeSystem : EntitySystem
 
     private void OnAfterInteract(Entity<EntrenchingToolComponent> tool, ref AfterInteractEvent args)
     {
-        if (!args.CanReach)
+        if (args.Handled || !args.CanReach) //Mriya. Якщо взаємодію вже оброблено - не починаємо будівництво барикади.
             return;
 
         if (HasComp<BarricadeSandbagComponent>(args.Target))

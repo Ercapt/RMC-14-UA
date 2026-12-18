@@ -1,0 +1,33 @@
+light_mode unshaded;
+
+uniform sampler2D occlusion_mask;
+uniform highp vec4 occlusion_mask_uv_rect;
+uniform highp vec2 trench_origin;
+uniform highp vec2 sprite_min;
+uniform highp vec2 sprite_size;
+uniform highp float sprite_rotation;
+
+void fragment()
+{
+    highp vec4 tex = zTexture(UV);
+    if (tex.a == 0.0)
+        discard;
+
+    highp vec2 sprite_position = sprite_min + UV * sprite_size;
+    highp float sine = sin(sprite_rotation);
+    highp float cosine = cos(sprite_rotation);
+    highp vec2 rotated_position = vec2(
+        cosine * sprite_position.x - sine * sprite_position.y,
+        sine * sprite_position.x + cosine * sprite_position.y);
+    highp vec2 mask_uv = trench_origin + rotated_position + vec2(0.5);
+
+    if (mask_uv.x >= 0.0 && mask_uv.x <= 1.0 && mask_uv.y >= 0.0 && mask_uv.y <= 1.0)
+    {
+        highp vec2 atlas_uv = occlusion_mask_uv_rect.xy + mask_uv * occlusion_mask_uv_rect.zw;
+        highp vec4 mask = zTextureSpec(occlusion_mask, atlas_uv);
+        if (mask.r > 0.5)
+            discard;
+    }
+
+    COLOR = tex;
+}

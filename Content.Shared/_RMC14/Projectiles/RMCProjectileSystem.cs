@@ -1,7 +1,9 @@
 using System.Numerics;
+using Content.Shared._Mriya.Entrenching; // Mriya. Траншеї впливають на точність пострілу
 using Content.Shared._RMC14.Evasion;
 using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Projectile; // Mriya. Плювки не у штрафу траншеї
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Systems;
@@ -28,6 +30,7 @@ public sealed class RMCProjectileSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
     [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
+    [Dependency] private readonly TrenchSystem _trench = default!; // Mriya. Траншеї дають додатковий захист
 
     public override void Initialize()
     {
@@ -179,6 +182,10 @@ public sealed class RMCProjectileSystem : EntitySystem
 
             accuracy -= evasionComponent.ModifiedEvasion;
 
+            // Mriya start. Зменшуємо точність стрільби по цілі у траншеї.
+            if (!HasComp<XenoProjectileComponent>(projectile.Owner))
+                accuracy -= _trench.GetAccuracyPenalty(args.OtherEntity);
+            // Mriya end
             accuracy = accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
 
             var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(args.OtherEntity).Id).NextFloat(0f, 100f);

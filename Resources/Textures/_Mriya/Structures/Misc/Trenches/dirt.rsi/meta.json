@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created by Roct for Mriya.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "dirt_c"
+    },
+    {
+      "name": "dirt_n"
+    },
+    {
+      "name": "dirt_e"
+    },
+    {
+      "name": "dirt_w"
+    },
+    {
+      "name": "dirt_s"
+    },
+    {
+      "name": "dirt_en"
+    },
+    {
+      "name": "dirt_wn"
+    },
+    {
+      "name": "dirt_se"
+    },
+    {
+      "name": "dirt_sw"
+    },
+    {
+      "name": "dirt_nwe"
+    },
+    {
+      "name": "dirt_sen"
+    },
+    {
+      "name": "dirt_swe"
+    },
+    {
+      "name": "dirt_swn"
+    },
+    {
+      "name": "dirt_sn"
+    },
+    {
+      "name": "dirt_wsen"
+    },
+    {
+      "name": "dirt_ew"
+    }
+  ]
+}
