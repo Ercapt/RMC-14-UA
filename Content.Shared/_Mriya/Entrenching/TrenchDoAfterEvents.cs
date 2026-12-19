@@ -27,3 +27,15 @@ public sealed partial class TrenchFillDoAfterEvent : SimpleDoAfterEvent
         Coordinates = coordinates;
     }
 }
+
+[Serializable, NetSerializable]
+public sealed partial class TrenchPrepareGrassDoAfterEvent : SimpleDoAfterEvent
+{
+    [DataField(required: true)]
+    public NetCoordinates Coordinates;
+
+    public TrenchPrepareGrassDoAfterEvent(NetCoordinates coordinates)
+    {
+        Coordinates = coordinates;
+    }
+}

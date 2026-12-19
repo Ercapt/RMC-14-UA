@@ -29,6 +29,12 @@ public sealed class TrenchSystem : EntitySystem
     private static readonly EntProtoId TrenchPrototype = "MRTrench";
     private static readonly TimeSpan DigDelay = TimeSpan.FromSeconds(6);
     private static readonly TimeSpan FillDelay = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan PrepareGrassDelay = TimeSpan.FromSeconds(6);
+
+    private const string MattedGrassId = "CMPlanetMattedGrass";
+    private const string MattedGrass2Id = "CMPlanetMattedGrass2";
+    private const string MattedGrass3Id = "CMPlanetMattedGrass3";
+    private const string MattedGrass4Id = "CMPlanetMattedGrass4";
     private static readonly SoundSpecifier DigSound = new SoundCollectionSpecifier("CMEntrenchingThud", AudioParams.Default.WithVolume(-3));
     private static readonly SoundSpecifier FillSound = new SoundCollectionSpecifier("CMEntrenchingRustle", AudioParams.Default.WithVolume(-6));
 
@@ -87,6 +93,7 @@ public sealed class TrenchSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     private static readonly EntProtoId TrenchBarrierPrototype = "MRTrenchBarrier";
     private readonly Dictionary<EntityUid, HashSet<EntityUid>> _barriersByTrench = [];
@@ -103,6 +110,7 @@ public sealed class TrenchSystem : EntitySystem
         SubscribeLocalEvent<ShovelComponent, AfterInteractEvent>(OnShovelAfterInteract, before: [typeof(BarricadeSystem)]);
         SubscribeLocalEvent<ShovelComponent, TrenchDigDoAfterEvent>(OnDigComplete);
         SubscribeLocalEvent<ShovelComponent, TrenchFillDoAfterEvent>(OnFillComplete);
+        SubscribeLocalEvent<ShovelComponent, TrenchPrepareGrassDoAfterEvent>(OnPrepareGrassComplete);
 
         SubscribeLocalEvent<TrenchBarrierComponent, PreventCollideEvent>(OnBarrierPreventCollide);
         SubscribeLocalEvent<ClimbingComponent, StartClimbEvent>(OnStartClimb);
@@ -188,6 +196,13 @@ public sealed class TrenchSystem : EntitySystem
         if (!CanDig(tool, args.User, args.ClickLocation))
             return;
 
+        if (TryGetTileRef(args.ClickLocation, out var tileRef) && IsUnpreparedMattedGrass(tileRef.Value))
+        {
+            StartPreparingGrass(tool, args.User, args.ClickLocation);
+            args.Handled = true;
+            return;
+        }
+
         StartDigging(tool, args.User, args.ClickLocation);
         args.Handled = true;
     }
@@ -196,6 +211,25 @@ public sealed class TrenchSystem : EntitySystem
     {
         var ev = new TrenchDigDoAfterEvent(GetNetCoordinates(coordinates));
         var doAfter = new DoAfterArgs(EntityManager, user, DigDelay / Math.Max(tool.Comp.SpeedModifier, 0.01f), ev, tool, used: tool)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = true,
+            BreakOnHandChange = true,
+            DuplicateCondition = DuplicateConditions.SameTool | DuplicateConditions.SameTarget,
+        };
+
+        if (!_doAfter.TryStartDoAfter(doAfter))
+            return;
+
+        _popup.PopupClient(Loc.GetString("cm-entrenching-start-digging"), user, user);
+        _audio.PlayPredicted(GetDigSound(tool.Owner), user, user);
+    }
+
+    private void StartPreparingGrass(Entity<ShovelComponent> tool, EntityUid user, EntityCoordinates coordinates)
+    {
+        var ev = new TrenchPrepareGrassDoAfterEvent(GetNetCoordinates(coordinates));
+        var doAfter = new DoAfterArgs(EntityManager, user, PrepareGrassDelay / Math.Max(tool.Comp.SpeedModifier, 0.01f), ev, tool, used: tool)
         {
             BreakOnMove = true,
             BreakOnDamage = true,
@@ -270,6 +304,34 @@ public sealed class TrenchSystem : EntitySystem
         RefreshNeighbourVisuals(gridEnt, indices);
     }
 
+    private void OnPrepareGrassComplete(Entity<ShovelComponent> tool, ref TrenchPrepareGrassDoAfterEvent args)
+    {
+        if (args.Cancelled)
+        {
+            _popup.PopupClient(Loc.GetString("cm-entrenching-stop-digging"), args.User, args.User);
+            return;
+        }
+
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+
+        if (_net.IsClient)
+            return;
+
+        var coordinates = GetCoordinates(args.Coordinates);
+        if (!TryGetTileRef(coordinates, out var tileRef) || !IsUnpreparedMattedGrass(tileRef.Value))
+            return;
+
+        if (!TryComp(tileRef.Value.GridUid, out MapGridComponent? grid))
+            return;
+
+        var preparedGrass = _prototype.Index<ContentTileDefinition>(MattedGrass3Id);
+        _mapSystem.SetTile(tileRef.Value.GridUid, grid, tileRef.Value.GridIndices,
+            new Tile(preparedGrass.TileId));
+    }
+
     private void OnFillComplete(Entity<ShovelComponent> tool, ref TrenchFillDoAfterEvent args)
     {
         if (args.Cancelled)
@@ -307,6 +369,29 @@ public sealed class TrenchSystem : EntitySystem
         RefreshBarrierNetwork(gridEnt, indices);
     }
 
+    private bool TryGetTileRef(EntityCoordinates coordinates, [NotNullWhen(true)] out TileRef? tileRef)
+    {
+        if (_turf.TryGetTileRef(coordinates, out var result))
+        {
+            tileRef = result;
+            return true;
+        }
+
+        tileRef = null;
+        return false;
+    }
+
+    private static bool IsMattedGrass(string id)
+    {
+        return id is MattedGrassId or MattedGrass2Id or MattedGrass3Id or MattedGrass4Id;
+    }
+
+    private bool IsUnpreparedMattedGrass(TileRef tileRef)
+    {
+        var id = _turf.GetContentTileDefinition(tileRef).ID;
+        return id is MattedGrassId or MattedGrass2Id;
+    }
+
     private bool CanDig(Entity<ShovelComponent> tool, EntityUid user, EntityCoordinates coordinates)
     {
         if (!_interaction.InRangeUnobstructed(user, coordinates, popup: false))
@@ -319,7 +404,7 @@ public sealed class TrenchSystem : EntitySystem
             return false;
 
         var tileDef = _turf.GetContentTileDefinition(tileRef.Value);
-        if (!tileDef.CanDig || !tileDef.Sturdy)
+        if (!IsMattedGrass(tileDef.ID) || !tileDef.CanDig || !tileDef.Sturdy)
             return false;
 
         if (_turf.IsTileBlocked(tileRef.Value, CollisionGroup.Impassable))
