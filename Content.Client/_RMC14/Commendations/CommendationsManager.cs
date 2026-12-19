@@ -11,11 +11,11 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Commendations;
 
-public sealed partial class CommendationsManager : IPostInjectInit
+public sealed class CommendationsManager : IPostInjectInit
 {
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private IEntitySystemManager _systems = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly IEntitySystemManager _systems = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     private CommendationsWindow? _receivedWindow;
     private CommendationsWindow? _givenWindow;

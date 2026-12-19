@@ -48,7 +48,7 @@ public sealed partial class VehicleAmmoLoaderMenu : FancyWindow
         int ammoMax,
         EntProtoId? ammoPrototype)
     {
-        HardpointList.RemoveAllChildren();
+        HardpointList.DisposeAllChildren();
         ResizeToContent(hardpoints);
 
         var seenSlots = new HashSet<string>();

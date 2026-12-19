@@ -1,18 +1,17 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Text;
 using Content.Client._RMC14.TacticalMap;
-using Content.Client._RMC14.TacticalMap.UI;
 using Content.Client._RMC14.UserInterface;
 using Content.Client.Eye;
 using Content.Client.UserInterface.ControlExtensions;
+using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.ElectronicSystem;
 using Content.Shared._RMC14.Dropship.Utility.Components;
 using Content.Shared._RMC14.Dropship.Utility.Systems;
-using Content.Shared._RMC14.PayloadDeployment.Components;
 using Content.Shared._RMC14.Dropship.Weapon;
-using Content.Shared._RMC14.ParaDrop;
 using Content.Shared._RMC14.TacticalMap;
+using Content.Shared.ParaDrop;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface.Controls;
@@ -36,9 +35,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
     private readonly TacticalMapSystem _tacticalMapSystem;
 
     private EntityUid? _oldEye;
-    private TacticalMapView? _embeddedTacMapScreen1;
-    private TacticalMapView? _embeddedTacMapScreen2;
-    private readonly List<TacticalMapViewBinder> _embeddedTacMapBinders = new();
+    private TacticalMapWrapper? _embeddedTacMapWrapperScreen1;
+    private TacticalMapWrapper? _embeddedTacMapWrapperScreen2;
 
     protected override DropshipWeaponsWindow? Window { get; set; }
 
@@ -101,6 +99,16 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         }
 
         RefreshButtons();
+
+        if (_embeddedTacMapWrapperScreen1 != null && terminal?.ScreenOne.State == TacMap)
+        {
+            RefreshEmbeddedTacMap(_embeddedTacMapWrapperScreen1);
+        }
+
+        if (_embeddedTacMapWrapperScreen2 != null && terminal?.ScreenTwo.State == TacMap)
+        {
+            RefreshEmbeddedTacMap(_embeddedTacMapWrapperScreen2);
+        }
     }
 
     private void RefreshButtons()
@@ -413,32 +421,33 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                         _eyeLerping.AddEye(eyeId);
 
                     if (EntMan.TryGetComponent(eyeId, out EyeComponent? eye))
-                    {
                         screen.Viewport.Eye = eye.Eye;
-                        screen.Viewport.Visible = true;
-                    }
                 }
 
+                screen.Viewport.Visible = true;
                 screen.BottomRow.SetData(exit);
                 break;
             case TacMap:
                 screen.ScreenLabel.Visible = false;
 
-                var currentTacMap = first ? _embeddedTacMapScreen1 : _embeddedTacMapScreen2;
+                var currentWrapper = first ? _embeddedTacMapWrapperScreen1 : _embeddedTacMapWrapperScreen2;
 
-                if (currentTacMap == null)
+                if (currentWrapper == null)
                 {
-                    currentTacMap = CreateEmbeddedTacMap();
+                    currentWrapper = new TacticalMapWrapper();
+                    SetupEmbeddedTacMap(currentWrapper);
 
                     if (first)
-                        _embeddedTacMapScreen1 = currentTacMap;
+                        _embeddedTacMapWrapperScreen1 = currentWrapper;
                     else
-                        _embeddedTacMapScreen2 = currentTacMap;
+                        _embeddedTacMapWrapperScreen2 = currentWrapper;
                 }
 
-                screen.Viewport.AddChild(currentTacMap);
+                screen.Viewport.AddChild(currentWrapper);
                 screen.Viewport.Visible = true;
                 screen.BottomRow.SetData(exit);
+
+                RefreshEmbeddedTacMap(currentWrapper);
                 break;
             case Medevac:
             {
@@ -603,15 +612,54 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         RefreshButtons();
     }
 
-    private TacticalMapView CreateEmbeddedTacMap()
+    private void SetupEmbeddedTacMap(TacticalMapWrapper wrapper)
     {
-        var view = new TacticalMapView();
-        view.Configure(false, false, _tacticalMapSystem.LineLimit, _tacticalMapSystem.LabelMaxLength);
+        if (wrapper == null || !EntMan.TryGetComponent(Owner, out TacticalMapComputerComponent? computer))
+            return;
 
-        var binder = new TacticalMapViewBinder(view, Owner, null);
-        _embeddedTacMapBinders.Add(binder);
-        binder.Refresh(true);
-        return view;
+        TabContainer.SetTabTitle(wrapper.MapTab, Loc.GetString("rmc-dropship-weapons-maps"));
+        TabContainer.SetTabVisible(wrapper.MapTab, true);
+        TabContainer.SetTabVisible(wrapper.CanvasTab, false);
+
+        if (computer.Map != null && EntMan.TryGetComponent(computer.Map.Value, out AreaGridComponent? areaGrid))
+        {
+            wrapper.UpdateTexture((computer.Map.Value, areaGrid));
+        }
+
+        var lineLimit = _tacticalMapSystem.LineLimit;
+        wrapper.SetLineLimit(lineLimit);
+        wrapper.LastUpdateAt = computer.LastAnnounceAt;
+        wrapper.NextUpdateAt = computer.NextAnnounceAt;
+    }
+
+    private void RefreshEmbeddedTacMap(TacticalMapWrapper wrapper)
+    {
+        if (wrapper == null || !EntMan.TryGetComponent(Owner, out TacticalMapComputerComponent? computer))
+            return;
+
+        var blips = new TacticalMapBlip[computer.Blips.Count];
+        var i = 0;
+        foreach (var blip in computer.Blips.Values)
+        {
+            blips[i++] = blip;
+        }
+        wrapper.UpdateBlips(blips);
+
+        wrapper.Map.Lines.Clear();
+        var lines = EntMan.GetComponentOrNull<TacticalMapLinesComponent>(Owner);
+        if (lines != null)
+        {
+            wrapper.Map.Lines.AddRange(lines.MarineLines);
+        }
+
+        var labels = EntMan.GetComponentOrNull<TacticalMapLabelsComponent>(Owner);
+        if (labels != null)
+        {
+            wrapper.UpdateTacticalLabels(labels.MarineLabels);
+        }
+
+        wrapper.LastUpdateAt = computer.LastAnnounceAt;
+        wrapper.NextUpdateAt = computer.NextAnnounceAt;
     }
 
     private void ClearNames(DropshipWeaponsScreen screen)
@@ -775,18 +823,11 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
     {
         if (disposing)
         {
-            foreach (var binder in _embeddedTacMapBinders)
-            {
-                binder.Dispose();
-            }
+            _embeddedTacMapWrapperScreen1?.Dispose();
+            _embeddedTacMapWrapperScreen1 = null;
 
-            _embeddedTacMapBinders.Clear();
-
-            _embeddedTacMapScreen1?.Dispose();
-            _embeddedTacMapScreen1 = null;
-
-            _embeddedTacMapScreen2?.Dispose();
-            _embeddedTacMapScreen2 = null;
+            _embeddedTacMapWrapperScreen2?.Dispose();
+            _embeddedTacMapWrapperScreen2 = null;
 
             if (_oldEye != null)
                 _eyeLerping.RemoveEye(_oldEye.Value);

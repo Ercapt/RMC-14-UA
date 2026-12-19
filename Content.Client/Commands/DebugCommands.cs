@@ -8,9 +8,9 @@ using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client.Commands;
 
-internal sealed partial class ShowMarkersCommand : LocalizedCommands
+internal sealed class ShowMarkersCommand : LocalizedCommands
 {
-    [Dependency] private IEntitySystemManager _entitySystemManager = default!;
+    [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
 
     public override string Command => "showmarkers";
 
@@ -22,9 +22,9 @@ internal sealed partial class ShowMarkersCommand : LocalizedCommands
     }
 }
 
-internal sealed partial class ShowSubFloor : LocalizedCommands
+internal sealed class ShowSubFloor : LocalizedCommands
 {
-    [Dependency] private IEntitySystemManager _entitySystemManager = default!;
+    [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
 
     public override string Command => "showsubfloor";
 
@@ -36,9 +36,9 @@ internal sealed partial class ShowSubFloor : LocalizedCommands
     }
 }
 
-internal sealed partial class NotifyCommand : LocalizedCommands
+internal sealed class NotifyCommand : LocalizedCommands
 {
-    [Dependency] private IEntitySystemManager _entitySystemManager = default!;
+    [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
 
     public override string Command => "notify";
 

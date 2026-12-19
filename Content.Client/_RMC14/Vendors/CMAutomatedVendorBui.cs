@@ -22,11 +22,11 @@ using static Robust.Client.UserInterface.Controls.LineEdit;
 namespace Content.Client._RMC14.Vendors;
 
 [UsedImplicitly]
-public sealed partial class CMAutomatedVendorBui : BoundUserInterface
+public sealed class CMAutomatedVendorBui : BoundUserInterface
 {
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private IResourceCache _resource = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IResourceCache _resource = default!;
 
     private readonly SharedJobSystem _job;
     private readonly SharedMindSystem _mind;
@@ -47,7 +47,7 @@ public sealed partial class CMAutomatedVendorBui : BoundUserInterface
     {
         base.Open();
         _window = this.CreateWindow<CMAutomatedVendorWindow>();
-        _window.Title = EntMan.GetComponentOrNull<MetaDataComponent>(Owner)?.EntityName ?? "ASRS Vendor";
+        _window.Title = EntMan.GetComponentOrNull<MetaDataComponent>(Owner)?.EntityName ?? "ColMarTech Vendor";
         _window.ReagentsBar.ForegroundStyleBoxOverride = new StyleBoxFlat(Color.FromHex("#AF7F38"));
 
         if (EntMan.TryGetComponent(Owner, out CMAutomatedVendorComponent? vendor))
@@ -82,7 +82,7 @@ public sealed partial class CMAutomatedVendorBui : BoundUserInterface
         if (_window == null)
             return;
 
-        _window.Sections.RemoveAllChildren();
+        _window.Sections.DisposeAllChildren();
 
         for (var sectionIndex = 0; sectionIndex < vendor.Sections.Count; sectionIndex++)
         {
@@ -380,7 +380,7 @@ public sealed partial class CMAutomatedVendorBui : BoundUserInterface
             {
                 if (takeAll == null || !takeAll.Contains((section.TakeAll, entry.Id)))
                 {
-                    name.AddText(" (ВЗЯТИ ВСЕ)"); // Mriya. Переклад
+                    name.AddText(" (TAKE ALL)");
                     break;
                 }
             }
@@ -389,19 +389,19 @@ public sealed partial class CMAutomatedVendorBui : BoundUserInterface
         {
             var takeOne = user?.TakeOne;
             if (takeOne == null || !takeOne.Contains(section.TakeOne))
-                name.AddText(" (ВЗЯТИ ОДНЕ)"); // Mriya. Переклад
+                name.AddText(" (TAKE ONE)");
         }
         else if (section.Choices is { } choices)
         {
             if (user == null)
             {
-                name.AddText($" (ОБРАТИ {choices.Amount})"); // Mriya. Переклад
+                name.AddText($" (CHOOSE {choices.Amount})");
             }
             else
             {
                 var left = choices.Amount - user.Choices.GetValueOrDefault(choices.Id);
                 if (left > 0)
-                    name.AddText($" (ОБРАТИ {left})"); // Mriya. Переклад
+                    name.AddText($" (CHOOSE {left})");
             }
         }
 

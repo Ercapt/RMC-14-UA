@@ -19,15 +19,15 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Players.PlayTimeTracking;
 
-public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
+public sealed class JobRequirementsManager : ISharedPlaytimeManager
 {
-    [Dependency] private IBaseClient _client = default!;
-    [Dependency] private IClientNetManager _net = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IEntityManager _entManager = default!;
-    [Dependency] private IPlayerManager _playerManager = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private RMCPlayTimeManager _rmcPlayTime = default!;
+    [Dependency] private readonly IBaseClient _client = default!;
+    [Dependency] private readonly IClientNetManager _net = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IEntityManager _entManager = default!;
+    [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly RMCPlayTimeManager _rmcPlayTime = default!;
 
     private readonly Dictionary<string, TimeSpan> _roles = new();
     private readonly List<string> _roleBans = new();
@@ -204,9 +204,10 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
 
         foreach (var job in jobsToMap)
         {
-            // RMC14
-            validTrackers.Add(job.PlayTimeTracker);
-            // RMC14
+            if (job.PlayTimeTracker is not { } trackerProtoId)
+                continue;
+
+            validTrackers.Add(trackerProtoId);
         }
 
         foreach (var trackerProtoId in validTrackers)

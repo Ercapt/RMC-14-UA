@@ -4,9 +4,9 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Xenonids.Fruit;
 
-public sealed partial class XenoFruitChooseSystem : EntitySystem
+public sealed class XenoFruitChooseSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {

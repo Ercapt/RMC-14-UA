@@ -5,10 +5,10 @@ using Robust.Shared.Serialization.Manager;
 
 namespace Content.Client.DisplacementMap;
 
-public sealed partial class DisplacementMapSystem : EntitySystem
+public sealed class DisplacementMapSystem : EntitySystem
 {
-    [Dependency] private ISerializationManager _serialization = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly ISerializationManager _serialization = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     /// <summary>
     /// Attempting to apply a displacement map to a specific layer of SpriteComponent
@@ -25,16 +25,26 @@ public sealed partial class DisplacementMapSystem : EntitySystem
         object key,
         out string displacementKey)
     {
-        var layerKey = key.ToString();
-        displacementKey = $"{layerKey}-displacement";
+        displacementKey = $"{key}-displacement";
 
-        if (layerKey == null)
+        if (key.ToString() is null)
             return false;
 
         if (data.ShaderOverride != null)
             sprite.Comp.LayerSetShader(index, data.ShaderOverride);
 
         _sprite.RemoveLayer(sprite.AsNullable(), displacementKey, false);
+
+        //allows you not to write it every time in the YML
+        foreach (var pair in data.SizeMaps)
+        {
+            pair.Value.CopyToShaderParameters ??= new()
+            {
+                LayerKey = "dummy",
+                ParameterTexture = "displacementMap",
+                ParameterUV = "displacementUV",
+            };
+        }
 
         if (!data.SizeMaps.ContainsKey(32))
         {
@@ -59,14 +69,8 @@ public sealed partial class DisplacementMapSystem : EntitySystem
                 displacementDataLayer = map;
         }
 
-        // The source layer can be shared with component states and prototypes.
         var displacementLayer = _serialization.CreateCopy(displacementDataLayer, notNullableOverride: true);
-        displacementLayer.CopyToShaderParameters ??= new()
-        {
-            ParameterTexture = "displacementMap",
-            ParameterUV = "displacementUV",
-        };
-        displacementLayer.CopyToShaderParameters.LayerKey = layerKey;
+        displacementLayer.CopyToShaderParameters!.LayerKey = key.ToString() ?? "this is impossible";
 
         _sprite.AddLayer(sprite.AsNullable(), displacementLayer, index);
         _sprite.LayerMapSet(sprite.AsNullable(), displacementKey, index);

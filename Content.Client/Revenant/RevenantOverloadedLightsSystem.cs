@@ -4,9 +4,9 @@ using Robust.Client.GameObjects;
 
 namespace Content.Client.Revenant;
 
-public sealed partial class RevenantOverloadedLightsSystem : SharedRevenantOverloadedLightsSystem
+public sealed class RevenantOverloadedLightsSystem : SharedRevenantOverloadedLightsSystem
 {
-    [Dependency] private SharedPointLightSystem _lights = default!;
+    [Dependency] private readonly SharedPointLightSystem _lights = default!;
 
     public override void Initialize()
     {
@@ -39,7 +39,7 @@ public sealed partial class RevenantOverloadedLightsSystem : SharedRevenantOverl
         Dirty(uid, light);
     }
 
-    private void OnShutdown(EntityUid uid, RevenantOverloadedLightsComponent component, ref ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, RevenantOverloadedLightsComponent component, ComponentShutdown args)
     {
         if (!_lights.TryGetLight(uid, out var light))
             return;

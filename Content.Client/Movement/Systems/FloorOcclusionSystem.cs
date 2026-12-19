@@ -1,4 +1,3 @@
-using Content.Client.Graphics;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Robust.Client.GameObjects;
@@ -7,12 +6,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Movement.Systems;
 
-public sealed partial class FloorOcclusionSystem : SharedFloorOcclusionSystem
+public sealed class FloorOcclusionSystem : SharedFloorOcclusionSystem
 {
     private static readonly ProtoId<ShaderPrototype> HorizontalCut = "HorizontalCut";
 
-    [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
 
     private EntityQuery<SpriteComponent> _spriteQuery;
 
@@ -52,24 +50,18 @@ public sealed partial class FloorOcclusionSystem : SharedFloorOcclusionSystem
         if (!_spriteQuery.Resolve(sprite.Owner, ref sprite.Comp, false))
             return;
 
-        // RMC14
-        // Component startup reapplies the shader after the sprite has initialized.
-        if (sprite.Comp.LifeStage < ComponentLifeStage.Initialized)
-            return;
-        // RMC14
-
         var shader = _proto.Index(HorizontalCut).Instance();
+
+        if (sprite.Comp.PostShader is not null && sprite.Comp.PostShader != shader)
+            return;
 
         if (enabled)
         {
-            _sprite.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(ContentPostShaderIds.FloorOcclusion, shader)
-            {
-                Before = ContentPostShaderIds.BeforeOutlines,
-            });
+            sprite.Comp.PostShader = shader;
         }
         else
         {
-            _sprite.RemovePostShader(sprite, ContentPostShaderIds.FloorOcclusion);
+            sprite.Comp.PostShader = null;
         }
     }
 }

@@ -44,7 +44,7 @@ public sealed class RMCAdminChatBansListEui : BaseEui
         if (_window == null || _state == null)
             return;
 
-        _window.Container.RemoveAllChildren();
+        _window.Container.DisposeAllChildren();
         foreach (var ban in _state.Bans)
         {
             var row = new RMCAdminChatBanRow();

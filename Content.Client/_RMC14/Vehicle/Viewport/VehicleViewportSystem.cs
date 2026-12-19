@@ -4,9 +4,9 @@ using Robust.Shared.GameObjects;
 
 namespace Content.Client._RMC14.Vehicle.Viewport;
 
-public sealed partial class VehicleViewportSystem : EntitySystem
+public sealed class VehicleViewportSystem : EntitySystem
 {
-    [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private readonly SharedEyeSystem _eye = default!;
 
     public override void Initialize()
     {

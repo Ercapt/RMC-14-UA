@@ -41,9 +41,8 @@
                                          BorderColor="#02E74E" BorderThickness="1"
                                          Text="Lockdown" />
             </BoxContainer>
-            <cc:HSeparator Name="IndividualDoorSeparator" Access="Public" Color="#02E74E" />
-            <BoxContainer Name="IndividualDoorControlsContainer" Access="Public"
-                          Orientation="Horizontal" HorizontalExpand="True" Margin="5">
+            <cc:HSeparator Color="#02E74E" />
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="5">
                 <controls:DropshipButton Name="LockdownButtonAft" Access="Public"
                                          Margin="1" BackgroundColor="#004E25"
                                          BorderColor="#02E74E" BorderThickness="1"
@@ -60,9 +59,8 @@
                                          Text="Lock Starboard"
                                          HorizontalExpand="True"/>
             </BoxContainer>
-            <cc:HSeparator Name="LaunchAlarmSeparator" Access="Public" Color="#02E74E" />
-            <BoxContainer Name="LaunchAlarmContainer" Access="Public"
-                          Orientation="Horizontal" HorizontalExpand="True" Margin="5">
+            <cc:HSeparator Color="#02E74E" />
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="5">
                 <RichTextLabel Name="LaunchAlarmHeader" Access="Public" MinSize="350, 0"/>
                 <Control HorizontalExpand="True" />
                 <controls:DropshipButton Name="LaunchAlarmButton" Access="Public"
@@ -70,9 +68,8 @@
                                          BorderColor="#02E74E" BorderThickness="1"
                                          Text="Start Alarm" />
             </BoxContainer>
-            <cc:HSeparator Name="RemoteControlSeparator" Access="Public" Color="#02E74E" />
-            <BoxContainer Name="RemoteControlContainer" Access="Public"
-                          Orientation="Horizontal" HorizontalExpand="True" Margin="5">
+            <cc:HSeparator Color="#02E74E" />
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="5">
                 <RichTextLabel Name="RemoteControlHeader" Access="Public" />
                 <Control HorizontalExpand="True" />
                 <controls:DropshipButton Name="RemoteControlButton" Access="Public"

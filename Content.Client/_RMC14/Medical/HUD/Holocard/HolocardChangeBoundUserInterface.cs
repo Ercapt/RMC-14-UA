@@ -6,10 +6,10 @@ using Robust.Client.UserInterface;
 namespace Content.Client._RMC14.Medical.HUD.Holocard;
 
 [UsedImplicitly]
-public sealed partial class HolocardChangeBoundUserInterface : BoundUserInterface
+public sealed class HolocardChangeBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IEntityManager _entities = default!;
 
     private HolocardChangeWindow? _window;
 

@@ -110,10 +110,10 @@
                     <ui:BlueHorizontalSeparator />
                     <BoxContainer Orientation="Horizontal" Margin="0 2 0 4" SeparationOverride="4">
                         <LineEdit Name="CluesSearchBar" Access="Public"
-                                  PlaceHolder="{Loc rmc-ui-intel-search-placeholder}"
+                                  PlaceHolder="Search clues..."
                                   HorizontalExpand="True" />
                         <Button Name="HideAreasButton" Access="Public"
-                                Text="{Loc rmc-ui-intel-hide-areas}"
+                                Text="Hide Areas"
                                 MinWidth="90" />
                     </BoxContainer>
                     <TabContainer Name="CluesContainer" Access="Public" VerticalExpand="True" />

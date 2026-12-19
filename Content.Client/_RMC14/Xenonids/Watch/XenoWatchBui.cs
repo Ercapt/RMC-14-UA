@@ -11,9 +11,9 @@ using static Robust.Client.UserInterface.Controls.LineEdit;
 namespace Content.Client._RMC14.Xenonids.Watch;
 
 [UsedImplicitly]
-public sealed partial class XenoWatchBui : BoundUserInterface
+public sealed class XenoWatchBui : BoundUserInterface
 {
-    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     [ViewVariables]
     private XenoWatchWindow? _window;
@@ -38,7 +38,7 @@ public sealed partial class XenoWatchBui : BoundUserInterface
 
         _window = EnsureWindow();
         _window.BurrowedLarvaLabel.Text = $"Burrowed Larva: {s.BurrowedLarva}";
-        _window.XenoContainer.RemoveAllChildren();
+        _window.XenoContainer.DisposeAllChildren();
 
         foreach (var xeno in s.Xenos)
         {

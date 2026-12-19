@@ -18,7 +18,7 @@ using static Robust.Client.GameObjects.SpriteComponent;
 
 namespace Content.Client.Clothing;
 
-public sealed partial class ClientClothingSystem : ClothingSystem
+public sealed class ClientClothingSystem : ClothingSystem
 {
     public const string Jumpsuit = "jumpsuit";
 
@@ -32,9 +32,6 @@ public sealed partial class ClientClothingSystem : ClothingSystem
         {"head", "HELMET"},
         {"eyes", "EYES"},
         {"ears", "EARS"},
-        // RMC14
-        {"ears2", "EARS"},
-        // RMC14
         {"mask", "MASK"},
         {"outerClothing", "OUTERCLOTHING"},
         {Jumpsuit, "INNERCLOTHING"},
@@ -49,10 +46,10 @@ public sealed partial class ClientClothingSystem : ClothingSystem
         {"suitstorage", "SUITSTORAGE"},
     };
 
-    [Dependency] private IResourceCache _cache = default!;
-    [Dependency] private InventorySystem _inventorySystem = default!;
-    [Dependency] private DisplacementMapSystem _displacement = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly IResourceCache _cache = default!;
+    [Dependency] private readonly InventorySystem _inventorySystem = default!;
+    [Dependency] private readonly DisplacementMapSystem _displacement = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {

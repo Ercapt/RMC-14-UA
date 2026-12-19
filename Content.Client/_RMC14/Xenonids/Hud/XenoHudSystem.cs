@@ -2,9 +2,9 @@
 
 namespace Content.Client._RMC14.Xenonids.Hud;
 
-public sealed partial class XenoHudSystem : EntitySystem
+public sealed class XenoHudSystem : EntitySystem
 {
-    [Dependency] private IOverlayManager _overlay = default!;
+    [Dependency] private readonly IOverlayManager _overlay = default!;
 
     public override void Initialize()
     {

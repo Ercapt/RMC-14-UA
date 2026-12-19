@@ -6,9 +6,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.Mobs;
 
-public sealed partial class RMCResistKeybindSystem : EntitySystem
+public sealed class RMCResistKeybindSystem : EntitySystem
 {
-    [Dependency] private ClientAlertsSystem _alerts = default!;
+    [Dependency] private readonly ClientAlertsSystem _alerts = default!;
 
     private static readonly ProtoId<AlertPrototype>[] ResistAlerts =
     [

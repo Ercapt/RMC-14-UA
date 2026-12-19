@@ -36,7 +36,7 @@ public sealed class RMCTelephoneBui(EntityUid owner, Enum uiKey) : BoundUserInte
         if (State is not RMCTelephoneBuiState state)
             return;
 
-        _window.Tabs.RemoveAllChildren();
+        _window.Tabs.DisposeAllChildren();
         var tabs = new Dictionary<string, BoxContainer>();
         foreach (var phone in state.Phones)
         {
@@ -118,7 +118,7 @@ public sealed class RMCTelephoneBui(EntityUid owner, Enum uiKey) : BoundUserInte
             TabContainer.SetTabTitle(category, categoryName);
         }
 
-        _window.Buttons.RemoveAllChildren();
+        _window.Buttons.DisposeAllChildren();
         if (state.Dnd)
         {
             var disableDndButton = new Button

@@ -6,9 +6,9 @@ using static Robust.Client.GameObjects.SpriteComponent;
 
 namespace Content.Client._RMC14.Requisitions;
 
-public sealed partial class RequisitionsSystem : SharedRequisitionsSystem
+public sealed class RequisitionsSystem : SharedRequisitionsSystem
 {
-    [Dependency] private AnimationPlayerSystem _animation = default!;
+    [Dependency] private readonly AnimationPlayerSystem _animation = default!;
 
     private const string AnimationKey = "cm_requisitions_animation";
 

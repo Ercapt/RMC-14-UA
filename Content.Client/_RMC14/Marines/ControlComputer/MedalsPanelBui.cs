@@ -20,12 +20,12 @@ using System.Diagnostics.CodeAnalysis;
 namespace Content.Client._RMC14.Marines.ControlComputer;
 
 [UsedImplicitly]
-public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    [Dependency] private IClipboardManager _clipboard = default!;
-    [Dependency] private IResourceCache _resourceCache = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private IEntitySystemManager _systems = default!;
+    [Dependency] private readonly IClipboardManager _clipboard = default!;
+    [Dependency] private readonly IResourceCache _resourceCache = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IEntitySystemManager _systems = default!;
 
     [ViewVariables]
     private MedalsPanelWindow? _window;
@@ -35,7 +35,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
 
     private sealed record MedalInfo(SpriteSpecifier Icon, string Name, string Description);
     private readonly Dictionary<string, MedalInfo> _medalsInfo = new();
-    private bool _medalsInfoBuilt;
+    private bool _medalsInfoBuilt = false;
 
     protected override void Open()
     {
@@ -72,15 +72,12 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
         UpdateAwardedMedals(medalsState);
     }
 
-    private static StyleBoxFlat CreateStyleBox(Color backgroundColor)
+    private static StyleBoxFlat CreateStyleBox(Color backgroundColor) => new()
     {
-        return new StyleBoxFlat
-        {
-            BackgroundColor = backgroundColor,
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(2)
-        };
-    }
+        BackgroundColor = backgroundColor,
+        BorderThickness = new Robust.Shared.Maths.Thickness(0),
+        Padding = new Robust.Shared.Maths.Thickness(2)
+    };
 
     private BoxContainer CreateRecommendationContainer(MarineAwardRecommendationInfo recommendation)
     {
@@ -92,14 +89,10 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
 
         // Recommender: Rank and Name
         var recommenderLabelText = Loc.GetString("rmc-medal-panel-recommender-label");
-        var recommenderText = $"{recommenderLabelText} {string.Join(" ", new[]
-        {
-            recommendation.RecommenderRank,
-            recommendation.RecommenderName,
-        })}";
+        var recommenderText = $"{recommenderLabelText} {string.Join(" ", recommendation.RecommenderRank, recommendation.RecommenderName)}";
         var recommenderLabel = new RichTextLabel
         {
-            HorizontalExpand = true,
+            HorizontalExpand = true
         };
         recommenderLabel.SetMessage(FormattedMessage.FromMarkupOrThrow(recommenderText));
         recContainer.AddChild(recommenderLabel);
@@ -107,14 +100,10 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
         // Job: Squad (if exists) and Job
         var jobLabelText = Loc.GetString("rmc-medal-panel-job-label");
         var squadPart = string.IsNullOrEmpty(recommendation.RecommenderSquad) ? null : $"({recommendation.RecommenderSquad})";
-        var jobText = $"{jobLabelText} {string.Join(" ", new[]
-        {
-            squadPart,
-            recommendation.RecommenderJob,
-        })}";
+        var jobText = $"{jobLabelText} {string.Join(" ", squadPart, recommendation.RecommenderJob)}";
         var jobLabel = new RichTextLabel
         {
-            HorizontalExpand = true,
+            HorizontalExpand = true
         };
         jobLabel.SetMessage(FormattedMessage.FromMarkupOrThrow(jobText));
         recContainer.AddChild(jobLabel);
@@ -123,7 +112,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
         var reasonContainer = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            HorizontalExpand = true,
+            HorizontalExpand = true
         };
 
         var reasonLabelText = Loc.GetString("rmc-medal-panel-reason-label");
@@ -208,8 +197,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
             copyIcon.Texture = checkTexture;
 
             // Schedule icon restoration after 1 second
-            Timer.Spawn(System.TimeSpan.FromSeconds(1),
-                () =>
+            Timer.Spawn(System.TimeSpan.FromSeconds(1), () =>
             {
                 copyIcon.Texture = copyTexture;
             });
@@ -226,7 +214,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
         if (_window == null)
             return;
 
-        _window.RecommendationsList.RemoveAllChildren();
+        _window.RecommendationsList.DisposeAllChildren();
         _recommendationGroups.Clear();
 
         foreach (var group in state.RecommendationGroups)
@@ -244,7 +232,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
     {
         var groupPanel = new PanelContainer
         {
-            HorizontalExpand = true,
+            HorizontalExpand = true
         };
 
         var panelStyle = new StyleBoxFlat
@@ -259,7 +247,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             Margin = new Robust.Shared.Maths.Thickness(8),
-            HorizontalExpand = true,
+            HorizontalExpand = true
         };
 
         // Header: Rank, Squad (if exists), Job, Name - get from first recommendation
@@ -268,14 +256,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
             return null;
 
         var squadPart = string.IsNullOrEmpty(firstRec.RecommendedSquad) ? null : $"({firstRec.RecommendedSquad})";
-        var headerText = string.Join(" ",
-            new[]
-        {
-            firstRec.RecommendedRank,
-            squadPart,
-            firstRec.RecommendedJob,
-            firstRec.RecommendedName
-        });
+        var headerText = string.Join(" ", firstRec.RecommendedRank, squadPart, firstRec.RecommendedJob, firstRec.RecommendedName);
         var headerLabel = new RichTextLabel
         {
             HorizontalExpand = true
@@ -325,7 +306,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
             {
                 Text = "",
                 HorizontalExpand = true,
-                Margin = new Thickness(0, 8, 0, 0)
+                Margin = new Robust.Shared.Maths.Thickness(0, 8, 0, 0)
             };
             expandButton.AddStyleClass("OpenBoth");
 
@@ -334,7 +315,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
             {
                 HorizontalAlignment = Control.HAlignment.Center,
                 VerticalAlignment = Control.VAlignment.Center,
-                HorizontalExpand = true,
+                HorizontalExpand = true
             };
             arrowLabel.SetMessage(FormattedMessage.FromMarkupOrThrow("[bold]v[/bold]"));
             expandButton.AddChild(arrowLabel);
@@ -432,10 +413,11 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
             if (string.IsNullOrWhiteSpace(medalName))
                 continue;
 
+            var medalDescription = medalProto.Description ?? string.Empty;
             var medalInfo = new MedalInfo(
                 new SpriteSpecifier.EntityPrototype(medalId),
                 medalName,
-                medalProto.Description
+                medalDescription
             );
 
             _medalsInfo[medalName] = medalInfo;
@@ -522,7 +504,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
         var printButton = new Button
         {
             HorizontalExpand = true,
-            Margin = new Thickness(0, 8, 0, 0),
+            Margin = new Robust.Shared.Maths.Thickness(0, 8, 0, 0)
         };
         printButton.AddStyleClass("OpenBoth");
 
@@ -573,7 +555,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
             _medalsInfoBuilt = true;
         }
 
-        _window.ViewMedalsList.RemoveAllChildren();
+        _window.ViewMedalsList.DisposeAllChildren();
 
         foreach (var entry in state.AwardedMedals)
         {

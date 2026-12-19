@@ -7,9 +7,9 @@ using Robust.Shared.Containers;
 
 namespace Content.Client._RMC14.Attachable.Systems;
 
-public sealed partial class AttachableHolderVisualsSystem : EntitySystem
+public sealed class AttachableHolderVisualsSystem : EntitySystem
 {
-    [Dependency] private AttachableHolderSystem _attachableHolderSystem = default!;
+    [Dependency] private readonly AttachableHolderSystem _attachableHolderSystem = default!;
 
     public override void Initialize()
     {

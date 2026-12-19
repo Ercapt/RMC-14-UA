@@ -3,9 +3,9 @@ using Content.Shared._RMC14.UserInterface;
 
 namespace Content.Client._RMC14.Dialog;
 
-public sealed partial class DialogUISystem : EntitySystem
+public sealed class DialogUISystem : EntitySystem
 {
-    [Dependency] private RMCUserInterfaceSystem _rmcUI = default!;
+    [Dependency] private readonly RMCUserInterfaceSystem _rmcUI = default!;
 
     public override void Initialize()
     {

@@ -9,11 +9,11 @@ using Robust.Shared.Configuration;
 
 namespace Content.Client._RMC14.Roadmap;
 
-public sealed partial class RoadmapUIController : UIController, IOnStateEntered<LobbyState>
+public sealed class RoadmapUIController : UIController, IOnStateEntered<LobbyState>
 {
-    [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private InfoUIController _infoUIController = default!;
-    [Dependency] private IUriOpener _uriOpener = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly InfoUIController _infoUIController = default!;
+    [Dependency] private readonly IUriOpener _uriOpener = default!;
 
     private RoadmapWindow? _window;
     private bool _shown;
@@ -32,7 +32,7 @@ public sealed partial class RoadmapUIController : UIController, IOnStateEntered<
         if (_infoUIController.RulesPopup != null)
             return;
 
-        //ToggleRoadmap(); – Mriya. Там всеодно якась ахінея
+        ToggleRoadmap();
     }
 
     private void OnAccepted()

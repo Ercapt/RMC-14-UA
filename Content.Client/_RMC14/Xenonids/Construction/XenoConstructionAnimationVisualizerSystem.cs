@@ -6,9 +6,9 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Xenonids.Construction;
 
-public sealed partial class XenoConstructionAnimationVisualizerSystem : EntitySystem
+public sealed class XenoConstructionAnimationVisualizerSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {

@@ -9,21 +9,15 @@ using static Robust.Client.UserInterface.Controls.BoxContainer;
 namespace Content.Client._RMC14.Rangefinder;
 
 [UsedImplicitly]
-public sealed partial class RangefinderBui : BoundUserInterface
+public sealed class RangefinderBui : BoundUserInterface
 {
-    [Dependency] private IClipboardManager _clipboard = default!;
-
     private RangefinderWindow? _window;
 
     private readonly AreaSystem _area;
     private readonly SharedTransformSystem _transform;
 
-    private int _lastX;
-    private int _lastY;
-
     public RangefinderBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
-        IoCManager.InjectDependencies(this);
         _area = EntMan.System<AreaSystem>();
         _transform = EntMan.System<SharedTransformSystem>();
     }
@@ -33,9 +27,6 @@ public sealed partial class RangefinderBui : BoundUserInterface
         base.Open();
         _window = this.CreateWindow<RangefinderWindow>();
         _window.Header.SetMarkupPermissive(Loc.GetString("rmc-rangefinder-header"));
-
-        _window.CopyButton.OnPressed += _ => _clipboard.SetText($"X ({_lastX}), Y ({_lastY})");
-
         Refresh();
     }
 
@@ -49,9 +40,6 @@ public sealed partial class RangefinderBui : BoundUserInterface
 
         if (rangefinder.LastTarget is { } target)
         {
-            _lastX = target.X;
-            _lastY = target.Y;
-
             var msg = Loc.GetString("rmc-rangefinder-longitude", ("x", target.X));
             _window.Longitude.SetMarkupPermissive(msg);
 
@@ -59,7 +47,7 @@ public sealed partial class RangefinderBui : BoundUserInterface
             _window.Latitude.SetMarkupPermissive(msg);
         }
 
-        _window.BottomContainer.RemoveAllChildren();
+        _window.BottomContainer.DisposeAllChildren();
 
         if (rangefinder.LastCoords is { } mapCoords)
         {

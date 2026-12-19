@@ -67,8 +67,6 @@ namespace Content.Client.Lobby.UI
         private FlavorText.FlavorText? _flavorText;
         private TextEdit? _flavorTextEdit;
 
-        private bool _lowestRankSelectable; //RMC14
-
         // One at a time.
         private LoadoutWindow? _loadoutWindow;
 
@@ -151,7 +149,6 @@ namespace Content.Client.Lobby.UI
 
             _maxNameLength = _cfgManager.GetCVar(CCVars.MaxNameLength);
             _allowFlavorText = _cfgManager.GetCVar(CCVars.FlavorText);
-            _lowestRankSelectable = _cfgManager.GetCVar(RMCCVars.RMCLoadoutLowestRankSelectable);
 
             ImportButton.OnPressed += args =>
             {
@@ -605,7 +602,7 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public void RefreshTraits()
         {
-            TraitsList.RemoveAllChildren();
+            TraitsList.DisposeAllChildren();
 
             var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>().OrderBy(t => Loc.GetString(t.Name)).ToList();
             TabContainer.SetTabTitle(3, Loc.GetString("humanoid-profile-editor-traits-tab"));
@@ -790,7 +787,7 @@ namespace Content.Client.Lobby.UI
 
         public void RefreshAntags()
         {
-            AntagList.RemoveAllChildren();
+            AntagList.DisposeAllChildren();
             var items = new[]
             {
                 ("humanoid-profile-editor-antag-preference-yes-button", 0),
@@ -994,7 +991,7 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public void RefreshJobs()
         {
-            JobList.RemoveAllChildren();
+            JobList.DisposeAllChildren();
             _jobCategories.Clear();
             _jobPriorities.Clear();
             _rankPriorities.Clear();
@@ -1159,27 +1156,13 @@ namespace Content.Client.Lobby.UI
                             Profile?.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out loadout);
                             loadout = loadout?.Clone();
 
-                            // RMC14
                             if (loadout == null)
                             {
                                 loadout = new RoleLoadout(roleLoadoutProto.ID);
                                 loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
                             }
-                            else
-                            {
-                                // Recalculate points from playtime and existing selections.
-                                if (Profile != null && _playerManager.LocalSession != null)
-                                {
-                                    loadout.EnsureValid(Profile, _playerManager.LocalSession, collection);
-                                }
-                                else
-                                {
-                                    _sawmill.Warning("Skipping RoleLoadout.EnsureValid because Profile or LocalSession is null");
-                                }
-                            }
 
                             OpenLoadout(job, loadout, roleLoadoutProto);
-                            // End RMC14
                         };
                     }
 
@@ -1212,9 +1195,7 @@ namespace Content.Client.Lobby.UI
                             }
                         }
 
-                        if (!_lowestRankSelectable)
-                            rankOptions.SetItemDisabled(rankOptions.ItemCount - 1, true);
-
+//                        rankOptions.SetItemDisabled(rankOptions.ItemCount - 1, true); – Mriya
                         // If the job only has 1 rank there is nothing to choose.
                         if (rankProtoIds.Count <= 2)
                             rankOptions.Disabled = true;
@@ -1276,9 +1257,6 @@ namespace Content.Client.Lobby.UI
             _loadoutWindow.OnLoadoutPressed += (loadoutGroup, loadoutProto) =>
             {
                 roleLoadout.AddLoadout(loadoutGroup, loadoutProto, _prototypeManager);
-                //RMC14 - Re-validate and recalculate points after changing the selected loadouts
-                roleLoadout.EnsureValid(Profile, session, collection);
-                //end RMC14
                 _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
                 Profile = Profile?.WithLoadout(roleLoadout);
                 ReloadPreview();
@@ -1287,9 +1265,6 @@ namespace Content.Client.Lobby.UI
             _loadoutWindow.OnLoadoutUnpressed += (loadoutGroup, loadoutProto) =>
             {
                 roleLoadout.RemoveLoadout(loadoutGroup, loadoutProto, _prototypeManager);
-                //RMC14 - Re-validate and recalculate points after changing the selected loadouts
-                roleLoadout.EnsureValid(Profile, session, collection);
-                //end RMC14
                 _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
                 Profile = Profile?.WithLoadout(roleLoadout);
                 ReloadPreview();
@@ -1723,7 +1698,7 @@ namespace Content.Client.Lobby.UI
 
         private void UpdatePlaytimeRankPreferenceControls()
         {
-            var preferenceAdjusted = false;
+//            var preferenceAdjusted = false; – Mriya
             foreach (var (jobID, optionsButton, rankIds) in _rankPriorities)
             {
                 if (!_prototypeManager.TryIndex(jobID, out JobPrototype? job) || job == null)
@@ -1738,17 +1713,17 @@ namespace Content.Client.Lobby.UI
                 if (selectedIndex < 0)
                     selectedIndex = 0;
 
-                if (!_lowestRankSelectable && preferredRank is { } rank && rank == rankIds.Last())
-                {
-                    Profile = Profile?.WithRankPreference(jobID, null);
-                    preferenceAdjusted = true;
-                }
+//                if (preferredRank is { } rank && rank == rankIds.Last()) – Mriya
+//                {
+//                    Profile = Profile?.WithRankPreference(jobID, null);
+//                    preferenceAdjusted = true;
+//                }
 
                 optionsButton.Select(selectedIndex);
             }
 
-            if (preferenceAdjusted)
-                Save?.Invoke();
+//            if (preferenceAdjusted) – Mriya
+//                Save?.Invoke();
         }
 
         private void UpdateSquadPreferenceControls()

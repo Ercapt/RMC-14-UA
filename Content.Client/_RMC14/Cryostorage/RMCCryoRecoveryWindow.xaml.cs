@@ -53,7 +53,7 @@ public sealed partial class RMCCryoRecoveryWindow : DefaultWindow
 
     private void Render()
     {
-        PlayersContainer.RemoveAllChildren();
+        PlayersContainer.DisposeAllChildren();
 
         var filter = SearchBar.Text.Trim();
         var visiblePlayers = 0;

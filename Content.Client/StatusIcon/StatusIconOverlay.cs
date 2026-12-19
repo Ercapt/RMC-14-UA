@@ -7,17 +7,17 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using System.Numerics;
 using Content.Shared._RMC14.CrashLand;
-using Content.Shared._RMC14.ParaDrop;
+using Content.Shared.ParaDrop;
 
 namespace Content.Client.StatusIcon;
 
-public sealed partial class StatusIconOverlay : Overlay
+public sealed class StatusIconOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
-    [Dependency] private IEntityManager _entity = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly IEntityManager _entity = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;

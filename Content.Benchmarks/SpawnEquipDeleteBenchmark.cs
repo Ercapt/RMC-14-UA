@@ -1,10 +1,10 @@
-﻿using System.IO;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using BenchmarkDotNet.Attributes;
 using Content.IntegrationTests;
 using Content.IntegrationTests.Pair;
 using Content.Server.Station.Systems;
 using Content.Shared.Roles;
+using Robust.Shared;
 using Robust.Shared.Analyzers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -34,9 +34,9 @@ public class SpawnEquipDeleteBenchmark
     [GlobalSetup]
     public async Task SetupAsync()
     {
-        // ProgramShared.PathOffset = "../../../../"; TODO RMC14
+        ProgramShared.PathOffset = "../../../../";
         PoolManager.Startup();
-        _pair = await PoolManager.GetServerClient(testContext: new ExternalTestContext("Benchmark", StreamWriter.Null));
+        _pair = await PoolManager.GetServerClient();
         var server = _pair.Server;
 
         var mapData = await _pair.CreateTestMap();

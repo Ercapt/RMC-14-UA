@@ -13,13 +13,10 @@ namespace Content.Client.Lobby.UI.Loadouts;
 [GenerateTypedNameReferences]
 public sealed partial class LoadoutContainer : BoxContainer
 {
-    [Dependency] private IEntityManager _entManager = default!;
-    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private readonly IEntityManager _entManager = default!;
+    [Dependency] private readonly IPrototypeManager _protoManager = default!;
 
-    // RMC14
-    private readonly EntProtoId? _entityPrototype;
-    private EntityUid? _entity;
-    // RMC14
+    private readonly EntityUid? _entity;
 
     public Button Select => SelectButton;
 
@@ -45,36 +42,27 @@ public sealed partial class LoadoutContainer : BoxContainer
 
         if (_protoManager.TryIndex(proto, out var loadProto))
         {
-            // RMC14
-            _entityPrototype = loadProto.DummyEntity ?? _entManager.System<LoadoutSystem>().GetFirstOrNull(loadProto);
-            // RMC14
+            var ent = loadProto.DummyEntity ?? _entManager.System<LoadoutSystem>().GetFirstOrNull(loadProto);
+
+            if (ent == null)
+                return;
+
+            _entity = _entManager.SpawnEntity(ent, MapCoordinates.Nullspace);
+            Sprite.SetEntity(_entity);
+
+            var spriteTooltip = new Tooltip();
+            spriteTooltip.SetMessage(FormattedMessage.FromUnformatted(_entManager.GetComponent<MetaDataComponent>(_entity.Value).EntityDescription));
+
+            TooltipSupplier = _ => spriteTooltip;
         }
     }
 
-    // RMC14
-    protected override void EnteredTree()
+    protected override void Dispose(bool disposing)
     {
-        base.EnteredTree();
-
-        if (_entityPrototype is not { } prototype)
+        base.Dispose(disposing);
+        if (!disposing)
             return;
 
-        _entity = _entManager.Spawn(prototype, MapCoordinates.Nullspace);
-        Sprite.SetEntity(_entity);
-
-        var spriteTooltip = new Tooltip();
-        spriteTooltip.SetMessage(FormattedMessage.FromUnformatted(_entManager.GetComponent<MetaDataComponent>(_entity.Value).EntityDescription));
-
-        TooltipSupplier = _ => spriteTooltip;
-    }
-
-    protected override void ExitedTree()
-    {
-        base.ExitedTree();
-
-        Sprite.SetEntity(null);
         _entManager.DeleteEntity(_entity);
-        _entity = null;
     }
-    // RMC14
 }

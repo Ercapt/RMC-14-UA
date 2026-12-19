@@ -10,9 +10,9 @@ namespace Content.Client._RMC14.Chemistry.Master;
 /// Manages ChemMaster presets for the client. Uses a simple text-based serialization format.
 /// Format: name|bottleLabel|bottleColor|pillType|usePresetName|quickSlot|quickLabel;...
 /// </summary>
-public sealed partial class RMCChemMasterPresetManager
+public sealed class RMCChemMasterPresetManager
 {
-    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
 
     private List<RMCChemMasterPreset> _presets = new();
     private bool _loaded;
@@ -109,16 +109,14 @@ public sealed partial class RMCChemMasterPresetManager
         // Format: name|bottleLabel|bottleColor|pillType|usePresetName|quickSlot|quickLabel
         var quickSlot = preset.QuickAccessSlot?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
 
-        return string.Join(FieldDelimiter.ToString(), new[]
-        {
+        return string.Join(FieldDelimiter.ToString(),
             EscapeField(preset.Name),
             EscapeField(preset.BottleLabel),
             ((int)preset.BottleColor).ToString(CultureInfo.InvariantCulture),
             preset.PillType.ToString(CultureInfo.InvariantCulture),
             preset.UsePresetNameAsLabel ? "1" : "0",
             quickSlot,
-            EscapeField(preset.QuickAccessLabel)
-        });
+            EscapeField(preset.QuickAccessLabel));
     }
 
     private static RMCChemMasterPreset? DeserializePreset(string data)

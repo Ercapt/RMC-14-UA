@@ -47,7 +47,7 @@ public sealed partial class HiveLeaderSquadWindow : DefaultWindow
     }
 
     public void UpdateState(
-        HiveTeamEntryState entry,
+        HiveTeamEntry entry,
         int teamIndex,
         string roleName,
         List<(NetEntity Entity, string Name, EntProtoId? ProtoId)> allXenos,
@@ -64,7 +64,7 @@ public sealed partial class HiveLeaderSquadWindow : DefaultWindow
         Title = roleName;
         AnnounceBox.PlaceHolder = $"Announce to {roleName}...";
 
-        LeaderSlot.RemoveAllChildren();
+        LeaderSlot.DisposeAllChildren();
         if (entry.Leader is { } leaderNet)
         {
             var leaderXeno = allXenos.Find(x => x.Entity == leaderNet);
@@ -84,7 +84,7 @@ public sealed partial class HiveLeaderSquadWindow : DefaultWindow
             });
         }
 
-        MembersSlot.RemoveAllChildren();
+        MembersSlot.DisposeAllChildren();
         if (entry.Members.Count == 0)
         {
             MembersSlot.AddChild(new Label

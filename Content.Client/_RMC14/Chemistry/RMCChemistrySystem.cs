@@ -4,10 +4,10 @@ using Robust.Client.Player;
 
 namespace Content.Client._RMC14.Chemistry;
 
-public sealed partial class RMCChemistryUISystem : SharedRMCChemistrySystem
+public sealed class RMCChemistryUISystem : SharedRMCChemistrySystem
 {
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
     public override void Initialize()
     {

@@ -3,9 +3,9 @@ using Robust.Client.Graphics;
 
 namespace Content.Client._RMC14.Marines;
 
-public sealed partial class MarineSystem : SharedMarineSystem
+public sealed class MarineSystem : SharedMarineSystem
 {
-    [Dependency] private IOverlayManager _overlays = default!;
+    [Dependency] private readonly IOverlayManager _overlays = default!;
 
     public override void Initialize()
     {

@@ -1,7 +1,6 @@
 ﻿using System.Numerics;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._RMC14.Sentry;
-using Content.Shared._RMC14.Sentry.Flag;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -13,11 +12,11 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._RMC14.Sentry;
 
 [UsedImplicitly]
-public sealed partial class SentryUpgradeBui : BoundUserInterface
+public sealed class SentryUpgradeBui : BoundUserInterface
 {
-    [Dependency] private IClyde _displayManager = default!;
-    [Dependency] private IEyeManager _eye = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly IClyde _displayManager = default!;
+    [Dependency] private readonly IEyeManager _eye = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;
@@ -37,14 +36,8 @@ public sealed partial class SentryUpgradeBui : BoundUserInterface
         base.Open();
 
         _menu = this.CreateWindow<SentryUpgradeMenu>();
-
-        EntProtoId[]? upgrades = null;
-        if (EntMan.TryGetComponent(Owner, out SentryComponent? sentry))
-            upgrades = sentry.Upgrades;
-        else if (EntMan.TryGetComponent(Owner, out PlantedFlagComponent? flag))
-            upgrades = flag.Upgrades;
-
-        if (upgrades != null)
+        if (EntMan.TryGetComponent(Owner, out SentryComponent? sentry) &&
+            sentry.Upgrades is { } upgrades)
         {
             foreach (var upgradeId in upgrades)
             {

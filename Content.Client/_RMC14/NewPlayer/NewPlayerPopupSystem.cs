@@ -6,10 +6,10 @@ using Robust.Shared.Configuration;
 
 namespace Content.Client._RMC14.NewPlayer;
 
-public sealed partial class NewPlayerPopupSystem : EntitySystem
+public sealed class NewPlayerPopupSystem : EntitySystem
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IPlayerManager _players = default!;
 
 
     private NewToJobPopup? _window;

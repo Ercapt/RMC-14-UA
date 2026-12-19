@@ -661,9 +661,9 @@ public sealed class VehicleHardpointDebugOverlay : Overlay
                 return turret.PixelOffset;
 
             var baseOffset = turret.PixelOffset;
-            var normalized = facing.Theta % MathF.Tau;
+            var normalized = facing.Theta % MathHelper.TwoPi;
             if (normalized < 0)
-                normalized += MathF.Tau;
+                normalized += MathHelper.TwoPi;
 
             var dir = GetDirectionalDir((float)normalized);
             return baseOffset + GetDirectionalOffset(turret, dir);

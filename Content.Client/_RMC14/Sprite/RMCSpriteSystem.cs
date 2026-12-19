@@ -2,23 +2,22 @@
 using Content.Shared._RMC14.Buckle;
 using Content.Shared._RMC14.CrashLand;
 using Content.Shared._RMC14.Mobs;
-using Content.Shared._RMC14.ParaDrop;
 using Content.Shared._RMC14.Sprite;
 using Content.Shared._RMC14.Xenonids.Hide;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Ghost;
-using Robust.Client.ComponentTrees;
+using Content.Shared.ParaDrop;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Map;
 
 namespace Content.Client._RMC14.Sprite;
 
-public sealed partial class RMCSpriteSystem : SharedRMCSpriteSystem
+public sealed class RMCSpriteSystem : SharedRMCSpriteSystem
 {
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private SpriteTreeSystem _spriteTree = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private readonly TransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -48,19 +47,21 @@ public sealed partial class RMCSpriteSystem : SharedRMCSpriteSystem
     ///     This is so the animating entity's current location gets updated during the animation, there is probably a better way to do this.
     /// </summary>
     /// <param name="uid">The entity to update the location of.</param>
-    public void UpdateSpriteTree(EntityUid uid)
+    public void UpdatePosition(EntityUid uid)
     {
-        if (!TryComp(uid, out SpriteComponent? sprite))
-            return;
+        var oldPos = _transform.GetWorldPosition(uid);
 
         // Reset the sprite offset when the entity is in NullSpace
         if (Transform(uid).MapID == MapId.Nullspace)
         {
-            _sprite.SetOffset((uid, sprite), new Vector2());
+            if (TryComp(uid, out SpriteComponent? sprite))
+                _sprite.SetOffset((uid, sprite), new Vector2());
+
             return;
         }
 
-        _spriteTree.QueueTreeUpdate((uid, sprite));
+        var newPos = oldPos with { Y = oldPos.Y + 0.0001f };
+        _transform.SetWorldPosition(uid, newPos);
     }
 
     public override void Update(float frameTime)
@@ -93,7 +94,7 @@ public sealed partial class RMCSpriteSystem : SharedRMCSpriteSystem
             var location = EntityQueryEnumerator<RMCUpdateClientLocationComponent>();
             while (location.MoveNext(out var uid, out _))
             {
-                UpdateSpriteTree(uid);
+                UpdatePosition(uid);
             }
         }
         catch (Exception e)

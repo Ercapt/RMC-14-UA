@@ -1,4 +1,3 @@
-using Content.Client.Graphics;
 using Content.Client.Interactable.Components;
 using Content.Client.StatusIcon;
 using Content.Shared.Stealth;
@@ -9,13 +8,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Stealth;
 
-public sealed partial class StealthSystem : SharedStealthSystem
+public sealed class StealthSystem : SharedStealthSystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Stealth";
 
-    [Dependency] private IPrototypeManager _protoMan = default!;
-    [Dependency] private SharedTransformSystem _transformSystem = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly IPrototypeManager _protoMan = default!;
+    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     private ShaderInstance _shader = default!;
 
@@ -45,31 +44,21 @@ public sealed partial class StealthSystem : SharedStealthSystem
             return;
 
         _sprite.SetColor((uid, sprite), Color.White);
-        if (enabled)
-        {
-            _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, _shader)
-            {
-                GetScreenTexture = true,
-                RaiseShaderEvent = true,
-                Before = ContentPostShaderIds.BeforeOutlines,
-            });
-        }
-        else
-        {
-            _sprite.RemovePostShader((uid, sprite), ContentPostShaderIds.Stealth);
-        }
+        sprite.PostShader = enabled ? _shader : null;
+        sprite.GetScreenTexture = enabled;
+        sprite.RaiseShaderEvent = enabled;
 
-        if (enabled)
-        {
-            component.HadOutline = RemCompDeferred<InteractionOutlineComponent>(uid);
-        }
-        else
+        if (!enabled)
         {
             if (component.HadOutline && !TerminatingOrDeleted(uid))
-            {
                 EnsureComp<InteractionOutlineComponent>(uid);
-                component.HadOutline = false;
-            }
+            return;
+        }
+
+        if (TryComp(uid, out InteractionOutlineComponent? outline))
+        {
+            RemCompDeferred(uid, outline);
+            component.HadOutline = true;
         }
     }
 
@@ -78,9 +67,9 @@ public sealed partial class StealthSystem : SharedStealthSystem
         SetShader(uid, component.Enabled, component);
     }
 
-    private void OnShutdown(EntityUid uid, StealthComponent component, ref ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, StealthComponent component, ComponentShutdown args)
     {
-        if (args.LifeStage != EntityLifeStage.Terminating)
+        if (!Terminating(uid))
             SetShader(uid, false, component);
     }
 

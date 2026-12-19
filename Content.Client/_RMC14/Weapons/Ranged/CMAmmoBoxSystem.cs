@@ -4,9 +4,9 @@ using Robust.Client.GameObjects;
 
 namespace Content.Client._RMC14.Weapons.Ranged;
 
-public sealed partial class CMAmmoBoxSystem : EntitySystem
+public sealed class CMAmmoBoxSystem : EntitySystem
 {
-    [Dependency] private AppearanceSystem _appearance = default!;
+    [Dependency] private readonly AppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {

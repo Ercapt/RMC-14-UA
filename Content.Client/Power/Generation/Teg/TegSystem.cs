@@ -24,6 +24,6 @@ public sealed class TegSystem : EntitySystem
 
     private void CirculatorExamined(EntityUid uid, TegCirculatorComponent component, ClientExaminedEvent args)
     {
-        SpawnAttachedTo(ArrowPrototype, new EntityCoordinates(uid, 0, 0));
+        Spawn(ArrowPrototype, new EntityCoordinates(uid, 0, 0));
     }
 }

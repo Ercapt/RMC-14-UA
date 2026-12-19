@@ -5,10 +5,10 @@ using Robust.Shared.Containers;
 
 namespace Content.Client._RMC14.Access;
 
-public sealed partial class IdModificationConsoleUISystem : EntitySystem
+public sealed class IdModificationConsoleUISystem : EntitySystem
 {
-    [Dependency] private RMCUserInterfaceSystem _rmcUI = default!;
-    [Dependency] private IClientGameTiming _timing = default!;
+    [Dependency] private readonly RMCUserInterfaceSystem _rmcUI = default!;
+    [Dependency] private readonly IClientGameTiming _timing = default!;
 
     public override void Initialize()
     {

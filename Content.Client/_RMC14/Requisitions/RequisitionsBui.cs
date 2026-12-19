@@ -10,10 +10,10 @@ using static Content.Shared._RMC14.Requisitions.Components.RequisitionsElevatorM
 namespace Content.Client._RMC14.Requisitions;
 
 [UsedImplicitly]
-public sealed partial class RequisitionsBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed class RequisitionsBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    [Dependency] private IEntityManager _entities = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
     [ViewVariables]
     private RequisitionsWindow? _window;
@@ -105,7 +105,7 @@ public sealed partial class RequisitionsBui(EntityUid owner, Enum uiKey) : Bound
         var categoryHeader = new FormattedMessage();
         categoryHeader.AddMarkupOrThrow("[bold]Виберіть категорію[/bold]"); // Mriya. Переклад
         _window.OrderCategoriesView.CategoryHeaderLabel.SetMessage(categoryHeader);
-        _window.OrderCategoriesView.CategoriesContainer.RemoveAllChildren();
+        _window.OrderCategoriesView.CategoriesContainer.DisposeAllChildren();
 
         if (_entities.TryGetComponent(Owner, out RequisitionsComputerComponent? computer))
         {
@@ -161,7 +161,7 @@ public sealed partial class RequisitionsBui(EntityUid owner, Enum uiKey) : Bound
         }
 
         ShowView(_window, _window.CategoryView);
-        _window.CategoryView.OrdersContainer.RemoveAllChildren();
+        _window.CategoryView.OrdersContainer.DisposeAllChildren();
 
         var category = computer.Categories[categoryIndex];
         var requestMsg = new FormattedMessage();
@@ -191,7 +191,7 @@ public sealed partial class RequisitionsBui(EntityUid owner, Enum uiKey) : Bound
         if (!_entities.TryGetComponent(Owner, out RequisitionsComputerComponent? computer))
             return;
 
-        _window.OrderSearchView.ResultContainer.RemoveAllChildren();
+        _window.OrderSearchView.ResultContainer.DisposeAllChildren();
 
         if (string.IsNullOrEmpty(filter))
             return;

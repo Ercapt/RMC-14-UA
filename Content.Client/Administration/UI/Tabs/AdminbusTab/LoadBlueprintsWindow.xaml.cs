@@ -14,8 +14,8 @@ namespace Content.Client.Administration.UI.Tabs.AdminbusTab
     [UsedImplicitly]
     public sealed partial class LoadBlueprintsWindow : DefaultWindow
     {
-        [Dependency] private IEntityManager _entityManager = default!;
-        [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private readonly IEntityManager _entityManager = default!;
+        [Dependency] private readonly IPlayerManager _playerManager = default!;
 
         public LoadBlueprintsWindow()
         {
@@ -24,7 +24,6 @@ namespace Content.Client.Administration.UI.Tabs.AdminbusTab
 
         protected override void EnteredTree()
         {
-            base.EnteredTree();
             var mapSystem = _entityManager.System<SharedMapSystem>();
 
             foreach (var mapId in mapSystem.GetAllMapIds())

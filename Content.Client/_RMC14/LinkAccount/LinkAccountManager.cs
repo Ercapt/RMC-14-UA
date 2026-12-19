@@ -3,9 +3,9 @@ using Robust.Shared.Network;
 
 namespace Content.Client._RMC14.LinkAccount;
 
-public sealed partial class LinkAccountManager : IPostInjectInit
+public sealed class LinkAccountManager : IPostInjectInit
 {
-    [Dependency] private INetManager _net = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     private readonly List<SharedRMCPatron> _allPatrons = [];
 

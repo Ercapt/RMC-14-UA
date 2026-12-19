@@ -11,10 +11,10 @@ using Robust.Shared.Containers;
 namespace Content.Client._RMC14.UniformAccessories;
 
 [UsedImplicitly]
-public sealed partial class UniformAccessoryBui : BoundUserInterface
+public sealed class UniformAccessoryBui : BoundUserInterface
 {
-    [Dependency] private IClyde _displayManager = default!;
-    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private readonly IClyde _displayManager = default!;
+    [Dependency] private readonly IEyeManager _eye = default!;
 
     private readonly TransformSystem _transform;
     private readonly SharedContainerSystem _container;

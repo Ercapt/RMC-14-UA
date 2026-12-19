@@ -77,14 +77,12 @@ public sealed class RMCCameraBui : RMCPopOutBui<RMCCameraWindow>
                         _currentCameraButton.Pressed = false;
 
                     _currentCameraButton = button;
-                    SendPredictedMessage(new RMCCameraWatchBuiMsg(button.Camera));
+                    SendPredictedMessage(new RMCCameraWatchBuiMsg(id));
                 };
 
                 Window.CamerasContainer.AddChild(button);
             }
 
-            // buttons get reused when the list changes so they need the camera thats in their slot now
-            button.Camera = id;
             button.Label.SetMarkupPermissive($"[font size=11][color=white]{name}[/color][/font]");
             button.Pressed = id == currentNetCamera;
         }
@@ -124,16 +122,10 @@ public sealed class RMCCameraBui : RMCPopOutBui<RMCCameraWindow>
             _eyeLerping.RemoveEye(oldCamera);
 
         if (computer.CurrentCamera is not { } camera)
-        {
-            _currentCamera = null;
-            Window.Viewport.Visible = false;
-            Window.CameraName.Text = string.Empty;
             return;
-        }
 
         _eyeLerping.AddEye(camera);
         _currentCamera = camera;
-        Window.Viewport.Visible = true;
 
         if (EntMan.TryGetComponent(camera, out EyeComponent? eye))
             Window.Viewport.Eye = eye.Eye;

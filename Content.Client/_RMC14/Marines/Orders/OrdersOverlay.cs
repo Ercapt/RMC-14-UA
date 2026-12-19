@@ -13,12 +13,12 @@ namespace Content.Client._RMC14.Marines.Orders;
 
 // This is all just copy pasted from the XenoPheromonesOverlay because I could not figure out how to generalize it easily
 // TODO RMC14: Just generalize this along with the xeno system. Possibly to be reused by other stuff as well?
-public sealed partial class OrdersOverlay : Overlay
+public sealed class OrdersOverlay : Overlay
 {
-    [Dependency] private IEntityManager _entity = default!;
-    [Dependency] private IPlayerManager _players = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly IEntityManager _entity = default!;
+    [Dependency] private readonly IPlayerManager _players = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;
@@ -39,8 +39,7 @@ public sealed partial class OrdersOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        var localEntity = _players.LocalEntity;
-        if (!_entity.HasComponent<MarineComponent>(localEntity) && !_entity.HasComponent<ShowMarineIconsComponent>(localEntity))
+        if (!_entity.HasComponent<MarineComponent>(_players.LocalEntity))
             return;
 
         var handle = args.WorldHandle;

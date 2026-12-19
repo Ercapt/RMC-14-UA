@@ -41,7 +41,7 @@ public sealed partial class HiveTeamPanelControl : BoxContainer
 
     public void Populate(
         int index,
-        HiveTeamEntryState? entry,
+        HiveTeamEntry? entry,
         List<(NetEntity Entity, string Name, EntProtoId? ProtoId)> allXenos,
         List<(NetEntity Entity, string Name, EntProtoId? ProtoId)> pickerXenos,
         Func<EntProtoId?, Texture?> getTexture,
@@ -59,7 +59,7 @@ public sealed partial class HiveTeamPanelControl : BoxContainer
         RoleBox.SelectId(entry?.Role ?? 0);
         RoleBox.OnItemSelected += args => onSetRole(index, args.Id);
 
-        LeaderSlot.RemoveAllChildren();
+        LeaderSlot.DisposeAllChildren();
         if (entry?.Leader is { } leaderNet)
         {
             var leaderXeno = allXenos.Find(x => x.Entity == leaderNet);
@@ -102,7 +102,7 @@ public sealed partial class HiveTeamPanelControl : BoxContainer
             LeaderSlot.AddChild(addLeaderBtn);
         }
 
-        MembersGrid.RemoveAllChildren();
+        MembersGrid.DisposeAllChildren();
         if (entry != null)
         {
             foreach (var memberNet in entry.Members)

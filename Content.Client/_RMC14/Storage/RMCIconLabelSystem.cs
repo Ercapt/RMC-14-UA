@@ -8,10 +8,10 @@ using Robust.Shared.Configuration;
 
 namespace Content.Client._RMC14.Storage;
 
-public sealed partial class RMCIconLabelSystem : SharedRMCIconLabelSystem
+public sealed class RMCIconLabelSystem : SharedRMCIconLabelSystem
 {
-    [Dependency] private IResourceCache _cache = default!;
-    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private readonly IResourceCache _cache = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
 
     private Font _font = default!;
 

@@ -1,5 +1,3 @@
-using Content.Shared._RMC14.Stealth;
-using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Effects;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
@@ -11,11 +9,11 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Effects;
 
-public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSystem
+public sealed class ColorFlashEffectSystem : SharedColorFlashEffectSystem
 {
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private AnimationPlayerSystem _animation = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly AnimationPlayerSystem _animation = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     /// <summary>
     /// It's a little on the long side but given we use multiple colours denoting what happened it makes it easier to register.
@@ -77,16 +75,6 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
     {
         if (!Resolve(uid, ref sprite, false))
             return null;
-
-        // RMC14 start
-        if (HasComp<XenoComponent>(uid) && TryComp(uid, out EntityActiveInvisibleComponent? invis))
-        {
-            // xenos use sprite color for their invis at the moment, so until they're able to be
-            // switched to the invis shader we need to make the animation invis-aware
-            var k = 1 - float.Clamp(invis.DarkFactor, 0, 1);
-            color = color * new Color(k, k, k, invis.Opacity);
-        }
-        // RMC14 end
 
         // 90% of them are going to be this so why allocate a new class.
         return new Animation

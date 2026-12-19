@@ -8,9 +8,9 @@ using Robust.Shared.Graphics;
 
 namespace Content.Client.SprayPainter;
 
-public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
+public sealed class SprayPainterSystem : SharedSprayPainterSystem
 {
-    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private readonly IResourceCache _resourceCache = default!;
 
     public List<SprayPainterEntry> Entries { get; private set; } = new();
 

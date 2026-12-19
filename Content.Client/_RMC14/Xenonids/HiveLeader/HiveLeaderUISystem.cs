@@ -2,9 +2,9 @@
 
 namespace Content.Client._RMC14.Xenonids.HiveLeader;
 
-public sealed partial class HiveLeaderUISystem : EntitySystem
+public sealed class HiveLeaderUISystem : EntitySystem
 {
-    [Dependency] private IOverlayManager _overlay = default!;
+    [Dependency] private readonly IOverlayManager _overlay = default!;
 
     public override void Initialize()
     {

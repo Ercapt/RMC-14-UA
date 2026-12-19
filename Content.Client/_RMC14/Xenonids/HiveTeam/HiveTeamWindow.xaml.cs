@@ -16,7 +16,7 @@ public sealed partial class HiveTeamWindow : DefaultWindow
     }
 
     public void UpdateState(
-        List<HiveTeamEntryState> teams,
+        HiveTeamsComponent teams,
         List<(NetEntity Entity, string Name, EntProtoId? ProtoId)> allXenos,
         List<(NetEntity Entity, string Name, EntProtoId? ProtoId)> pickerXenos,
         Func<EntProtoId?, Texture?> getTexture,
@@ -26,12 +26,12 @@ public sealed partial class HiveTeamWindow : DefaultWindow
         Action<int, NetEntity> onRemoveMember,
         Action<int, int> onSetRole)
     {
-        TopRow.RemoveAllChildren();
-        BottomRow.RemoveAllChildren();
+        TopRow.DisposeAllChildren();
+        BottomRow.DisposeAllChildren();
 
         for (var i = 0; i < HiveTeamsComponent.TeamCount; i++)
         {
-            HiveTeamEntryState? entry = i < teams.Count ? teams[i] : null;
+            HiveTeamEntry? entry = i < teams.Teams.Count ? teams.Teams[i] : null;
             var panel = new HiveTeamPanelControl();
             panel.HorizontalExpand = true;
             panel.VerticalExpand = true;

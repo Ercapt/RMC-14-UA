@@ -6,10 +6,10 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Vehicle;
 
-public sealed partial class VehicleWheelVisualizerSystem : VisualizerSystem<VehicleWheelSlotsComponent>
+public sealed class VehicleWheelVisualizerSystem : VisualizerSystem<VehicleWheelSlotsComponent>
 {
-    [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -101,7 +101,7 @@ public sealed partial class VehicleWheelVisualizerSystem : VisualizerSystem<Vehi
         }
 
         _sprite.LayerSetAutoAnimated((uid, sprite), layer, isMoving && !destroyed);
-        _sprite.LayerSetColor((uid, sprite), layer, new Color(brightness, brightness, brightness));
+        _sprite.LayerSetColor((uid, sprite), layer, new Color(brightness, brightness, brightness, sprite.Color.A));
         _sprite.LayerSetVisible((uid, sprite), layer, true);
     }
 }

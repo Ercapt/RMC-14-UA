@@ -11,10 +11,10 @@ using Robust.Shared.Utility;
 namespace Content.Client._RMC14.PlayingCards;
 
 [UsedImplicitly]
-public sealed partial class PlayingCardHandBui : BoundUserInterface
+public sealed class PlayingCardHandBui : BoundUserInterface
 {
-    [Dependency] private IClyde _displayManager = default!;
-    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private readonly IClyde _displayManager = default!;
+    [Dependency] private readonly IEyeManager _eye = default!;
 
     private readonly TransformSystem _transform;
     private readonly SpriteSystem _sprite;

@@ -1,5 +1,4 @@
-﻿using Content.Client.UserInterface.ControlExtensions;
-using Content.Shared._RMC14.Dialog;
+﻿using Content.Shared._RMC14.Dialog;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
@@ -40,7 +39,32 @@ public sealed class DialogBui(EntityUid owner, Enum uiKey) : BoundUserInterface(
                     if (child is not ContainerButton button)
                         continue;
 
-                    button.Visible = button.ChildrenContainText(args.Text);
+                    // Find label inside button
+                    Label? label = null;
+                    foreach (var subChild in button.Children)
+                    {
+                        if (subChild is BoxContainer boxContainer)
+                        {
+                            foreach (var boxChild in boxContainer.Children)
+                            {
+                                if (boxChild is Label lbl)
+                                {
+                                    label = lbl;
+                                    break;
+                                }
+                            }
+                        }
+                        else if (subChild is Label lbl)
+                        {
+                            label = lbl;
+                            break;
+                        }
+                    }
+
+                    if (label == null || label.Text == null)
+                        continue;
+
+                    button.Visible = label.Text.Contains(args.Text, StringComparison.OrdinalIgnoreCase);
                 }
             };
 
@@ -49,11 +73,10 @@ public sealed class DialogBui(EntityUid owner, Enum uiKey) : BoundUserInterface(
         }
 
         _window.Title = s.Title;
-        container.Search.Visible = s.EnableSearch;
         container.Message.Text = s.Message.Text;
         container.Message.Visible = container.Message.Text?.Length > 0;
 
-        container.Options.RemoveAllChildren();
+        container.Options.DisposeAllChildren();
         var spriteSystem = EntMan.System<SpriteSystem>();
 
         for (var i = 0; i < s.Options.Count; i++)
@@ -95,28 +118,6 @@ public sealed class DialogBui(EntityUid owner, Enum uiKey) : BoundUserInterface(
             };
             label.AddStyleClass("CMAlignLeft");
             contentContainer.AddChild(label);
-
-            if (!string.IsNullOrEmpty(option.Description))
-            {
-                var textBox = new BoxContainer
-                {
-                    Orientation = BoxContainer.LayoutOrientation.Vertical,
-                    HorizontalExpand = true
-                };
-                contentContainer.RemoveChild(label);
-                textBox.AddChild(label);
-
-                // Wraps so long descriptions (like banish reasons) don't stretch the window,
-                // and is unformatted so player-written text can't use markup
-                var descLabel = new RichTextLabel
-                {
-                    HorizontalExpand = true,
-                    MaxWidth = 480
-                };
-                descLabel.SetMessage(FormattedMessage.FromUnformatted(option.Description), defaultColor: Color.FromHex("#aaaaaa"));
-                textBox.AddChild(descLabel);
-                contentContainer.AddChild(textBox);
-            }
 
             button.AddChild(contentContainer);
 
