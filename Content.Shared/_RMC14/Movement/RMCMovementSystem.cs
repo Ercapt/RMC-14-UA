@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Mriya.Entrenching;
 using Content.Shared.Climbing.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -88,6 +89,15 @@ public sealed class RMCMovementSystem : EntitySystem
         if (user is null)
         {
             user = movingEntity;
+        }
+
+        var trench = EntityManager.System<TrenchSystem>();
+        if (HasComp<TrenchComponent>(target) &&
+            trench.TryGetTrenchAt(_transform.GetMoverCoordinates(movingEntity), out _))
+        {
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-climb-prevented-by-obstacles"), user, PopupType.MediumCaution);
+            return false;
         }
 
         var userPosition = _transform.GetMoverCoordinates(user.Value).Position;

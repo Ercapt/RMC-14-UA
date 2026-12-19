@@ -8,6 +8,7 @@ using Content.Shared.Climbing.Components;
 using Content.Shared.Climbing.Events;
 using Content.Shared.Climbing.Systems;
 using Content.Shared.DoAfter;
+using Content.Shared.DragDrop;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
@@ -97,6 +98,8 @@ public sealed class TrenchSystem : EntitySystem
         SubscribeLocalEvent<TrenchComponent, ComponentStartup>(OnTrenchStartup);
         SubscribeLocalEvent<TrenchComponent, MapInitEvent>(OnTrenchMapInit);
         SubscribeLocalEvent<TrenchComponent, InteractHandEvent>(OnTrenchInteractHand);
+        SubscribeLocalEvent<TrenchComponent, TargetBeforeClimbEvent>(OnTrenchBeforeClimb);
+        SubscribeLocalEvent<TrenchComponent, CanDropTargetEvent>(OnTrenchCanDrop, before: [typeof(ClimbSystem)]);
         SubscribeLocalEvent<ShovelComponent, AfterInteractEvent>(OnShovelAfterInteract, before: [typeof(BarricadeSystem)]);
         SubscribeLocalEvent<ShovelComponent, TrenchDigDoAfterEvent>(OnDigComplete);
         SubscribeLocalEvent<ShovelComponent, TrenchFillDoAfterEvent>(OnFillComplete);
@@ -130,9 +133,27 @@ public sealed class TrenchSystem : EntitySystem
         RefreshBarrierNetwork(gridEnt, indices);
     }
 
+    private void OnTrenchBeforeClimb(Entity<TrenchComponent> trench, ref TargetBeforeClimbEvent args)
+    {
+        if (TryGetTrenchAt(_transform.GetMoverCoordinates(args.GettingPutOnTable), out _))
+            args.Cancel();
+    }
+
+    private void OnTrenchCanDrop(Entity<TrenchComponent> trench, ref CanDropTargetEvent args)
+    {
+        if (TryGetTrenchAt(_transform.GetMoverCoordinates(args.Dragged), out _))
+        {
+            args.CanDrop = false;
+            args.Handled = true;
+        }
+    }
+
     private void OnTrenchInteractHand(Entity<TrenchComponent> trench, ref InteractHandEvent args)
     {
         if (args.Handled)
+            return;
+
+        if (TryGetTrenchAt(_transform.GetMoverCoordinates(args.User), out _))
             return;
 
         if (_climb.TryClimb(args.User, args.User, trench.Owner, out _))
