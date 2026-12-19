@@ -3,7 +3,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechMedicalGear
-  name: КолМорТех стійка для обладнання Бойового Медика
+  name: КолМорТех стійка обладнання Бойового Медика
   description: Автоматизована стійка обладнання для Бойового Медика.
   components:
   - type: AccessReader
@@ -144,7 +144,7 @@
         points: 20
     # - id: RMCElectroshockGrenadex3
     #   points: 16
-    - name: Особливі Набої
+    - name: Особлива Амуніція
       entries:
       - id: CMMagazineRifleM4SPRAP
         points: 6
@@ -158,12 +158,12 @@
         points: 6
       - id: CMMagazineRifleM54CExt
         points: 6
-    - name: Набої Для Пістолетів
+    - name: Амуніція для Другої Зброї
       entries:
       - id: RMCMagazinePistolM13Ext
         points: 6
-      # - id: RMCSpeedLoader44Heavy
-      #  points: 6
+      - id: RMCSpeedLoader44Heavy
+        points: 6
       - id: RMCSpeedLoader44Marksman
         points: 6
       - id: RMCMagazinePistolM1984HP
@@ -212,7 +212,7 @@
         points: 10
       - id: RMCLaserDesignator
         points: 15
-    - name: Візори Для Шолома
+    - name: Візори для Шолома
       entries:
       - id: RMCVisorWelding
         points: 5
@@ -234,7 +234,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechMedicalEquipment
-  name: КолМорТех автоматизована стійка морпіхотного спорядження Бойового Медика
+  name: КолМорТех автоматизована стійка спорядження Бойового Медика
   description: Автоматизована стійка, під'єднана до величезного сховища зі стандартним спорядженням Бойового Медика морської піхоти.
   components:
   - type: AccessReader
@@ -353,7 +353,7 @@
 - type: entity
   parent: ColMarTechBase
   id: RMCColMarTechMedicalEquipmentPVE
-  name: ColMarTech squad medical equipment rack
+  name: ASRS squad medical equipment rack
   description: An automated rack hooked up to a colossal storage of hospital corpsman standard-issue equipment.
   suffix: PVE
   components:
@@ -444,15 +444,18 @@
       - id: RMCHandsLatexMarine
         name: combat sterile gloves
       - id: CMMaskSterile
+    - name: Backpack
+      choices: { CMBackpack: 1 }
+      entries:
       - id: RMCSatchelPMCMedic
+        name: PMC medic combat pack
         recommended: true
-      - id: ArmorHelmetPMC
-        recommended: true
+      - id: RMCSatchelPMC
     - name: Belt
       choices: { CMBelt: 1 }
       entries:
       - id: RMCBeltMedicBagPMCFilled
-        name: M276 medical storage rig (Full)
+        name: WY-TM625 pattern medical bag (Full)
     - name: Pouches
       choices: { RMCPouch: 2 }
       entries:
@@ -468,7 +471,7 @@
 #     - id: CMPressurizedReagentCanisterPouchPeridaxonRevivalMix
 #       name: Pressurized Reagent Canister Pouch\n(Revival Mix - Peridaxon)
 #       recommended: true
-      - id: RMCPouchMedkit
+      - id: RMCPouchMedkitPMC
         recommended: true
       - id: RMCPouchAutoinjector
       - id: RMCPouchFirstResponder
@@ -551,7 +554,7 @@
   parent: RMCColMarTechMedicalEquipmentPVE
   id: ColMarTechMedicalChemicalPVE
   suffix: PVE
-  name: ColMarTech squad medical chemical rack
+  name: ASRS squad medical chemical rack
   description: An automated gear rack for specialized chemicals for the hospital corpsman.
   components:
   - type: Sprite
@@ -588,11 +591,10 @@
         points: 40
       - id: RMCLargeBottleDexalinPlus
         points: 30
-    # TODO RMC14: the minitank is currently non functional
-    # - name: Injectors
-    #   entries:
-    #   - id: CMMiniTank
-    #     points: 40
+    - name: Injectors
+      entries:
+      - id: CMMiniTank
+        points: 40
 
 - type: entity
   parent: ColMarTechMedicalChemicalPVE
@@ -635,8 +637,7 @@
         points: 40
       - id: RMCLargeBottleDexalinPlus
         points: 30
-    # TODO RMC14: the minitank is currently non functional
-    # - name: Injectors
-    #   entries:
-    #   - id: CMMiniTank
-    #     points: 40
+    - name: Injectors
+      entries:
+      - id: CMMiniTank
+        points: 40

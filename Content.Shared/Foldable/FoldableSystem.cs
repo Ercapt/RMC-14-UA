@@ -12,13 +12,13 @@ using Robust.Shared.Utility;
 namespace Content.Shared.Foldable;
 
 // TODO: This system could arguably be refactored into a general state system, as it is being utilized for a lot of different objects with various needs.
-public sealed class FoldableSystem : EntitySystem
+public sealed partial class FoldableSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedBuckleSystem _buckle = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly AnchorableSystem _anchorable = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedBuckleSystem _buckle = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private AnchorableSystem _anchorable = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -27,7 +27,7 @@ public sealed class FoldableSystem : EntitySystem
         SubscribeLocalEvent<FoldableComponent, GetVerbsEvent<AlternativeVerb>>(AddFoldVerb);
         SubscribeLocalEvent<FoldableComponent, AfterAutoHandleStateEvent>(OnHandleState);
 
-        SubscribeLocalEvent<FoldableComponent, ComponentInit>(OnFoldableInit);
+        SubscribeLocalEvent<FoldableComponent, MapInitEvent>(OnFoldableInit);
         SubscribeLocalEvent<FoldableComponent, ContainerGettingInsertedAttemptEvent>(OnInsertEvent);
         SubscribeLocalEvent<FoldableComponent, StorageOpenAttemptEvent>(OnFoldableOpenAttempt);
         SubscribeLocalEvent<FoldableComponent, EntityStorageInsertedIntoAttemptEvent>(OnEntityStorageAttemptInsert);
@@ -40,7 +40,7 @@ public sealed class FoldableSystem : EntitySystem
         SetFolded(uid, component, component.IsFolded);
     }
 
-    private void OnFoldableInit(EntityUid uid, FoldableComponent component, ComponentInit args)
+    private void OnFoldableInit(EntityUid uid, FoldableComponent component, MapInitEvent args) // RMC14
     {
         SetFolded(uid, component, component.IsFolded);
     }
@@ -117,11 +117,12 @@ public sealed class FoldableSystem : EntitySystem
             return false;
 
         // Can't un-fold in any container unless enabled (locker, hands, inventory, whatever).
-        //if (_container.IsEntityInContainer(uid) && !fold.CanFoldInsideContainer) – Mriya. Чувак, я можу опустити пов'язку не знімаючи її з обличчя
-        //    return false;
+        if (_container.IsEntityInContainer(uid) && !fold.CanFoldInsideContainer)
+            return false;
 
-        if (!TryComp(uid, out PhysicsComponent? body) ||
-            !_anchorable.TileFree(Transform(uid).Coordinates, body, uid)) //RMC14
+        if (!_container.IsEntityInContainer(uid) && // Mriya. Додано цю умову, щоб можна було взаємодіяти з одягом на тілі
+            (!TryComp(uid, out PhysicsComponent? body) ||
+             !_anchorable.TileFree(Transform(uid).Coordinates, body, uid))) //RMC14
             return false;
 
         // RMC14

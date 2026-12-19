@@ -1,0 +1,138 @@
+- type: htnCompound
+  id: MRZombieBeforeMeleeCompound
+  branches:
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UnbuckleOperator
+            shutdownState: TaskFinished
+
+    - preconditions:
+        - !type:PulledPrecondition
+          isPulled: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UnPullOperator
+            shutdownState: TaskFinished
+
+    - preconditions:
+        - !type:InContainerPrecondition
+          isInContainer: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: EscapeCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeAttackTargetCompound
+
+- type: utilityQuery
+  id: MRZombieNearbyCritTargets
+  query:
+    - !type:NearbyHostilesQuery
+  considerations:
+    - !type:TargetIsCritCon
+      curve: !type:BoolCurve
+    - !type:TargetDistanceCon
+      curve: !type:PresetCurve
+        preset: TargetDistance
+    - !type:TargetAccessibleCon
+      curve: !type:BoolCurve
+    - !type:TargetInLOSOrCurrentCon
+      curve: !type:BoolCurve
+
+- type: htnCompound
+  id: MRZombieMeleeCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: NearbyMeleeTargets
+        - !type:HTNCompoundTask
+          task: MRZombieBeforeMeleeCompound
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: MRZombieNearbyCritTargets
+            key: MriyaFinisherTarget
+            keyCoordinates: MriyaFinisherCoords
+        - !type:HTNCompoundTask
+          task: MRZombieFinisherCompound
+
+- type: htnCompound
+  id: MRZombieFinisherCompound
+  branches:
+    - preconditions:
+        - !type:KeyExistsPrecondition
+          key: MriyaFinisherTarget
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            targetKey: MriyaFinisherCoords
+            shutdownState: PlanFinished
+            pathfindInPlanning: true
+            removeKeyOnFinish: false
+            rangeKey: MeleeRange
+        - !type:HTNPrimitiveTask
+          operator: !type:MeleeOperator
+            targetKey: MriyaFinisherTarget
+            targetState: Critical
+
+- type: htnCompound
+  id: MRZombieVehicleCompound
+  branches:
+    - preconditions:
+        - !type:KeyExistsPrecondition
+          key: MriyaVehicleTarget
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            targetKey: MriyaVehicleCoords
+            shutdownState: PlanFinished
+            pathfindInPlanning: true
+            removeKeyOnFinish: false
+            rangeKey: MeleeRange
+        - !type:HTNPrimitiveTask
+          operator: !type:MeleeOperator
+            targetKey: MriyaVehicleTarget
+            removeTargetKey: false
+
+- type: htnCompound
+  id: MRZombieHostileCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MRZombieMeleeCompound
+    - preconditions:
+        - !type:KeyExistsPrecondition
+          key: MriyaVehicleTarget
+      tasks:
+        - !type:HTNCompoundTask
+          task: MRZombieVehicleCompound
+    - preconditions:
+        - !type:KeyExistsPrecondition
+          key: MriyaInvestigateCoords
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            targetKey: MriyaInvestigateCoords
+            shutdownState: TaskFinished
+            pathfindInPlanning: false
+            removeKeyOnFinish: false
+            rangeKey: MovementRange
+    - preconditions:
+        - !type:KeyExistsPrecondition
+          key: MriyaDriftCoords
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            targetKey: MriyaDriftCoords
+            shutdownState: TaskFinished
+            pathfindInPlanning: false
+            removeKeyOnFinish: false
+            rangeKey: MovementRange
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound

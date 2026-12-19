@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Server._RMC14.SupplyDrop;
 using Content.Shared._Mriya.Rules.Contact;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
@@ -17,6 +16,10 @@ using Content.Shared.Tag;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Whitelist;
 using Content.Shared._RMC14.Attachable.Components;
+using Content.Shared._RMC14.Weapons.Ranged.Ammo.BulletBox;
+using Content.Shared.Storage.Components;
+using Content.Shared._RMC14.Weapons.Ranged.Ammo.BulletBox;
+using Content.Shared.Storage.Components;
 
 namespace Content.Server._Mriya.Rules.Contact;
 
@@ -25,18 +28,17 @@ namespace Content.Server._Mriya.Rules.Contact;
 /// </summary>
 public sealed class ContactStoreSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly ContactEconomySystem _economy = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly SharedStorageSystem _storage = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SupplyDropSystem _supplyDrop = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private ContactEconomySystem _economy = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private ContactPerkCombatSystem _perkCombat = default!;
 
     private static readonly string[] StoragePriority = { "belt", "pocket1", "pocket2", "suitstorage", "back" };
 
@@ -142,11 +144,16 @@ public sealed class ContactStoreSystem : EntitySystem
             return;
 
         var amount = Math.Clamp(args.Amount, 1, entry.MaxPerPurchase);
-        if (!_economy.TrySpend(user, entry.Price * amount))
+
+        var free = _perkCombat.RollFreePurchase(user);
+        if (!free && !_economy.TrySpend(user, entry.Price * amount))
         {
             _popup.PopupEntity(Loc.GetString("mriya-contact-store-not-enough"), ent, user);
             return;
         }
+
+        if (free)
+            _popup.PopupEntity(Loc.GetString("mriya-contact-store-free"), ent, user);
 
         for (var i = 0; i < amount; i++)
         {
@@ -191,23 +198,35 @@ public sealed class ContactStoreSystem : EntitySystem
     {
         var carried = ContactStoreHelpers.CountCarried(EntityManager, actor);
 
-        var compatible = new HashSet<string>();
+        var whitelists = new List<EntityWhitelist>();
+        // bullet boxes refill magazines with the same BulletType
+        var bulletTypes = new HashSet<string>();
+
         foreach (var item in ContactStoreHelpers.EnumerateCarried(EntityManager, actor))
         {
+            // any carried magazine, loaded or spare
+            if (TryComp(item, out RefillableByBulletBoxComponent? refill) && refill.BulletType is { } carriedType)
+                bulletTypes.Add(carriedType.Id);
+
             if (!HasComp<GunComponent>(item))
                 continue;
 
-            var whitelists = new List<EntityWhitelist>();
-
             // magazines
             if (TryComp(item, out ItemSlotsComponent? slots) &&
-                _itemSlots.TryGetSlot(item, MagazineSlot, out var magSlot, slots) &&
-                magSlot.Whitelist != null)
+                _itemSlots.TryGetSlot(item, MagazineSlot, out var magSlot, slots))
             {
-                whitelists.Add(magSlot.Whitelist);
+                if (magSlot.Whitelist != null)
+                    whitelists.Add(magSlot.Whitelist);
+
+                if (magSlot.Item is { } loaded &&
+                    TryComp(loaded, out RefillableByBulletBoxComponent? loadedRefill) &&
+                    loadedRefill.BulletType is { } loadedType)
+                {
+                    bulletTypes.Add(loadedType.Id);
+                }
             }
 
-            // internal ammo (shotguns, U1 launcher, ...)
+            // internal ammo (shotguns, XM88, U1 launcher, ...)
             if (TryComp(item, out BallisticAmmoProviderComponent? ballistic) && ballistic.Whitelist != null)
                 whitelists.Add(ballistic.Whitelist);
 
@@ -220,12 +239,25 @@ public sealed class ContactStoreSystem : EntitySystem
                         whitelists.Add(slot.Whitelist);
                 }
             }
+        }
 
-            foreach (var entry in _entriesByProto.Values)
+        // magazines sold here that fit a carried gun: their bullet boxes count too
+        foreach (var entry in _entriesByProto.Values)
+        {
+            if (_prototypes.TryIndex(entry.Proto, out var proto) &&
+                whitelists.Any(w => MatchesProto(w, proto)) &&
+                proto.TryGetComponent(out RefillableByBulletBoxComponent? refill, _compFactory) &&
+                refill.BulletType is { } type)
             {
-                if (whitelists.Any(w => MatchesProto(w, entry.Proto)))
-                    compatible.Add(entry.ID);
+                bulletTypes.Add(type.Id);
             }
+        }
+
+        var compatible = new HashSet<string>();
+        foreach (var entry in _entriesByProto.Values)
+        {
+            if (_prototypes.TryIndex(entry.Proto, out var proto) && IsCompatible(proto, whitelists, bulletTypes))
+                compatible.Add(entry.ID);
         }
 
         var kits = new List<ContactStoreKitData>();
@@ -243,25 +275,28 @@ public sealed class ContactStoreSystem : EntitySystem
     }
 
     /// <summary>
-    /// Launch a supply drop that delivers the item to the player.
+    /// Equip if a free slot fits, otherwise hand, otherwise the ground.
     /// </summary>
     private void Deliver(EntityUid user, EntProtoId proto)
     {
-        // Spawn the item entity (same as ATM does)
         var item = Spawn(proto, Transform(user).Coordinates);
 
-        // Launch the supply drop - the item will air-drop to the player
-        var dropCoordinates = _transform.GetMapCoordinates(user);
-        var skyFallDuration = 3f;
-        var dropDuration = 2f;
+        if (TryComp(user, out InventoryComponent? inventory))
+        {
+            foreach (var slot in inventory.Slots)
+            {
+                if ((slot.SlotFlags & SlotFlags.POCKET) != 0)
+                    continue;
 
-        _supplyDrop.LaunchSupplyDrop(item,
-            dropCoordinates,
-            skyFallDuration,
-            dropDuration,
-            TimeSpan.FromSeconds(skyFallDuration + dropDuration));
+                if (_inventory.TryEquip(user, item, slot.Name, silent: true, inventory: inventory))
+                    return;
+            }
 
-        _popup.PopupEntity("Замовлення прийнято. Очікуйте доставки.", user, user);
+            if (TryInsertIntoStorage(user, item, inventory))
+                return;
+        }
+
+        _hands.TryPickupAnyHand(user, item);
     }
 
     private bool TryInsertIntoStorage(EntityUid user, EntityUid item, InventoryComponent inventory)
@@ -300,32 +335,58 @@ public sealed class ContactStoreSystem : EntitySystem
         }
     }
 
-   private bool MatchesProto(EntityWhitelist whitelist, EntProtoId protoId)
-   {
-       if (!_prototypes.TryIndex(protoId, out var proto))
-           return false;
+    private bool MatchesProto(EntityWhitelist whitelist, EntityPrototype proto)
+    {
+        var checks = new List<bool>();
 
-       var checks = new List<bool>();
+        if (whitelist.Tags is { Count: > 0 } tags)
+        {
+            var protoTags = proto.TryGetComponent(out TagComponent? tagComp, _compFactory)
+                ? tagComp.Tags
+                : new HashSet<ProtoId<TagPrototype>>();
 
-       if (whitelist.Tags is { Count: > 0 } tags)
-       {
-           var protoTags = proto.TryGetComponent(out TagComponent? tagComp, _compFactory)
-               ? tagComp.Tags
-               : new HashSet<ProtoId<TagPrototype>>();
+            checks.Add(whitelist.RequireAll ? tags.All(protoTags.Contains) : tags.Any(protoTags.Contains));
+        }
 
-           checks.Add(whitelist.RequireAll ? tags.All(protoTags.Contains) : tags.Any(protoTags.Contains));
-       }
+        if (whitelist.Components is { Length: > 0 } comps)
+        {
+            checks.Add(whitelist.RequireAll
+                ? comps.All(proto.Components.ContainsKey)
+                : comps.Any(proto.Components.ContainsKey));
+        }
 
-       if (whitelist.Components is { Length: > 0 } comps)
-       {
-           checks.Add(whitelist.RequireAll
-               ? comps.All(proto.Components.ContainsKey)
-               : comps.Any(proto.Components.ContainsKey));
-       }
+        return whitelist.RequireAll
+            ? checks.Count > 0 && checks.All(c => c)
+            : checks.Any(c => c);
+    }
 
-       return whitelist.RequireAll
-           ? checks.Count > 0 && checks.All(c => c)
-           : checks.Any(c => c);
-   }
+    /// <summary>
+    /// Fits a carried gun: matches a whitelist itself (magazines, handfuls, attachments),
+    /// is a bullet box for a carried / fitting magazine, or is a box filled with something that fits
+    /// (shotgun shell boxes, .458 SOCOM box).
+    /// </summary>
+    private bool IsCompatible(EntityPrototype proto, List<EntityWhitelist> whitelists, HashSet<string> bulletTypes, int depth = 0)
+    {
+        if (whitelists.Any(w => MatchesProto(w, proto)))
+            return true;
+
+        if (proto.TryGetComponent(out BulletBoxComponent? box, _compFactory) && bulletTypes.Contains(box.BulletType.Id))
+            return true;
+
+        if (depth >= 2 || !proto.TryGetComponent(out StorageFillComponent? fill, _compFactory))
+            return false;
+
+        foreach (var content in fill.Contents)
+        {
+            if (content.PrototypeId is { } id &&
+                _prototypes.TryIndex(id, out var inner) &&
+                IsCompatible(inner, whitelists, bulletTypes, depth + 1))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
 }

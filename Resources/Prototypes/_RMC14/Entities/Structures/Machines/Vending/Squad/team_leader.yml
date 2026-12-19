@@ -3,7 +3,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechFLGear
-  name: КолМорТех стійка для обладнання Лідера Вогневої Групи
+  name: КолМорТех стійка обладнання Лідера Вогневої Групи
   description: Автоматизована стійка обладнання для Лідера Вогневої Групи.
   components:
   - type: AccessReader
@@ -39,7 +39,7 @@
     #  points: 5
     # -id: RMCElectroshockGrenadex3
     #  points: 16
-    - name: Особливі Набої
+    - name: Особлива Амуніція
       entries:
       - id: CMMagazineRifleM4SPRAP
         points: 10
@@ -53,12 +53,12 @@
         points: 10
       - id: CMMagazineRifleM54CExt
         points: 10
-    - name: Набої Для Пістолетів
+    - name: Амуніція для Другої Зброї
       entries:
       - id: RMCMagazinePistolM13Ext
         points: 6
-      # - id: RMCSpeedLoader44Heavy
-      #  points: 10
+      - id: RMCSpeedLoader44Heavy
+        points: 10
       - id: RMCSpeedLoader44Marksman
         points: 10
       - id: RMCMagazinePistolM1984HP
@@ -135,7 +135,9 @@
         points: 10
       - id: RMCLaserDesignator
         points: 15
-    - name: Візори Для Шолома
+      - id: RMCGlassesMedicalHUDGlassesOld
+        points: 15
+    - name: Візори для Шолома
       entries:
       - id: RMCVisorNightVision
         points: 30
@@ -160,7 +162,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechFLEquipment
-  name: КолМорТех автоматизована стійка морпіхотного спорядження Лідера Вогневої Групи
+  name: КолМорТех автоматизована стійка спорядження Лідера Вогневої Групи
   description: Автоматизована стійка, під'єднана до величезного сховища зі стандартним спорядженням Лідера Вогневої Групи морської піхоти.
   components:
   - type: AccessReader
@@ -258,6 +260,7 @@
   parent: CMVendorBundleRiflemanApparel
   id: RMCVendorBundleCrewFireteamLeader
   name: необхідний набір лідера вогневої групи
+  categories: [ HideSpawnMenu ]
   description: Містить лазерний цілевказівник та дві упаковки сигнальних фаєрів М89-С.
   components:
   - type: Sprite

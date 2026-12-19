@@ -1,5 +1,6 @@
 using Content.Server.PowerCell;
 using Content.Shared._RMC14.Areas;
+using Content.Shared._RMC14.Intel;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._Mriya.Monitoring;
 using Content.Shared.IdentityManagement;
@@ -20,14 +21,14 @@ public sealed class MRMonitoringSystem : EntitySystem
     private static readonly ProtoId<NpcFactionPrototype> UnmcFaction = "UNMC";
     private static readonly TimeSpan UpdateEvery = TimeSpan.FromSeconds(1);
 
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly NpcFactionSystem _factions = default!;
-    [Dependency] private readonly PowerCellSystem _powerCell = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private NpcFactionSystem _factions = default!;
+    [Dependency] private PowerCellSystem _powerCell = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     private TimeSpan _nextUpdate;
 
@@ -81,7 +82,8 @@ public sealed class MRMonitoringSystem : EntitySystem
         if (!TryGetEntity(args.Marine, out var target) ||
             !HasComp<MarineComponent>(target) ||
             !TryComp<NpcFactionMemberComponent>(target, out var factions) ||
-            !_factions.IsMember((target.Value, factions), UnmcFaction))
+            !_factions.IsMember((target.Value, factions), UnmcFaction) ||
+            TryComp(target, out IntelRecoverCorpseObjectiveComponent? component))
         {
             return;
         }
@@ -111,6 +113,9 @@ public sealed class MRMonitoringSystem : EntitySystem
         while (query.MoveNext(out var uid, out _, out var factions, out var mobState))
         {
             if (!_factions.IsMember((uid, factions), UnmcFaction))
+                continue;
+
+            if (TryComp(uid, out IntelRecoverCorpseObjectiveComponent? component))
                 continue;
 
             marines.Add(new MRMonitoringMarine(

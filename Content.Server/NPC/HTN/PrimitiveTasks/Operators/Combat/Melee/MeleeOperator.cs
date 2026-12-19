@@ -12,7 +12,7 @@ namespace Content.Server.NPC.HTN.PrimitiveTasks.Operators.Combat.Melee;
 /// </summary>
 public sealed partial class MeleeOperator : HTNOperator, IHtnConditionalShutdown
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
+    [Dependency] private IEntityManager _entManager = default!;
 
     /// <summary>
     /// When to shut the task down.
@@ -31,6 +31,11 @@ public sealed partial class MeleeOperator : HTNOperator, IHtnConditionalShutdown
     /// </summary>
     [DataField("targetState")]
     public MobState TargetState = MobState.Alive;
+
+    // Mriya start. Дозволяє залишити ключ цілі для наступної задачі.
+    [DataField("removeTargetKey")]
+    public bool RemoveTargetKey = true;
+    // Mriya end
 
     // Like movement we add a component and pass it off to the dedicated system.
 
@@ -65,7 +70,10 @@ public sealed partial class MeleeOperator : HTNOperator, IHtnConditionalShutdown
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         _entManager.System<SharedCombatModeSystem>().SetInCombatMode(owner, false);
         _entManager.RemoveComponent<NPCMeleeCombatComponent>(owner);
-        blackboard.Remove<EntityUid>(TargetKey);
+        // Mriya start. Не очищає ціль, якщо її ключ потрібен наступній задачі.
+        if (RemoveTargetKey)
+            blackboard.Remove<EntityUid>(TargetKey);
+        // Mriya end
     }
 
     public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
@@ -78,7 +86,7 @@ public sealed partial class MeleeOperator : HTNOperator, IHtnConditionalShutdown
     public override void PlanShutdown(NPCBlackboard blackboard)
     {
         base.PlanShutdown(blackboard);
-        
+
         ConditionalShutdown(blackboard);
     }
 
