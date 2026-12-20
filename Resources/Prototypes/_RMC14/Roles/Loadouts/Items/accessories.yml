@@ -8,14 +8,6 @@
     - RMCPatchFallingFalconsSquad
 
 - type: loadout
-  id: FieldMedicPatchRMC
-  cost: 1
-  storage:
-    back:
-    - RMCPatchMedic
-  groupBy: "patch"
-
-- type: loadout
   id: SquadArmbandRMC
   cost: 1
   storage:
@@ -24,14 +16,14 @@
 
 - type: loadout
   id: WatchCheapRMC
-  cost: 1
+  cost: 2
   storage:
     back:
     - RMCWatchCheap
 
 - type: loadout
   id: WatchBasicRMC
-  cost: 1
+  cost: 2
   effects:
     - !type:JobRequirementLoadoutEffect
       requirement:
@@ -40,11 +32,11 @@
         time: 90000 # 25 hrs
   storage:
     back:
-    - RMCWatchBasic
+    - RMCWatchCaseBasic
 
 - type: loadout
   id: WatchSurvRMC
-  cost: 1
+  cost: 2
   effects:
     - !type:JobRequirementLoadoutEffect
       requirement:
@@ -53,11 +45,11 @@
         time: 36000 # 10 hrs
   storage:
     back:
-    - RMCWatchSurv
+    - RMCWatchCaseSurv
 
 - type: loadout
   id: WatchPilotRMC
-  cost: 1
+  cost: 2
   effects:
     - !type:JobRequirementLoadoutEffect
       requirement:
@@ -66,11 +58,11 @@
         time: 43200 # 12 hrs
   storage:
     back:
-    - RMCWatchPilot
+    - RMCWatchCasePilot
 
 - type: loadout
   id: WatchLiaisonRMC
-  cost: 1
+  cost: 2
   effects:
     - !type:JobRequirementLoadoutEffect
       requirement:
@@ -79,20 +71,20 @@
         time: 126000 # 35 hrs
   storage:
     back:
-    - RMCWatchLiaison
+    - RMCWatchCaseLiaison
 
 - type: loadout
   id: WatchSynthRMC
-  cost: 1
+  cost: 2
   effects:
     - !type:JobRequirementLoadoutEffect
       requirement:
-        !type:TotalJobsTimeRequirement
-        group: RMCGroupWhitelistedRoles
-        time: 180000 # 50 hours, inbetween Silver/Gold medals
+        !type:RoleTimeRequirement
+        role: RMCJobSynthetic
+        time: 126000 # 35 hrs
   storage:
     back:
-    - RMCWatchSynth
+    - RMCWatchCaseSynth
 
 - type: loadout
   id: PatchPeaceRMC

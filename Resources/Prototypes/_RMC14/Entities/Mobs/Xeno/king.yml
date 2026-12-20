@@ -46,8 +46,6 @@
     unlockAt: 0
     hudOffset: -0.1,0
     oldHudOffset: -0.15,0.25 # Mriya. Старі/наші версії спрайтів
-    #hudRankIconScale: 0.95 – Mriya
-    #hudRankIconOffset: 0,0.15 – Mriya
   - type: XenoHeavy
   - type: XenoDevour
   - type: XenoPheromones
@@ -121,28 +119,28 @@
       path: /Audio/_RMC14/Xeno/alien_queen_died.ogg
       params:
         volume: -6
-  - type: SoundOnDrag
-    sound:
-      collection: XenoFootstepLarge
-      params:
-        volume: 0
-    downedSound:
-      path: /Audio/Effects/stonedoor_openclose.ogg
   - type: XenoAnnounceDeath
     message: rmc-xeno-death-king
     color: "#921992"
   - type: RMCSize
     size: Immobile
+  - type: PreventPulledWhileAlive
+    whitelist:
+      components:
+      - Xeno
+    exceptEffects:
+    - Stun
+    - KnockedDown
   - type: RMCXenoDamageVisuals
     prefix: king
   - type: FixedIdentity
     name: rmc-job-name-xeno-king
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: xenoking
     background:
-      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/other.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: xeno_ruler
   - type: StunOnExplosionReceived
     weak: false
@@ -180,12 +178,10 @@
   - type: XenoDestroy
     structureDamage:
       types:
-        Blunt: 500
-        Heat: 500
+        Blunt: 1000
     mobDamage:
       types:
-        Blunt: 500
-        Heat: 500
+        Blunt: 1000
     structures:
       tags:
       - Structure
@@ -201,7 +197,6 @@
       - PlaceableSurface
       - ReagentDispenser
       - IVDrip
-      - PlantedFlag
   - type: XenoToggleChargingKnockback
     enabled: false
   - type: XenoToggleChargingStop

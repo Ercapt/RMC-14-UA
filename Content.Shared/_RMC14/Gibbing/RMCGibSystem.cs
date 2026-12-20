@@ -12,18 +12,18 @@ using Robust.Shared.Random;
 
 namespace Content.Shared._RMC14.Gibbing;
 
-public sealed partial class RMCGibSystem : EntitySystem
+public sealed class RMCGibSystem : EntitySystem
 {
     private const float ItemLaunchImpulse = 8f;
     private const float ItemLaunchImpulseVariance = 3f;
 
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedBodySystem _body = default!;
-    [Dependency] private MobThresholdSystem _thresholds = default!;
-    [Dependency] private INetManager _net = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedBodySystem _body = default!;
+    [Dependency] private readonly MobThresholdSystem _thresholds = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     public override void Initialize()
     {
@@ -41,7 +41,7 @@ public sealed partial class RMCGibSystem : EntitySystem
         foreach (var protoId in ent.Comp.Entities)
         {
             var position = _transform.GetMoverCoordinates(ent);
-            var newEntity = SpawnAttachedTo(protoId, position);
+            var newEntity = Spawn(protoId, position);
             _transform.AttachToGridOrMap(newEntity);
         }
     }

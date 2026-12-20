@@ -20,7 +20,7 @@
     energy: 1
     offset: "0,0"
     color: "#cff593"
-    lightMask: RMCQuadCone
+    mask: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
 
 - type: entity
   parent: RMCGlowshroom

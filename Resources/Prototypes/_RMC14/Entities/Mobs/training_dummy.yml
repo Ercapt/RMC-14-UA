@@ -9,7 +9,6 @@
     prototypes: [ RMCGearTrainingDummy ]
   - type: FixedIdentity
     name: cm-chatsan-replacement-synthetic
-  - type: ZombieImmune
   - type: RMCTrainingDummy
     removeComponents:
     - type: CanEnterCryostorage
@@ -17,6 +16,7 @@
     - type: Hunger
     - type: Infectable
     - type: Marine
+    - type: MarineMapTracked
     - type: MindContainer
     - type: NewPlayerLabel
     - type: Perishable

@@ -2,17 +2,17 @@ using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Destructible;
-using Content.Shared.Examine;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
+using System.Linq;
 
 namespace Content.Shared._RMC14.Xenonids.Designer;
 
-public sealed partial class WeedboundWallSystem : EntitySystem
+public sealed class WeedboundWallSystem : EntitySystem
 {
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private RMCMapSystem _rmcMap = default!;
-    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
 
     private EntityQuery<XenoWeedsComponent> _weedsQuery;
 
@@ -27,7 +27,6 @@ public sealed partial class WeedboundWallSystem : EntitySystem
         SubscribeLocalEvent<WeedboundWallComponent, MapInitEvent>(OnWeedboundMapInit);
         SubscribeLocalEvent<WeedboundWallComponent, EntityTerminatingEvent>(OnWeedboundTerminating);
         SubscribeLocalEvent<WeedboundWallComponent, ComponentRemove>(OnWeedboundRemove);
-        SubscribeLocalEvent<WeedboundWallComponent, ExaminedEvent>(OnWeedboundExamined);
     }
 
     private void OnWeedboundStartup(Entity<WeedboundWallComponent> ent, ref ComponentStartup args)
@@ -38,12 +37,6 @@ public sealed partial class WeedboundWallSystem : EntitySystem
     private void OnWeedboundMapInit(Entity<WeedboundWallComponent> ent, ref MapInitEvent args)
     {
         BindAndRegister(ent);
-    }
-
-    private void OnWeedboundExamined(Entity<WeedboundWallComponent> ent, ref ExaminedEvent args)
-    {
-        if (HasComp<XenoComponent>(args.Examiner))
-            args.PushText(Loc.GetString("rmc-xeno-weedbound-examined"));
     }
 
     private void BindAndRegister(Entity<WeedboundWallComponent> ent)
@@ -119,7 +112,7 @@ public sealed partial class WeedboundWallSystem : EntitySystem
             ? weedbound.ThickResiduePrototype
             : weedbound.ResiduePrototype;
 
-        var residue = SpawnAttachedTo(residueProto, coords);
+        var residue = Spawn(residueProto, coords);
 
         // Some weedbound structures may not have their hive set (e.g. created by older paths),
         // but their supporting weeds will. Prefer the structure, otherwise fall back to the weeds.

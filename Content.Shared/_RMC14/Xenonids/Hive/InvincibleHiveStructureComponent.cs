@@ -23,5 +23,5 @@ public sealed partial class InvincibleHiveStructureComponent : Component
     public TimeSpan ReplaceAt;
 
     [DataField, AutoNetworkedField]
-    public Color Color = Color.FromHex("#ffffff");
+    public Color Color = Color.FromHex("#D800FF");
 }

@@ -6,11 +6,11 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Weapons.Ranged;
 
-public sealed partial class SharedFireGroupSystem : EntitySystem
+public sealed class SharedFireGroupSystem : EntitySystem
 {
-    [Dependency] private UseDelaySystem _delay = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly UseDelaySystem _delay = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {

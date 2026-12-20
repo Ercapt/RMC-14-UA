@@ -568,14 +568,14 @@
 
 - type: entity
   parent: RMCPamphletAdmin
-  id: RMCPamphletAdminWeaponsSpecialistSPPSpecialist
-  name: SPP special training instructional pamphlet
+  id: RMCPamphletAdminWeaponsSpecialistQYJ
+  name: QYJ specialist instructional pamphlet
   components:
   - type: SkillPamphlet
     addSkills:
       RMCSkillSpecialistWeapons: 1
     addComps:
-    - type: SPPSpecWhitelist
+    - type: QYJWhitelist
 
 - type: entity
   parent: RMCPamphletAdmin

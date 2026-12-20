@@ -16,14 +16,14 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.Mind;
 
-public sealed partial class MindSystem : SharedMindSystem
+public sealed class MindSystem : SharedMindSystem
 {
-    [Dependency] private GameTicker _gameTicker = default!;
-    [Dependency] private IAdminLogManager _adminLogger = default!;
-    [Dependency] private IPlayerManager _players = default!;
-    [Dependency] private GhostSystem _ghosts = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private PvsOverrideSystem _pvsOverride = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly IPlayerManager _players = default!;
+    [Dependency] private readonly GhostSystem _ghosts = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly PvsOverrideSystem _pvsOverride = default!;
 
     public override void Initialize()
     {
@@ -33,7 +33,7 @@ public sealed partial class MindSystem : SharedMindSystem
         SubscribeLocalEvent<MindComponent, ComponentShutdown>(OnMindShutdown);
     }
 
-    private void OnMindShutdown(EntityUid uid, MindComponent mind, ref ComponentShutdown args)
+    private void OnMindShutdown(EntityUid uid, MindComponent mind, ComponentShutdown args)
     {
         if (mind.UserId is {} user)
         {
@@ -51,10 +51,6 @@ public sealed partial class MindSystem : SharedMindSystem
 
     private void OnMindContainerTerminating(EntityUid uid, MindContainerComponent component, ref EntityTerminatingEvent args)
     {
-        // A visited entity (e.g. a ghost) returns the mind to its body so we do that before we start doing container work.
-        if (TryComp(uid, out VisitingMindComponent? visitingComp) && visitingComp.MindId is { } visitingMind)
-            UnVisit(visitingMind);
-
         if (!TryGetMind(uid, out var mindId, out var mind, component))
             return;
 
@@ -135,7 +131,6 @@ public sealed partial class MindSystem : SharedMindSystem
         // EnsureComp instead of AddComp to deal with deferred deletions.
         var comp = EnsureComp<VisitingMindComponent>(entity);
         comp.MindId = mindId;
-        RaiseLocalEvent(entity, new MindVisitedMessage(mindId), true); // RMC14
 
         // Do this AFTER the entity changes above as this will fire off a player-detached event
         // which will run ghosting twice.
@@ -212,23 +207,14 @@ public sealed partial class MindSystem : SharedMindSystem
             // If people want to create a ghost, that should be done explicitly via some TransferToGhost() method, not
             // not implicitly via optional arguments.
 
-            // RMC
-            // var position = Deleted(mind.OwnedEntity)
-            //     ? _transform.ToMapCoordinates(_gameTicker.GetObserverSpawnPoint())
-            //     : _transform.GetMapCoordinates(mind.OwnedEntity.Value);
-            //
-            // entity = Spawn(GameTicker.ObserverPrototypeName, position);
-            // component = EnsureComp<MindContainerComponent>(entity.Value);
-            // var ghostComponent = Comp<GhostComponent>(entity.Value);
-            // _ghosts.SetCanReturnToBody((entity.Value, ghostComponent), false);
-            var appearanceSource = mind.OwnedEntity;
-            var position = Deleted(appearanceSource)
-                ? _gameTicker.GetObserverSpawnPoint()
-                : Transform(appearanceSource!.Value).Coordinates;
+            var position = Deleted(mind.OwnedEntity)
+                ? _transform.ToMapCoordinates(_gameTicker.GetObserverSpawnPoint())
+                : _transform.GetMapCoordinates(mind.OwnedEntity.Value);
 
-            _ghosts.SpawnGhost((mindId, mind), position, false, appearanceSource);
-            return;
-            // RMC
+            entity = Spawn(GameTicker.ObserverPrototypeName, position);
+            component = EnsureComp<MindContainerComponent>(entity.Value);
+            var ghostComponent = Comp<GhostComponent>(entity.Value);
+            _ghosts.SetCanReturnToBody((entity.Value, ghostComponent), false);
         }
 
         var oldEntity = mind.OwnedEntity;

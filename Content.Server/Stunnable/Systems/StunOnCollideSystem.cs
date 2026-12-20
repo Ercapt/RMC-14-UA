@@ -9,9 +9,9 @@ using Robust.Shared.Physics.Events;
 namespace Content.Server.Stunnable
 {
     [UsedImplicitly]
-    internal sealed partial class StunOnCollideSystem : EntitySystem
+    internal sealed class StunOnCollideSystem : EntitySystem
     {
-        [Dependency] private StunSystem _stunSystem = default!;
+        [Dependency] private readonly StunSystem _stunSystem = default!;
 
         public override void Initialize()
         {

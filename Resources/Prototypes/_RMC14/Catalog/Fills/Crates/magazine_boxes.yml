@@ -125,7 +125,7 @@
 - type: entity
   parent: RMCCrateAmmo
   id: RMCCrateBoxMagazinePistolM1984HP
-  name: Коробка з магазинами (М1984, 16 шт експансивних)
+  name: Magazine box (M1984, 16x HP mags)
   components:
   - type: StorageFill
     contents:
@@ -262,7 +262,7 @@
       - id: RMCSpeedLoaderM44
       - id: RMCSpeedLoaderM44
       - id: RMCSpeedLoader44Marksman
-      - id: RMCSpeedLoader44Heavy
+      # - id: RMCSpeedLoader44Heavy # TODO RMC14: Heavy m44 speedloader
       - id: RMCBoxShotgunSlugs
       - id: RMCBoxShotgunSlugs
       - id: RMCBoxShotgunBuckshot
@@ -311,15 +311,6 @@
   - type: StorageFill
     contents:
     - id: RMCBoxMagazineRevolverM44Marksman
-
-- type: entity
-  parent: RMCCrateAmmo
-  id: RMCCrateBoxMagazineRevolverM44Heavy
-  name: Speedloader box (Heavy M44, 16x loaders)
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCBoxMagazineRevolverM44Heavy
 
 - type: entity
   parent: RMCCrateAmmo

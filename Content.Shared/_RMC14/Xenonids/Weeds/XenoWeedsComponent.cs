@@ -43,7 +43,7 @@ public sealed partial class XenoWeedsComponent : Component
     public EntProtoId Spawns = "XenoWeeds";
 
     [DataField, AutoNetworkedField]
-    public HashSet<EntityUid> Spread = new();
+    public List<EntityUid> Spread = new();
 
     /// <summary>
     /// All anchored entities with Weedable component adjacent to this entity

@@ -9,17 +9,17 @@ namespace Content.Shared.Construction.Prototypes;
 public sealed partial class ConstructionPrototype : IInheritingPrototype, ICMSpecific
 {
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<ConstructionPrototype>))]
-    public string[]? Parents { get; private set; }
+    public string[]? Parents { get; }
 
     [NeverPushInheritance]
     [AbstractDataField]
-    public bool Abstract { get; private set; }
+    public bool Abstract { get; }
 
     [DataField]
-    public bool IsCM { get; private set; }
+    public bool IsCM { get; }
 
     [DataField("rmcPrototype")]
-    public ProtoId<RMCConstructionPrototype>? RMCPrototype { get; private set; }
+    public ProtoId<RMCConstructionPrototype>? RMCPrototype { get; }
 
     [DataField]
     public Color IconColor = Color.FromHex("#ffffff");

@@ -45,7 +45,7 @@
 
   <Box>
     <GuideEntityEmbed Entity="CMBloodPackFull"/>
-    <GuideEntityEmbed Entity="RMCIVStand"/>
+    <GuideEntityEmbed Entity="CMIV"/>
   </Box>\n
 
   ##Defibs

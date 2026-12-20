@@ -7,11 +7,11 @@ using Robust.Shared.Random;
 
 namespace Content.Server._RMC14.Name;
 
-public sealed partial class XenoNameSystem : SharedXenoNameSystem
+public sealed class XenoNameSystem : SharedXenoNameSystem
 {
-    [Dependency] private GameTicker _gameTicker = default!;
-    [Dependency] private NameModifierSystem _nameModifier = default!;
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly NameModifierSystem _nameModifier = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
     private readonly List<int> _available = new();
 

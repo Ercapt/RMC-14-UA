@@ -48,7 +48,7 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
 
     [DataRecord]
     [Serializable, NetSerializable]
-    public partial record struct Screen(
+    public record struct Screen(
         DropshipTerminalWeaponsScreen State,
         NetEntity? Weapon,
         NetEntity? System,
@@ -57,7 +57,7 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
 
     [DataRecord]
     [Serializable, NetSerializable]
-    public readonly partial record struct TargetEnt(
+    public readonly record struct TargetEnt(
         NetEntity Id,
         string Name
     );

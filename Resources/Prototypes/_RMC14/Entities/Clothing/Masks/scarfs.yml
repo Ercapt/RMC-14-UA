@@ -59,12 +59,12 @@
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/squad.rsi
   - type: RMCMapToSquad
     map:
-      SquadAlpha: RMCMaskScarfAlphaDown
-      SquadBravo: RMCMaskScarfBravoDown
-      SquadCharlie: RMCMaskScarfCharlieDown
-      SquadDelta: RMCMaskScarfDeltaDown
-      SquadEcho: RMCMaskScarfEchoDown
-      SquadFoxtrot: RMCMaskScarfFoxtrotDown
+      SquadAlpha: RMCMaskScarfAlpha
+      SquadBravo: RMCMaskScarfBravo
+      SquadCharlie: RMCMaskScarfCharlie
+      SquadDelta: RMCMaskScarfDelta
+      SquadEcho: RMCMaskScarfEcho
+      SquadFoxtrot: RMCMaskScarfFoxtrot
 
 - type: entity
   parent: RMCBaseScarfMask
@@ -246,10 +246,9 @@
     slots:
     - mask
     - neck
-  - type: Tag
+  - type: Tag # Mriya
     tags:
-    - MRScarf # Mriya
-    - RMCK9Wearable
+    - MRScarf
 
 - type: entity
   parent: RMCMaskTornScarfBase
@@ -354,9 +353,6 @@
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/alpha.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/alpha.rsi
-  - type: Tag
-    tags:
-    - RMCK9Wearable
 
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefAlpha]

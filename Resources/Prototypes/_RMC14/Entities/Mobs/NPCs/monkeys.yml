@@ -267,7 +267,7 @@
   parent: MarkerBase
   id: CMSpawnMobMonkey
   name: Small host spawner
-  suffix: RMC Base pool
+  suffix: RMC
   components:
   - type: Sprite
     layers:
@@ -281,7 +281,6 @@
 - type: entity
   parent: CMSpawnMobMonkey
   id: CMSpawnMobKobold
-  suffix: RMC Kobold pool
   components:
   - type: Sprite
     layers:
@@ -295,7 +294,6 @@
 - type: entity
   parent: CMSpawnMobMonkey
   id: RMCSpawnMobFarwa
-  suffix: RMC Farwa pool
   components:
   - type: Sprite
     layers:
@@ -309,7 +307,6 @@
 - type: entity
   parent: CMSpawnMobMonkey
   id: RMCSpawnMobNeaera
-  suffix: RMC Neaera pool
   components:
   - type: Sprite
     layers:
@@ -323,7 +320,6 @@
 - type: entity
   parent: CMSpawnMobMonkey
   id: RMCSpawnMobStok
-  suffix: RMC Stok pool
   components:
   - type: Sprite
     layers:
@@ -338,7 +334,6 @@
 - type: entity
   parent: CMSpawnMobMonkey
   id: RMCSpawnMobYiren
-  suffix: RMC Yiren pool
   components:
   - type: Sprite
     layers:

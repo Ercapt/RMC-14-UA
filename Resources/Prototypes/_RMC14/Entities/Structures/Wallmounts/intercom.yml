@@ -6,31 +6,26 @@
   abstract: true
   components:
   - type: WallMount
+  # Mriya start. Змінено, щоб вони мали електрику
+  - type: ApcPowerReceiver
+    powerLoad: 100
+    needsPower: true
   - type: RMCPowerReceiver
-    idleLoad: 5
-    activeLoad: 10
-    channel: Equipment
+    idleLoad: 0
+    activeLoad: 0
+    channel: Environment
+  # Mriya end
   - type: Electrified
     enabled: false
     usesApcPower: true
   - type: RadioMicrophone
-    broadcastChannel: MarineCommon
-    enabled: false
     powerRequired: true
     unobstructedRequired: true
     listenRange: 2
     toggleOnInteract: false
   - type: RadioSpeaker
-    channels:
-    - MarineCommon
-    enabled: true
     toggleOnInteract: false
   - type: Intercom
-    currentChannel: MarineCommon
-    microphoneEnabled: false
-    speakerEnabled: false
-  - type: RMCIntercom
-  - type: TelecomExempt
   - type: Speech
     speechVerb: Robotic
   - type: ExtensionCableReceiver
@@ -260,13 +255,7 @@
   suffix: Colony
   components:
   - type: Intercom
-    currentChannel: Colony
     supportedChannels:
-    - Colony
-  - type: RadioMicrophone
-    broadcastChannel: Colony
-  - type: RadioSpeaker
-    channels:
     - Colony
 
 - type: entity

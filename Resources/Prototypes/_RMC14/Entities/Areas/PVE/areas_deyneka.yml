@@ -114,7 +114,6 @@
     state: oob
   - type: Area
     alwaysPowered: true
-    excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaDeynekaCryo

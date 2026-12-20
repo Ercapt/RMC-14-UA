@@ -6,9 +6,9 @@ namespace Content.Shared.Gravity;
 /// <summary>
 /// Handles offsetting a sprite when there is no gravity
 /// </summary>
-public abstract partial class SharedFloatingVisualizerSystem : EntitySystem
+public abstract class SharedFloatingVisualizerSystem : EntitySystem
 {
-    [Dependency] private SharedGravitySystem GravitySystem = default!;
+    [Dependency] private readonly SharedGravitySystem GravitySystem = default!;
 
     public override void Initialize()
     {

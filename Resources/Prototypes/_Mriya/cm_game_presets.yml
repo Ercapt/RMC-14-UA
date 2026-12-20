@@ -1,41 +1,39 @@
-# Режим без загрози
 - type: gamePreset
   id: MRCalmed
   alias:
   - calmed
+  - Calmed
   - extended
-  - greenshift
+  - Extended
   name: mriya-calmed-preset-title
   description: mriya-calmed-preset-description
   showInVote: true
   rules:
   - MRCalmed
 
-# Зроблено HorvatBG для івентів з Сонячними Вершниками. Заморожено
 - type: gamePreset
   id: MREventSunRiders
   alias:
-  - eventsunriders
-  - sunriders
+  - event
+  - Event
   name: mriya-event-preset-title
   description: mriya-event-preset-description
   showInVote: false
   rules:
   - MREventSunRiders
 
-# Зроблено Pgriha для івентів з ФВК. Наразі заморожено
 - type: gamePreset
   id: MRDistressSignalCLF
   alias:
   - distresssignalclf
-  - dsclf
+  - cmdistresssignalclf
+  - cmdsclf
   name: mriya-event-clf-preset-title
   description: mriya-event-clf-preset-description
   showInVote: false
   rules:
   - MRDistressSignalCLF
 
-# Пісок є пісок
 - type: gamePreset
   id: MRSandbox
   alias:
@@ -47,11 +45,9 @@
   - MRCalmed
   - Sandbox
 
-# Зроблено potatoed, як окремий режим ПВЕ-Тавердефенс. Активний
 - type: gamePreset
   id: MRContact
-  alias:
-  - contact
+  alias: [ contact ]
   name: mriya-contact-title
   description: mriya-contact-description
   showInVote: true
@@ -59,15 +55,3 @@
   - MRContactRule
   - MRContactDistress
   - MRRespawnRule
-
-# Зроблено Roct, як окремий режим ПВЕ-типу тавер дефенс проти зомбі. Активний
-- type: gamePreset
-  id: MRZombieOutbreak
-  alias:
-  - zombieoutbreak
-  name: mriya-zombie-outbreak-title
-  description: mriya-zombie-outbreak-description
-  showInVote: true
-  minPlayers: 1 # Тимчасово
-  rules:
-  - MRZombieOutbreak

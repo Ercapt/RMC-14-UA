@@ -69,8 +69,3 @@
       sprite: _RMC14/Interface/MousePointer/explosive_mouse.rsi
       state: all
   - type: GunIgnorePrediction
-  - type: FixedIdentity
-    name: cm-chatsan-replacement-gl
-    whitelist:
-      components:
-      - Xeno

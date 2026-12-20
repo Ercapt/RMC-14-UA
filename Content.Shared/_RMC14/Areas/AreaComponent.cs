@@ -22,9 +22,6 @@ public sealed partial class AreaComponent : Component
     public bool MortarPlacement;
 
     [DataField, AutoNetworkedField]
-    public bool Construction = true;
-
-    [DataField, AutoNetworkedField]
     public bool MortarFire;
 
     [DataField, AutoNetworkedField]
@@ -78,9 +75,6 @@ public sealed partial class AreaComponent : Component
 
     [DataField, AutoNetworkedField]
     public Color MinimapColor;
-
-    [DataField, AutoNetworkedField]
-    public bool ExcludeFromTacticalMap;
 
     [DataField, AutoNetworkedField]
     public int ZLevel;

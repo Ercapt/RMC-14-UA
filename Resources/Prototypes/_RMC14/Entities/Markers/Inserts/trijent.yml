@@ -218,26 +218,26 @@
 - type: entity
   parent: RMCMapInsertTrijentBaseScenario
   id: RMCMapInsertTrijentCrashlandingSPPBar
-  name: Crashlanding SPP Spetsnaz Bar
+  name: Crashlanding SPP Bar
   components:
   - type: MapInsert
     variations:
     - spawn: "/Maps/_RMC14/Inserts/Trijent/crashlanding-spp-bar.yml"
       probability: 1
       offset: 0,-2.0
-      nightmareScenario: spp_spetsnaz_trijent
+      nightmareScenario: spp_bar
 
 - type: entity
   parent: RMCMapInsertTrijentBaseScenario
   id: RMCMapInsertTrijentCrashlandingSPPAlt
-  name: Crashlanding SPP Spetsnaz Alt
+  name: Crashlanding SPP Alt
   components:
   - type: MapInsert
     variations:
     - spawn: "/Maps/_RMC14/Inserts/Trijent/crashlanding-spp-alt.yml"
       probability: 1
       offset: 0,-2
-      nightmareScenario: spp_spetsnaz_trijent
+      nightmareScenario: spp_bar
 
 # CLF Pods
 - type: entity

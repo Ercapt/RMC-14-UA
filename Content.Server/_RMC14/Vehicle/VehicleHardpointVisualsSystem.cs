@@ -5,11 +5,11 @@ using Robust.Shared.GameObjects;
 
 namespace Content.Server._RMC14.Vehicle;
 
-public sealed partial class VehicleHardpointVisualsSystem : EntitySystem
+public sealed class VehicleHardpointVisualsSystem : EntitySystem
 {
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private VehicleTopologySystem _topology = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private readonly VehicleTopologySystem _topology = default!;
 
     public override void Initialize()
     {

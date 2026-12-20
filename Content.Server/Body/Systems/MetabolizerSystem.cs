@@ -22,20 +22,15 @@ using Robust.Shared.Timing;
 namespace Content.Server.Body.Systems
 {
     /// <inheritdoc/>
-    public sealed partial class MetabolizerSystem : SharedMetabolizerSystem
+    public sealed class MetabolizerSystem : SharedMetabolizerSystem
     {
-        [Dependency] private IGameTiming _gameTiming = default!;
-        [Dependency] private IPrototypeManager _prototypeManager = default!;
-        [Dependency] private IRobustRandom _random = default!;
-        [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-        [Dependency] private MobStateSystem _mobStateSystem = default!;
-        [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
-
-        // RMC14
-        [Dependency] private CMStasisBagSystem _cmStasisBag = default!;
-        [Dependency] private RMCReagentSystem _rmcReagent = default!;
-
-        private readonly List<ReagentQuantity> _metabolizing = new();
+        [Dependency] private readonly IGameTiming _gameTiming = default!;
+        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+        [Dependency] private readonly IRobustRandom _random = default!;
+        [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
+        [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
+        [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
+        [Dependency] private readonly CMStasisBagSystem _cmStasisBag = default!;
 
         private EntityQuery<OrganComponent> _organQuery;
         private EntityQuery<SolutionContainerManagerComponent> _solutionQuery;
@@ -145,13 +140,11 @@ namespace Content.Server.Body.Systems
 
             // randomize the reagent list so we don't have any weird quirks
             // like alphabetical order or insertion order mattering for processing
-            // var list = solution.Contents.ToArray(); // RMC14 the code below is not re-entry safe
-            _metabolizing.Clear();
-            _metabolizing.AddRange(solution.Contents);
-            _random.Shuffle(_metabolizing);
+            var list = solution.Contents.ToArray();
+            _random.Shuffle(list);
 
             int reagents = 0;
-            foreach (var (reagent, quantity) in _metabolizing)
+            foreach (var (reagent, quantity) in list)
             {
                 if (!_prototypeManager.TryIndexReagent<ReagentPrototype>(reagent.Prototype, out var proto))
                     continue;
@@ -176,25 +169,12 @@ namespace Content.Server.Body.Systems
                 if (ent.Comp1.MetabolismGroups is null)
                     continue;
 
-                var canMetabolize = true;
                 foreach (var group in ent.Comp1.MetabolismGroups)
                 {
                     if (!proto.Metabolisms.TryGetValue(group.Id, out var entry))
                         continue;
 
-                    // RMC14
-                    var actualEntity = ent.Comp2?.Body ?? solutionEntityUid.Value;
-                    if (canMetabolize && !_rmcReagent.CanMetabolize(actualEntity, entry.Effects))
-                        canMetabolize = false;
-
-                    if (!canMetabolize)
-                        continue;
-                    // RMC14
-
                     var rate = entry.MetabolismRate * group.MetabolismRateModifier;
-
-                    // RMC14
-                    rate *= _rmcReagent.GetMetabolismModifier(entry.Effects);
 
                     // Remove $rate, as long as there's enough reagent there to actually remove that much
                     mostToRemove = FixedPoint2.Clamp(rate, 0, quantity);
@@ -210,7 +190,8 @@ namespace Content.Server.Body.Systems
                             continue;
                     }
 
-                    var args = new EntityEffectReagentArgs(actualEntity, EntityManager, ent, solution, mostToRemove, proto, null, scale, soln.Value);
+                    var actualEntity = ent.Comp2?.Body ?? solutionEntityUid.Value;
+                    var args = new EntityEffectReagentArgs(actualEntity, EntityManager, ent, solution, mostToRemove, proto, null, scale);
 
                     // do all effects, if conditions apply
                     foreach (var effect in entry.Effects)
@@ -235,7 +216,7 @@ namespace Content.Server.Body.Systems
                 }
 
                 // remove a certain amount of reagent
-                if (canMetabolize && mostToRemove > FixedPoint2.Zero)
+                if (mostToRemove > FixedPoint2.Zero)
                 {
                     solution.RemoveReagent(reagent, mostToRemove);
 

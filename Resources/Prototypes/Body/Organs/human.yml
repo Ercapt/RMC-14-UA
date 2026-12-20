@@ -7,11 +7,8 @@
     sprite: Mobs/Species/Human/organs.rsi
   - type: Organ
   - type: Food
-    delay: 10
-    forceFeedDelay: 15
-    eatMessage: organ-nom-self
-  #- type: Extractable # RMC14 disable, organs should not be grindable
-  #  grindableSolutionName: organ
+  - type: Extractable
+    grindableSolutionName: organ
   - type: SolutionContainerManager
     solutions:
       organ:
@@ -28,9 +25,9 @@
   - type: FlavorProfile
     flavors:
       - people
-  #- type: Tag # RMC14 disable, organs should not be able to be placed in burgers
-  #  tags:
-  #    - Meat
+  - type: Tag
+    tags:
+      - Meat
 
 - type: entity
   id: BaseHumanOrgan
@@ -55,9 +52,9 @@
   - type: Examiner
   - type: BlockMovement
   - type: BadFood
-  #- type: Tag # RMC14 disable, organs should not be able to be placed in burgers
-  #  tags:
-  #    - Meat
+  - type: Tag
+    tags:
+      - Meat
   - type: SolutionContainerManager
     solutions:
       organ:
@@ -72,10 +69,10 @@
   - type: FlavorProfile
     flavors:
       - people
-  #- type: FoodSequenceElement # RMC14 disable, organs should not be able to be used in food
-  #  entries:
-  #    Burger: Brain
-  #    Taco: Brain
+  - type: FoodSequenceElement
+    entries:
+      Burger: Brain
+      Taco: Brain
   - type: Item
     size: Small
     heldPrefix: brain
@@ -200,7 +197,6 @@
     solutions:
       stomach:
         maxVol: 80
-        canReact: false # RMC14
       food:
         maxVol: 80 # RMC14 Increase to match parent and prevent overwrite.
         reagents:

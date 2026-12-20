@@ -28,7 +28,7 @@
     accessLevels:
     - CMAccessAlpha
     minimapBackground:
-     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     sprite: /Textures/_RMC14/Interface/map_blips.rsi
      state: background_alpha
 
 - type: entity
@@ -43,7 +43,7 @@
     accessLevels:
     - CMAccessBravo
     minimapBackground:
-     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     sprite: /Textures/_RMC14/Interface/map_blips.rsi
      state: background_bravo
 
 - type: entity
@@ -58,7 +58,7 @@
     accessLevels:
     - CMAccessCharlie
     minimapBackground:
-     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     sprite: /Textures/_RMC14/Interface/map_blips.rsi
      state: background_charlie
 
 - type: entity
@@ -73,7 +73,7 @@
     accessLevels:
     - CMAccessDelta
     minimapBackground:
-     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     sprite: /Textures/_RMC14/Interface/map_blips.rsi
      state: background_delta
 
 - type: entity
@@ -85,13 +85,12 @@
     color: "#C47A50"
     radio: MarineFoxtrot
     accessLevels:
-    - CMAccessAlpha # TODO RMC14 - Remove extra access from squad once this squad has been made into a proper roundstart squad
+    - CMAccessAlpha
     - CMAccessBravo
     - CMAccessCharlie
     - CMAccessDelta
-    - RMCAccessFoxtrot
     minimapBackground:
-     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     sprite: /Textures/_RMC14/Interface/map_blips.rsi
      state: background_foxtrot
     canSupplyDrop: false
 
@@ -104,13 +103,12 @@
     color: "#67D692"
     radio: MarineEcho
     accessLevels:
-    - CMAccessAlpha # TODO RMC14 - Remove extra access from squad once this squad has been made into a proper roundstart squad
+    - CMAccessAlpha
     - CMAccessBravo
     - CMAccessCharlie
     - CMAccessDelta
-    - RMCAccessEcho
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_echo
   - type: Tag
     tags:
@@ -132,7 +130,7 @@
     - Armor
     radio: MarineIntel
     minimapBackground:
-     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     sprite: /Textures/_RMC14/Interface/map_blips.rsi
      state: background_intel
     canSupplyDrop: false
     # Mriya start. Зняття обмежень
@@ -171,7 +169,7 @@
     canSupplyDrop: false
     group: SOF
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_cbrn
   - type: Tag
     tags:
@@ -197,7 +195,7 @@
     - Gloves
     radio: SPP
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_spp
     canSupplyDrop: false
     group: SPP
@@ -225,7 +223,7 @@
     - Gloves
     radio: WEYA
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_pmc
     canSupplyDrop: false
     group: WeYa
@@ -256,7 +254,7 @@
     - Gloves
     radio: Colony
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/Other/other.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_free
     canSupplyDrop: false
     group: Freelancer
@@ -281,7 +279,7 @@
     - Gloves
     radio: TSE
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_twe
     canSupplyDrop: false
     group: Royal Marines
@@ -312,7 +310,7 @@
     - Gloves
     radio: TSE
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_twe
     canSupplyDrop: false
     group: Whiskey Troop
@@ -343,7 +341,7 @@
     - Gloves
     radio: TSE
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_para
     canSupplyDrop: false
     group: Paramarine
@@ -374,7 +372,7 @@
     - Gloves
     radio: Provost
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_twe
     canSupplyDrop: false
     group: Provost
@@ -384,46 +382,8 @@
 
 - type: entity
   parent: SquadBase
-  id: SquadMP
-  name: Military Police
-  components:
-  - type: SquadTeam
-    color: "#b1152b"
-    background:
-      sprite: _RMC14/Interface/job_icons/Misc/other.rsi
-      state: empty
-    blacklistedSquadArmor:
-    - Helmet
-    - Goggles
-    - Armor
-    - Gloves
-    minimapBackground:
-     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
-     state: background_mp
-    canSupplyDrop: false
-    group: MP
-    maxRoles:
-      CMRifleman: 0
-      CMCombatTech: 0
-      CMHospitalCorpsman: 0
-      CMSmartGunOperator: 0
-      CMWeaponsSpecialist: 0
-      CMFireteamLeader: 0
-      CMSquadLeader: 0
-    leaderIcon:
-      sprite: _RMC14/Interface/job_icons/UNMC/military_police.rsi
-      state: hudsquad_cmp
-  - type: Tag
-    tags:
-    - RMCSquadMP
-
-- type: Tag
-  id: RMCSquadMP
-
-- type: entity
-  parent: SquadBase
   id: SquadFORECON
-  name: FORECON
+  name: Recon
   components:
   - type: SquadTeam
     color: "#32CD32"
@@ -434,7 +394,7 @@
     - Gloves
     radio: MarineSOF
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_forecon
     canSupplyDrop: false
     group: FORECON
@@ -444,55 +404,6 @@
 
 - type: Tag
   id: RMCSquadFORECON
-
-- type: entity
-  parent: SquadBase
-  id: RMCSquadUNMC
-  name: UNMC
-  components:
-  - type: SquadTeam
-    color: "#3b62a7"
-    blacklistedSquadArmor:
-    - Helmet
-    - Goggles
-    - Armor
-    - Gloves
-    radio: MarineSurvivor
-    minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
-      state: background_unmc
-    canSupplyDrop: false
-    group: UNMC
-  - type: Tag
-    tags:
-    - RMCSquadUNMC
-
-- type: Tag
-  id: RMCSquadUNMC
-
-- type: entity
-  parent: SquadBase
-  id: SquadMarineVaradero
-  name: Garrison Force
-  components:
-  - type: SquadTeam
-    color: "#3b62a7" # Shares the same color as the generic UNMC squad for now
-    blacklistedSquadArmor:
-    - Helmet
-    - Goggles
-    - Armor
-    - Gloves
-    radio: MarineSurvivor
-    minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
-      state: background_unmc
-    canSupplyDrop: false
-  - type: Tag
-    tags:
-    - RMCSquadMarineVaradero
-
-- type: Tag
-  id: RMCSquadMarineVaradero
 
 - type: entity
   parent: SquadBase
@@ -507,7 +418,7 @@
     radio: MarineSOF
     accessLevels: []
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_sof
     group: SOF
     leaderIcon:
@@ -531,37 +442,13 @@
     - Gloves
     radio: Colony
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
-      state: background_clf
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_spp
     canSupplyDrop: false
     group: CLF
     leaderIcon:
       sprite: _RMC14/Interface/job_icons/CLF.rsi
       state: clf_sl
-
-- type: entity
-  parent: SquadBase
-  id: SquadContractor
-  name: AEGIS
-  components:
-  - type: SquadTeam
-    color: "#7d7d3f"
-    background:
-      sprite: _RMC14/Interface/job_icons/Misc/other.rsi
-      state: empty
-    blacklistedSquadArmor:
-    - Helmet
-    - Goggles
-    - Armor
-    - Gloves
-    radio: AEGIS
-    canSupplyDrop: false
-  - type: Tag
-    tags:
-    - RMCSquadContractor
-
-- type: Tag
-  id: RMCSquadContractor
 
 - type: entity
   parent: SquadBase
@@ -573,7 +460,7 @@
     radio: MarineCommon
     accessLevels: [] # Get them assigned before gearing up.
     minimapBackground:
-     sprite: _RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     sprite: _RMC14/Interface/map_blips.rsi
      state: background
     canSupplyDrop: false
     blacklistedSquadArmor:
@@ -596,7 +483,7 @@
     - Gloves
     radio: MarineAlpha
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_delta
   - type: Tag
     tags:

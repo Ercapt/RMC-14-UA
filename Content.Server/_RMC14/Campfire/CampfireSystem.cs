@@ -8,11 +8,11 @@ using Robust.Shared.Audio.Components;
 
 namespace Content.Server._RMC14.Campfire;
 
-public sealed partial class CampfireSystem : SharedCampfireSystem
+public sealed class CampfireSystem : SharedCampfireSystem
 {
-    [Dependency] private SharedAmbientSoundSystem _ambient = default!;
-    [Dependency] private SharedPointLightSystem _lights = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedAmbientSoundSystem _ambient = default!;
+    [Dependency] private readonly SharedPointLightSystem _lights = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
 
     protected override void UpdateAppearance(Entity<CampfireComponent> ent)
     {

@@ -428,7 +428,7 @@ public sealed partial class ShuttleSystem
         foreach (var tile in sparkTiles)
         {
             var coords = _mapSystem.GridTileToLocal(uid, grid, tile);
-            SpawnAttachedTo(_sparkEffect, coords);
+            Spawn(_sparkEffect, coords);
         }
     }
 

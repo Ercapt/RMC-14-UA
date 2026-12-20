@@ -32,7 +32,7 @@ public sealed class VentCrittersRule : StationEventSystem<VentCrittersRuleCompon
                 validLocations.Add(transform.Coordinates);
                 foreach (var spawn in EntitySpawnCollection.GetSpawns(component.Entries, RobustRandom))
                 {
-                    SpawnAttachedTo(spawn, transform.Coordinates);
+                    Spawn(spawn, transform.Coordinates);
                 }
             }
         }
@@ -45,13 +45,13 @@ public sealed class VentCrittersRule : StationEventSystem<VentCrittersRuleCompon
         // guaranteed spawn
         var specialEntry = RobustRandom.Pick(component.SpecialEntries);
         var specialSpawn = RobustRandom.Pick(validLocations);
-        SpawnAttachedTo(specialEntry.PrototypeId, specialSpawn);
+        Spawn(specialEntry.PrototypeId, specialSpawn);
 
         foreach (var location in validLocations)
         {
             foreach (var spawn in EntitySpawnCollection.GetSpawns(component.SpecialEntries, RobustRandom))
             {
-                SpawnAttachedTo(spawn, location);
+                Spawn(spawn, location);
             }
         }
     }

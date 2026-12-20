@@ -16,14 +16,12 @@ namespace Content.Server.NodeContainer.Nodes
             MapGridComponent? grid,
             IEntityManager entMan)
         {
-            if (!xform.Anchored || grid == null || xform.GridUid is not { } gridUid)
+            if (!xform.Anchored || grid == null)
                 yield break;
 
-            var mapSystem = entMan.System<SharedMapSystem>();
-            var gridEnt = new Entity<MapGridComponent>(gridUid, grid);
-            var gridIndex = mapSystem.TileIndicesFor(gridEnt, xform.Coordinates);
+            var gridIndex = grid.TileIndicesFor(xform.Coordinates);
 
-            foreach (var (_, node) in NodeHelpers.GetCardinalNeighborNodes(nodeQuery, gridEnt, gridIndex, mapSystem))
+            foreach (var (_, node) in NodeHelpers.GetCardinalNeighborNodes(nodeQuery, grid, gridIndex))
             {
                 if (node != this)
                     yield return node;

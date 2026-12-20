@@ -42,18 +42,17 @@
   components:
   - type: InvincibleHiveStructure
     replace: WallXenoResinThick
-  - type: Sprite
-    sprite: _RMC14/Structures/Walls/bone_resin.rsi
-    state: bone_resin
-  - type: Icon
-    sprite: _RMC14/Structures/Walls/bone_resin.rsi
-    state: bone_resin
-  - type: IconSmooth
-    key: walls
-    additionalKeys:
-    - windows
-    - doors
-    base: bone_resin
+
+- type: entity
+  parent: DoorXenoResinThick
+  id: DoorXenoResinImpenetrable
+  name: непроникні смоляні двері
+  description: Абсолютно невразливі. За достатньо часу вони має перейти у звичайний стан.
+  suffix: Invincible, 25 minutes
+  components:
+  - type: InvincibleHiveStructure
+    replace: DoorXenoResinThick
+    blockerId: RMCBlockerMarine
 
 - type: entity
   id: RMCBlockerMarine

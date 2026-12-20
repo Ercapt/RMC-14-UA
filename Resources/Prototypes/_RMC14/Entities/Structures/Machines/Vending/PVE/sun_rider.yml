@@ -21,7 +21,7 @@
       - id: CMHandsBlackMarine
         name: тактичні рукавиці
         amount: 15
-      - id: RMCHeadsetSunRiders
+      - id: RMCHeadsetGoldenArrow
         name: морпіхотна гарнітура
         amount: 15
       - id: RMCM5CameraGear
@@ -150,13 +150,13 @@
       entries:
       - id: CMMaskGas
         amount: 15
-      - id: RMCMaskScarfGrayDown
+      - id: RMCMaskScarfGray
         amount: 10
-      - id: RMCMaskScarfGreenDown
+      - id: RMCMaskScarfGreen
         amount: 10
-      - id: RMCMaskScarfTanDown
+      - id: RMCMaskScarfTan
         amount: 10
-      - id: RMCMaskScarfRedDown
+      - id: RMCMaskScarfRed
         amount: 10
       - id: CMMaskCoif
         amount: 10

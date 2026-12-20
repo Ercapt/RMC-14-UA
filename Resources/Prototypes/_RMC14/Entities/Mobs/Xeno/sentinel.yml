@@ -10,7 +10,6 @@
   id: CMXenoSentinel
   name: Вартова
   description: Невеличка жовта чужопланетна істота з кислотною залозою на шиї.
-  categories: [ HideSpawnMenu ] # Mriya. У нас своя версія. Дивіться _Mriya\Entities\Mobs\Xeno\sentinel.yml
   components:
   - type: MriyaOldSprite # Mriya. Старі/наші версії спрайтів
     normalSprite: _RMC14/Mobs/Xenonids/Sentinel/sentinel.rsi
@@ -28,8 +27,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      550: Critical
-      650: Dead
+      500: Critical
+      600: Dead
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -46,17 +45,15 @@
     - ActionXenoRest
     - ActionXenoRegurgitate
     - ActionXenoWatch
-    - ActionXenoTailStabSentinel
+    - ActionXenoTailStab
     - ActionXenoAcidWeak
-    - ActionXenoParatoxinSpit
-    - ActionXenoParatoxinSlash
-    - ActionXenoDrainingBite
+    - ActionXenoSlowingSpit
+    - ActionXenoScatteredSpit
+    - ActionXenoParalyzingSlash
     - ActionXenoDevolve
     tier: 1
     hudOffset: -0.15,0.157
     oldHudOffset: -0.15,0.25 # Mriya. Старі/наші версії спрайтів
-    #hudRankIconScale: 0.95 – Mriya
-    #hudRankIconOffset: 0,0.15 – Mriya
     unlockAt: 300 # 5 minutes
   - type: XenoLight
   - type: XenoDevolve
@@ -78,41 +75,17 @@
     evolvesToWithoutPoints:
     - CMXenoQueen
   - type: XenoAcid
+  - type: XenoParalyzingSlash
   - type: XenoSlowingSpit
-    plasmaCost: 30
-    projectileId: XenoParatoxinSpitProjectile
+  - type: XenoScatteredSpit
   - type: MeleeWeapon
     damage:
       groups:
         Brute: 22.5
   - type: XenoTailStab
-    bonusDamageMult: 1
     tailDamage:
       groups:
-        Brute: 25
-  - type: CatalyticTailStab
-    damagePerStack:
-      types:
-        Heat: 1.2
-  - type: XenoParatoxinSlashApply
-  - type: XenoDrainingBite
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 2.7
-    baseSprintSpeed: 5
-  - type: SlowOnPull
-    slowdowns:
-    - multiplier: 0.53
-      whitelist:
-        components:
-        - Marine
-    - multiplier: 0.59
-      whitelist:
-        components:
-        - XenoLight
-    - multiplier: 0.375
-      whitelist:
-        components:
-        - XenoHeavy
+        Brute: 30
   - type: Tackle
     min: 4
     max: 4
@@ -123,7 +96,7 @@
     prefix: sentinel
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: sentinel
   - type: AcidTrap
     trapLevel: 1
@@ -139,4 +112,3 @@
     ventCrawlIcon: sentinel
   - type: RMCActionOrder
     id: CMXenoSentinel
-  - type: XenoHidden # Mriya. У нас своя версія

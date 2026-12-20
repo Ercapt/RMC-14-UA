@@ -52,8 +52,6 @@
     tier: 3
     hudOffset: 0,0.1
     oldHudOffset: 0.05,0.3 # Mriya. Старі/наші версії спрайтів
-    #hudRankIconScale: 0.95 – Mriya
-    #hudRankIconOffset: 0,0.15 – Mriya
     unlockAt: 1200 # Mriya. 20 хвилин. 15 (900) в оригіналі
   - type: XenoRegen
     standHealingMultiplier: 0.66
@@ -72,7 +70,7 @@
   - type: XenoClaws
     clawType: VerySharp
   - type: MeleeWeapon
-    attackRate: 1.1111
+    attackRate: 1.05
     damage:
       groups:
         Brute: 45
@@ -135,7 +133,7 @@
   - type: XenoCruelty
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: ravager
   - type: FixedIdentity
     name: cm-job-name-xeno-ravager
@@ -163,11 +161,14 @@
     damageIncreasePer:
       groups:
         Brute: 2
+    damageTailIncreasePer:
+      groups:
+        Brute: 2.4
     leapDamage:
       groups:
         Brute: 45
   - type: VehicleDamageMultiplier
-    multiplier: 3
+    multiplier: 2
   - type: XenoScissorCut
     damage:
       types:
@@ -218,8 +219,6 @@
     name: rmc-xeno-berserker-name
     description: rmc-xeno-berserker-description
     popup: rmc-xeno-berserker-popup
-  - type: XenoDestrain
-    destrainTo: CMXenoRavager
   - type: XenoPlasma
     plasma: 0
     maxPlasma: 0
@@ -283,6 +282,11 @@
     - ActionXenoSpikeShield
     - ActionXenoSpikeShed
     - ActionXenoDevolve
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      650: Critical
+      750: Dead
   - type: CMArmor
     xenoArmor: 25
     explosionArmor: 100
@@ -290,8 +294,6 @@
     name: rmc-xeno-hedgehog-name
     description: rmc-xeno-hedgehog-description
     popup: rmc-xeno-hedgehog-popup
-  - type: XenoDestrain
-    destrainTo: CMXenoRavager
   - type: XenoPlasma
     plasma: 0
     maxPlasma: 0
@@ -315,7 +317,11 @@
     maxDeviation: 60
   - type: XenoShard
   - type: Appearance
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1.8
+    baseSprintSpeed: 3.2
   - type: MeleeWeapon
+    attackRate: 0.9
     damage:
       groups:
         Brute: 35

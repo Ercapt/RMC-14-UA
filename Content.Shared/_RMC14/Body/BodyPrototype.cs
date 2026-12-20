@@ -7,8 +7,8 @@ namespace Content.Shared.Body.Prototypes;
 public sealed partial class BodyPrototype : IInheritingPrototype
 {
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<BodyPrototype>))]
-    public string[]? Parents { get; private set; }
+    public string[]? Parents { get; }
 
     [AbstractDataField]
-    public bool Abstract { get; private set; }
+    public bool Abstract { get; }
 }

@@ -1,7 +1,6 @@
 ﻿- type: job
   parent: RMCJobNametagBase
   id: CMLiaison
-  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-liaison
   name: cm-job-name-liaison
   description: cm-job-description-liaison
   newToJobInfo: rmc-new-to-job-cl
@@ -54,10 +53,10 @@
       prefix: cm-job-prefix-liaison
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
         state: cl
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
         state: background_goon
     - type: RMCTrackable
 
@@ -68,10 +67,6 @@
     shoes: RMCShoesLaceup
     id: CMIDCardLiaison
     ears: RMCHeadsetLiaison
-    pocket1: RMCHandheldDistressBeaconWeYa
-  storage:
-    back:
-    - RMCBusinessCardHolderFilled
 
 - type: entity
   parent: CMSpawnPointJobBase

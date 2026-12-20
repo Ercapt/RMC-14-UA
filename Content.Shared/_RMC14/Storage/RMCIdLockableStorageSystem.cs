@@ -17,13 +17,13 @@ namespace Content.Shared._RMC14.Storage;
 /// <summary>
 /// Handles ID swipe lock and access checks for reusable RMC lockable storage.
 /// </summary>
-public sealed partial class RMCIdLockableStorageSystem : EntitySystem
+public sealed class RMCIdLockableStorageSystem : EntitySystem
 {
-    [Dependency] private AccessReaderSystem _accessReader = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private SharedIdCardSystem _idCard = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private readonly AccessReaderSystem _accessReader = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedIdCardSystem _idCard = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
 
     public override void Initialize()
     {

@@ -1,4 +1,4 @@
-using Content.Shared.Damage.Prototypes;
+﻿using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -12,11 +12,10 @@ namespace Content.Shared._RMC14.Medical.Wounds;
 public sealed partial class WoundedComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public Dictionary<ProtoId<DamageGroupPrototype>, WoundType> WoundGroups = new()
-    {
-        { "Brute", WoundType.Brute },
-        { "Burn", WoundType.Burn },
-    };
+    public ProtoId<DamageGroupPrototype> BruteWoundGroup = "Brute";
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<DamageGroupPrototype> BurnWoundGroup = "Burn";
 
     [DataField, AutoNetworkedField]
     public List<Wound> Wounds = new();
@@ -33,7 +32,7 @@ public sealed partial class WoundedComponent : Component
 
 [DataRecord]
 [Serializable, NetSerializable]
-public partial record struct Wound(
+public record struct Wound(
     FixedPoint2 Damage,
     FixedPoint2 Healed,
     float Bloodloss,

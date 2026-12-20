@@ -1,5 +1,4 @@
-using Content.Shared.Roles;
-using Robust.Shared.Audio;
+﻿using Content.Shared.Roles;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -29,7 +28,4 @@ public sealed partial class HiveKingCocoonComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId Spawn = "RMCXenoKing";
-
-    [DataField, AutoNetworkedField]
-    public SoundSpecifier KingMusic = new SoundPathSpecifier("/Audio/_RMC14/King/retribution.ogg");
 }

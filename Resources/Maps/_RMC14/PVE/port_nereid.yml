@@ -292,9 +292,6 @@ entities:
     - type: Transform
     - type: RMCWeatherCycle
       minTimeBetweenEvents: 20
-      minTimeBetweenChecks: 0
-      minCheckVariance: 0
-      startChance: 1
       weatherEvents:
       - lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
@@ -302,12 +299,9 @@ entities:
         - RMCColorSequenceLightningSharpPeak
         - RMCColorSequenceLightningFlicker
         lightningChance: 0.02
-        fireSmotheringStrength: 4
         weatherType: RMCStrataStorm
-        screenOverlay: Medium
         duration: 1000
         name: Heavy Rain
-        displayName: rmc-weather-name-heavy-rain
     - type: RMCAmbientLightEffects
     - type: MapGrid
       chunks:
@@ -78293,7 +78287,7 @@ entities:
     - type: Transform
       pos: 42.57707,74.541046
       parent: 1
-- proto: RMCMagazineSMGPCAC5
+- proto: CMMagazineSMGMP5
   entities:
   - uid: 2465
     components:
@@ -246345,7 +246339,7 @@ entities:
           endTime: 5690.1789278
           startTime: 5761.6942382
           length: 0.4
-- proto: RMCWeaponSMGPCAC5A5
+- proto: RMCWeaponSMGMP5Alt
   entities:
   - uid: 2464
     components:

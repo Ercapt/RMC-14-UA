@@ -41,8 +41,6 @@
     tier: 1
     hudOffset: -0.15,0.6
     oldHudOffset: 0,0.5 # Mriya. Старі/наші версії спрайтів
-    #hudRankIconScale: 0.95 – Mriya
-    #hudRankIconOffset: 0,0.15 – Mriya
     unlockAt: 300 # 5 minutes
   - type: XenoRegen
     restHealMultiplier:  1.75
@@ -90,7 +88,7 @@
     - CMXenoQueen
   - type: XenoZoom
   - type: MeleeWeapon
-    attackRate: 1.6667
+    attackRate: 1.4
     damage:
       groups:
         Brute: 22.5
@@ -124,7 +122,7 @@
     prefix: runner
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: runner
   - type: MovementSpeedModifier
     baseWalkSpeed: 5.55
@@ -227,8 +225,6 @@
     name: rmc-xeno-acider-name
     description: rmc-xeno-acider-description
     popup: rmc-xeno-acider-popup
-  - type: XenoDestrain
-    destrainTo: CMXenoRunner
   - type: CMArmor
     xenoArmor: 15
   - type: MovementSpeedModifier
@@ -253,6 +249,13 @@
     autoRot: true
     color: "#22FF22"
   - type: XenoAcidSlash
+    acid:
+    - type: UserAcided
+      armorPiercing: 40
+      damage:
+        types:
+          Heat: 1
+      duration: 20
   - type: ForTheHive
     baseSprite: _RMC14/Mobs/Xenonids/Runner/acider_runner.rsi
     baseOldSprite: _Mriya/Mobs/OldXenonids/Runner/acider_runner.rsi # Mriya. Старі/наші версії спрайтів
@@ -261,6 +264,12 @@
     baseDamage:
       types:
         Heat: 1
+    acid:
+    - type: UserAcided
+      armorPiercing: 40
+      damage:
+        types:
+          Heat: 1
   - type: XenoAciderGeneration
   - type: AcidTrap
     trapLevel: 3

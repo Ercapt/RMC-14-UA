@@ -1,6 +1,5 @@
 #nullable enable
 using System.Collections.Generic;
-using System.Linq;
 using Content.Server.Cargo.Systems;
 using Content.Server.Construction.Completions;
 using Content.Server.Construction.Components;
@@ -159,7 +158,7 @@ public sealed class MaterialArbitrageTest
                 && proto.Components.TryGetValue(compositionName, out var compositionReg))
             {
                 var compositionComp = (PhysicalCompositionComponent)compositionReg.Component;
-                baseComposition = compositionComp.MaterialComposition.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
+                baseComposition = compositionComp.MaterialComposition;
 
             }
 
@@ -411,7 +410,7 @@ public sealed class MaterialArbitrageTest
                     continue;
 
                 // Check cargo sell price
-                var materialPrice = await GetDeconstructedPrice(compositionComponent.MaterialComposition.ToDictionary(pair => pair.Key.Id, pair => pair.Value));
+                var materialPrice = await GetDeconstructedPrice(compositionComponent.MaterialComposition);
                 var chemicalPrice = await GetChemicalCompositionPrice(compositionComponent.ChemicalComposition);
                 var sumPrice = materialPrice + chemicalPrice;
                 var price = await GetPrice(id);
@@ -469,7 +468,7 @@ public sealed class MaterialArbitrageTest
             {
                 await server.WaitPost(() =>
                 {
-                    var ent = entManager.SpawnAttachedTo(id, testMap.GridCoords);
+                    var ent = entManager.SpawnEntity(id, testMap.GridCoords);
                     stackSys.SetCount(ent, 1);
                     priceCache[id] = price = pricing.GetPrice(ent, false);
                     entManager.DeleteEntity(ent);
@@ -492,7 +491,7 @@ public sealed class MaterialArbitrageTest
 #pragma warning restore CS1998
 
 #pragma warning disable CS1998
-        async Task<double> GetChemicalCompositionPrice(Dictionary<ProtoId<ReagentPrototype>, FixedPoint2> mats)
+        async Task<double> GetChemicalCompositionPrice(Dictionary<string, FixedPoint2> mats)
         {
             double price = 0;
             foreach (var (id, num) in mats)

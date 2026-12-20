@@ -46,15 +46,17 @@
       # Mriya end
       - id: RMCCassetteTapeCustom
         amount: 20
-    - name: Настільні ігри
+    - name: Гральні карти
       entries:
       - id: RMCPlayingCardDeck
         amount: 10
-      - id: RMCChessBoard
-        amount: 10
-      - id: RMCCheckerBoard
-        amount: 10
-      # Mriya start. Більше
+    # Mriya start
+    - name: Настільні ігри
+      entries:
+      - id: ChessBoard
+        amount: 3
+      - id: CheckerBoard
+        amount: 3
       - id: BackgammonBoard
         amount: 3
       - id: ParchisBoard
@@ -67,7 +69,7 @@
         amount: 2
       - id: DiceBag
         amount: 5
-      # Mriya end
+    # Mriya end
     - name: Журнали
       entries:
       # Mriya start. Журнали "Хто я? Де я?"
@@ -186,12 +188,8 @@
         amount: 15
       - id: RMCClothingNeckGoldAutismPin
         amount: 15
-      - id: RMCClothingNeckAllyPin
-        amount: 15
     - name: Інше
       entries:
-      - id: RMCSpaceGrunts
-        amount: 15
       - id: CMPaper
         amount: 15
       - id: CMPen

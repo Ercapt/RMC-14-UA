@@ -100,6 +100,7 @@ namespace Content.IntegrationTests.Tests
             "MRSavannah", // Mriya
             "MRAdminFax",
             "MRTundraPVE",
+            "MRTundraNOJOBS",
             "MRGladiusPVE",
             "MREpsilonPVE"
         };
@@ -283,7 +284,8 @@ namespace Content.IntegrationTests.Tests
                 return;
 
             var yamlEntities = node["entities"];
-            var dnmCategory = protoManager.Index(DoNotMapCategory);
+            if (!protoManager.TryIndex(DoNotMapCategory, out var dnmCategory))
+                return;
 
             Assert.Multiple(() =>
             {
@@ -292,7 +294,7 @@ namespace Content.IntegrationTests.Tests
                     var protoId = yamlEntity["proto"].AsString();
 
                     // This doesn't properly handle prototype migrations, but thats not a significant issue.
-                    if (!protoManager.TryIndex(protoId, out var proto))
+                    if (!protoManager.TryIndex(protoId, out var proto, false))
                         continue;
 
                     Assert.That(!proto.Categories.Contains(dnmCategory),
@@ -344,6 +346,7 @@ namespace Content.IntegrationTests.Tests
             });
             var server = pair.Server;
 
+            var mapManager = server.ResolveDependency<IMapManager>();
             var entManager = server.ResolveDependency<IEntityManager>();
             var mapLoader = entManager.System<MapLoaderSystem>();
             var mapSystem = entManager.System<SharedMapSystem>();
@@ -371,7 +374,7 @@ namespace Content.IntegrationTests.Tests
                 EntityUid? targetGrid = null;
                 var memberQuery = entManager.GetEntityQuery<StationMemberComponent>();
 
-                var grids = mapSystem.GetAllGrids(mapId).ToList();
+                var grids = mapManager.GetAllGrids(mapId).ToList();
                 var gridUids = grids.Select(o => o.Owner).ToList();
                 targetGrid = gridUids.First();
 

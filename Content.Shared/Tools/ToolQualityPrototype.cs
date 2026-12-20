@@ -1,4 +1,5 @@
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Tools
@@ -14,14 +15,14 @@ namespace Content.Shared.Tools
         /// </summary>
         /// <remarks>This is a localization string ID.</remarks>
         [DataField("name")]
-        public LocId Name { get; private set; } = string.Empty;
+        public string Name { get; private set; } = string.Empty;
 
         /// <summary>
         ///     Human-readable name for a tool of this type e.g. "Wrench"
         /// </summary>
         /// <remarks>This is a localization string ID.</remarks>
         [DataField("toolName")]
-        public LocId ToolName { get; private set; } = string.Empty;
+        public string ToolName { get; private set; } = string.Empty;
 
         /// <summary>
         ///     An icon that will be used to represent this tool type.
@@ -32,7 +33,7 @@ namespace Content.Shared.Tools
         /// <summary>
         ///     The default entity prototype for this tool type.
         /// </summary>
-        [DataField("spawn", required:true)]
-        public EntProtoId Spawn { get; private set; } = string.Empty;
+        [DataField("spawn", required:true, customTypeSerializer:typeof(PrototypeIdSerializer<EntityPrototype>))]
+        public string Spawn { get; private set; } = string.Empty;
     }
 }

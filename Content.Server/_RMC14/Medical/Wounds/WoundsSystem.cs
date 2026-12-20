@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using Content.Server.Body.Systems;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Medical.Wounds;
@@ -11,12 +11,12 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Medical.Wounds;
 
-public sealed partial class WoundsSystem : SharedWoundsSystem
+public sealed class WoundsSystem : SharedWoundsSystem
 {
-    [Dependency] private BloodstreamSystem _bloodstream = default!;
-    [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly BloodstreamSystem _bloodstream = default!;
+    [Dependency] private readonly SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     private readonly List<int> _toRemove = new();
     private DamageSpecifier _passiveDamage = new();
@@ -71,16 +71,12 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
                     toHeal < FixedPoint2.Zero &&
                     wound.Treated)
                 {
-                    ProtoId<DamageGroupPrototype>? group = null;
-
-                    foreach (var woundGroup in comp.WoundGroups)
+                    var group = wound.Type switch
                     {
-                        if (woundGroup.Value == wound.Type)
-                        {
-                            group = woundGroup.Key;
-                            break;
-                        }
-                    }
+                        WoundType.Brute => comp.BruteWoundGroup,
+                        WoundType.Burn => comp.BurnWoundGroup,
+                        _ => default(ProtoId<DamageGroupPrototype>?)
+                    };
 
                     if (group != null)
                     {

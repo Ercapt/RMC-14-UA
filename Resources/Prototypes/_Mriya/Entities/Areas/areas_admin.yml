@@ -1,7 +1,0 @@
-- type: entity
-  parent: RMCAreaBase
-  id: MMCAreaAdminTestRoom
-  name: Тестова Кімната Адміністрації
-  components:
-  - type: Area
-    avoidBioscan: true

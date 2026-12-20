@@ -3,7 +3,7 @@
 namespace Content.Shared._RMC14.Chat;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(SharedRMCChatSystem))]
+[Access(typeof(SharedCMChatSystem))]
 public sealed partial class HeadsetMultiBroadcastComponent : Component
 {
     [DataField, AutoNetworkedField]

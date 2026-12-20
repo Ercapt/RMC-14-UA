@@ -1,10 +1,8 @@
 using System.Linq;
-using Content.Shared._Mriya.Medical.CPR; // Mriya. Маркер СЛР
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.ShakeStun;
-using Content.Shared._RMC14.Stun;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.DoAfter;
@@ -26,26 +24,26 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.CPR;
 
-public sealed partial class CPRSystem : EntitySystem
+public sealed class CPRSystem : EntitySystem
 {
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private SharedJobSystem _job = default!;
-    [Dependency] private SharedMindSystem _mind = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPopupSystem _popups = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private SkillsSystem _skills = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SharedJobSystem _job = default!;
+    [Dependency] private readonly SharedMindSystem _mind = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedPopupSystem _popups = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly RMCUnrevivableSystem _unrevivable = default!;
 
     // TODO RMC14 move these to a component
-    private static readonly ProtoId<DamageTypePrototype> HealType = "Asphyxiation";
-    private static readonly ProtoId<DamageGroupPrototype> Airloss = "Airloss";
+    [ValidatePrototypeId<DamageTypePrototype>]
+    private const string HealType = "Asphyxiation";
 
     private static readonly TimeSpan CPRCooldownSeconds = TimeSpan.FromSeconds(7);
     private static readonly FixedPoint2 HealAmount = FixedPoint2.New(10);
@@ -59,7 +57,6 @@ public sealed partial class CPRSystem : EntitySystem
         SubscribeLocalEvent<MarineComponent, InteractHandEvent>(OnMarineInteractHand,
             before: [typeof(InteractionPopupSystem), typeof(StunShakeableSystem)]);
         SubscribeLocalEvent<MarineComponent, CPRDoAfterEvent>(OnMarineDoAfter);
-        SubscribeLocalEvent<MarineComponent, DoAfterAttemptEvent<CPRDoAfterEvent>>(OnMarineDoAfterAttempt);
 
         SubscribeLocalEvent<ReceivingCPRComponent, ReceiveCPRAttemptEvent>(OnReceivingCPRAttempt);
         SubscribeLocalEvent<CPRReceivedComponent, ReceiveCPRAttemptEvent>(OnReceivedCPRAttempt);
@@ -114,18 +111,13 @@ public sealed partial class CPRSystem : EntitySystem
         var heal = -FixedPoint2.Min(damage, HealAmount);
         var healSpecifier = new DamageSpecifier();
         healSpecifier.DamageDict.Add(HealType, heal);
-        // Mriya start. Трекер овнера СЛР
-        AddComp<CPRHealInProgressComponent>(target);
-        _damageable.TryChangeDamage(target, healSpecifier, true, origin: performer);
-        RemComp<CPRHealInProgressComponent>(target);
-        // Mriya end
+        _damageable.TryChangeDamage(target, healSpecifier, true);
+
         var received = EnsureComp<CPRReceivedComponent>(target);
         received.Last = _timing.CurTime;
 
         if (_net.IsClient)
             return;
-
-        RaiseLocalEvent(new Content.Shared._Mriya.RoundEnd.PlayerPerformedCprEvent(performer, target)); // Mriya. Окремий івент СЛР
 
         var selfPopup = Loc.GetString("cm-cpr-self-perform", ("target", target), ("seconds", (int)CPRCooldownSeconds.TotalSeconds));
         _popups.PopupEntity(selfPopup, target, performer, PopupType.Medium);
@@ -133,18 +125,6 @@ public sealed partial class CPRSystem : EntitySystem
         var othersPopup = Loc.GetString("cm-cpr-other-perform", ("performer", performer), ("target", target));
         var othersFilter = Filter.Pvs(performer).RemoveWhereAttachedEntity(e => e == performer);
         _popups.PopupEntity(othersPopup, performer, othersFilter, true, PopupType.Medium);
-    }
-
-    private void OnMarineDoAfterAttempt(Entity<MarineComponent> ent, ref DoAfterAttemptEvent<CPRDoAfterEvent> args)
-    {
-        if (args.Cancelled)
-            return;
-
-        if (_hands.TryGetEmptyHand(args.Event.User, out _))
-            return;
-
-        _popups.PopupClient(Loc.GetString("rmc-cpr-self-cancel-no-hands"), args.Event.User, args.Event.User, PopupType.MediumCaution);
-        args.Cancel();
     }
 
     private void OnReceivingCPRAttempt(Entity<ReceivingCPRComponent> ent, ref ReceiveCPRAttemptEvent args)
@@ -197,16 +177,11 @@ public sealed partial class CPRSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (_mobState.IsDead(ent) && !_unrevivable.IsUnrevivable(ent))
-            return;
-
-        if ((HasComp<RMCUnconsciousComponent>(ent) || _mobState.IsCritical(ent)) &&
-            TryComp<DamageableComponent>(ent, out var damage) &&
-            damage.DamagePerGroup.TryGetValue(Airloss, out var oxyDamage) &&
-            oxyDamage > 0)
-            return;
-
-        args.Cancelled = true;
+        if (_mobState.IsAlive(ent) ||
+            (_mobState.IsDead(ent) && _unrevivable.IsUnrevivable(ent)))
+        {
+            args.Cancelled = true;
+        }
     }
 
     private bool CanCPRPopup(EntityUid performer, EntityUid target, bool start, out FixedPoint2 damage)
@@ -253,10 +228,8 @@ public sealed partial class CPRSystem : EntitySystem
             BreakOnMove = true,
             NeedHand = true,
             BlockDuplicate = true,
-            BreakOnHandChange = false,
             DuplicateCondition = DuplicateConditions.SameEvent,
-            AttemptFrequency = AttemptFrequency.EveryTick,
-            TargetEffect = "RMCEffectHealBusyCPR",
+            TargetEffect = "RMCEffectHealBusy",
         };
         _doAfter.TryStartDoAfter(doAfter);
 

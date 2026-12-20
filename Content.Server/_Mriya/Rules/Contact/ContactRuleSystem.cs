@@ -43,27 +43,27 @@ namespace Content.Server._Mriya.Rules.Contact;
 /// </summary>
 public sealed partial class ContactRuleSystem : GameRuleSystem<ContactRuleComponent>
 {
-    [Dependency] private XenoHiveSystem _hive = default!;
-    [Dependency] private RoundEndSystem _roundEnd = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private MarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private MobThresholdSystem _mobThreshold = default!;
-    [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
-    [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private ContactEconomySystem _economy = default!;
-    [Dependency] private GeneralAnnounceSystem _announce = default!;
-    [Dependency] private CMDistressSignalRuleSystem _distress = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private TurfSystem _turf = default!;
-    [Dependency] private ExamineSystemShared _examine = default!;
-    [Dependency] private IVoteManager _votes = default!;
-    [Dependency] private IChatManager _chat = default!;
-    [Dependency] private IComponentFactory _compFactory = default!;
-    [Dependency] private SharedBodySystem _body = default!;
-    [Dependency] private ContactLoadoutSystem _loadout = default!;
+    [Dependency] private readonly XenoHiveSystem _hive = default!;
+    [Dependency] private readonly RoundEndSystem _roundEnd = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly MarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private readonly RMCPlanetSystem _rmcPlanet = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly ContactEconomySystem _economy = default!;
+    [Dependency] private readonly GeneralAnnounceSystem _announce = default!;
+    [Dependency] private readonly CMDistressSignalRuleSystem _distress = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+    [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private readonly ExamineSystemShared _examine = default!;
+    [Dependency] private readonly IVoteManager _votes = default!;
+    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private readonly IComponentFactory _compFactory = default!;
+    [Dependency] private readonly SharedBodySystem _body = default!;
 
     private static readonly EntProtoId RuleProto = "MRContactRule";
 
@@ -402,10 +402,6 @@ public sealed partial class ContactRuleSystem : GameRuleSystem<ContactRuleCompon
         // evacuation: waves keep coming (faster) but don't count, so exfil at wave 10 stays wave 10
         var counting = !IsEvacuating(uid, out _);
 
-        // Everyone alive just survived comp.Wave: skill point milestones
-        if (counting && comp.Wave > 0)
-            _loadout.OnWaveSurvived(comp.Wave);
-
         // wave 10 is over and 11 is due: offer extraction instead
         if (counting && TryOfferExtraction(uid, comp, time))
             return;
@@ -437,7 +433,6 @@ public sealed partial class ContactRuleSystem : GameRuleSystem<ContactRuleCompon
         else
         {
             var hive = GetDistressHive();
-            var scale = GetPopulationScale(comp);
             for (var i = 0; i < waves.Spawns.Count; i++)
             {
                 var entry = waves.Spawns[i];
@@ -450,8 +445,7 @@ public sealed partial class ContactRuleSystem : GameRuleSystem<ContactRuleCompon
                 if (entry.Every > 0 && (comp.Wave - entry.StartWave) % entry.Every != 0)
                     continue;
 
-                // RatePerWave is balanced for ScaleBasePlayers; scaled by the living player count
-                var rate = entry.Rate + entry.RatePerWave * scale * (comp.Wave - entry.StartWave);
+                var rate = entry.Rate + entry.RatePerWave * (comp.Wave - entry.StartWave);
                 var acc = comp.SpawnAccumulators.GetValueOrDefault(i) + rate;
                 var count = (int) acc;
                 comp.SpawnAccumulators[i] = acc - count;
@@ -473,24 +467,6 @@ public sealed partial class ContactRuleSystem : GameRuleSystem<ContactRuleCompon
         SendHud(comp);
     }
 
-    /// <summary>
-    /// 1 at ScaleBasePlayers living marines with a player, ScalePerPlayer per player more or less, never below MinPopulationScale.
-    /// Counted every wave, so late joins and deaths adjust it.
-    /// </summary>
-    private float GetPopulationScale(ContactRuleComponent comp)
-    {
-        var players = 0;
-        var query = EntityQueryEnumerator<MarineComponent, ActorComponent, MobStateComponent>();
-        while (query.MoveNext(out var uid, out _, out _, out var mobState))
-        {
-            if (!_mobState.IsDead(uid, mobState))
-                players++;
-        }
-
-        var scale = 1f + (players - comp.ScaleBasePlayers) * comp.ScalePerPlayer;
-        return Math.Max(comp.MinPopulationScale, scale);
-    }
-
     private static ContactWaveBuffEntry? GetBuff(ContactWavesPrototype waves, int wave)
     {
         ContactWaveBuffEntry? best = null;
@@ -501,17 +477,6 @@ public sealed partial class ContactRuleSystem : GameRuleSystem<ContactRuleCompon
         }
 
         return best;
-    }
-
-    /// <summary>
-    /// How many Contact wave buffs are active right now (0 before the first). Perks scale with it.
-    /// </summary>
-    public int GetBuffLevel()
-    {
-        if (GetActiveRule() is not { } rule || !_prototypes.TryIndex(rule.Comp.Waves, out var waves))
-            return 0;
-
-        return waves.Buffs.Count(b => b.Wave <= rule.Comp.Wave);
     }
 
     private void AnnounceBuff(ContactRuleComponent comp, ContactWaveBuffEntry buff)
@@ -570,7 +535,7 @@ public sealed partial class ContactRuleSystem : GameRuleSystem<ContactRuleCompon
             var pos = anchor.Position + _random.NextAngle().ToVec() * distance;
             var map = new MapCoordinates(pos, anchor.MapId);
 
-            if (!_mapSystem.TryFindGridAt(map, out var gridUid, out var grid))
+            if (!_mapManager.TryFindGridAt(map, out var gridUid, out var grid))
                 continue;
 
             var indices = _mapSystem.WorldToTile(gridUid, grid, pos);

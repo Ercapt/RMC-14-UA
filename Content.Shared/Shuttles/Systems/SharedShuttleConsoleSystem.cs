@@ -6,9 +6,9 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.Shuttles.Systems
 {
-    public abstract partial class SharedShuttleConsoleSystem : EntitySystem
+    public abstract class SharedShuttleConsoleSystem : EntitySystem
     {
-        [Dependency] protected ActionBlockerSystem ActionBlockerSystem = default!;
+        [Dependency] protected readonly ActionBlockerSystem ActionBlockerSystem = default!;
 
         public override void Initialize()
         {
@@ -29,7 +29,7 @@ namespace Content.Shared.Shuttles.Systems
             }
         }
 
-        protected virtual void HandlePilotShutdown(EntityUid uid, PilotComponent component, ref ComponentShutdown args)
+        protected virtual void HandlePilotShutdown(EntityUid uid, PilotComponent component, ComponentShutdown args)
         {
             ActionBlockerSystem.UpdateCanMove(uid);
         }

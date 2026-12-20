@@ -25,9 +25,9 @@
     soundsId: MRMothBodyEmotes
   - type: Vocal
     sounds:
-      Male: MRMaleMoth
-      Female: MRFemaleMoth
-      Unsexed: MRMaleMoth
+      Male: UnisexMoth
+      Female: UnisexMoth
+      Unsexed: UnisexMoth
   - type: Inventory
     templateId: MRmothroach
   - type: UserIFF
@@ -74,7 +74,7 @@
       RMCSkillPolice: 3
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: synth
   - type: Hands
   - type: Puller
@@ -91,7 +91,6 @@
     - German
     - Chinese
     - Spanish
-    - Hindi
     - MREnglish
     - SignLanguage
     - Xeno
@@ -103,7 +102,6 @@
     - German
     - Chinese
     - Spanish
-    - Hindi
     - MREnglish
     - SignLanguage
     - Xeno
@@ -129,7 +127,8 @@
   - type: TacMapMarineAlert
   - type: TacticalMapUser
     actionId: RMCActionOpenTacticalMapGhost
-    allChannels: true
+    marines: true
+    xenos: true
     liveUpdate: true
   - type: ShowMarineIcons
     factions:

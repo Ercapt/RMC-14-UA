@@ -582,7 +582,7 @@ entities:
     - type: Transform
       pos: 2.5,1.5
       parent: 1
-- proto: RMCLightFixtureDoubleOffset
+- proto: RMCLightFixtureDouble
   entities:
   - uid: 48
     components:
@@ -621,7 +621,7 @@ entities:
     - type: Transform
       pos: 8.5,6.5
       parent: 1
-- proto: RMCSpawnerCorpseColonistShivaBurst
+- proto: RMCSpawnerCorpseColonist
   entities:
   - uid: 69
     components:

@@ -6,7 +6,4 @@ public sealed partial class PatronFigurineComponent : Component
 {
     [DataField(required: true)]
     public string Id;
-
-    [DataField, AutoNetworkedField]
-    public DateTime? Extra;
 }

@@ -1,8 +1,8 @@
 ﻿namespace Content.Shared._RMC14.Lights;
 
-public sealed partial class PointLightRotationSystem : EntitySystem
+public sealed class PointLightRotationSystem : EntitySystem
 {
-    [Dependency] private SharedPointLightSystem _pointLight = default!;
+    [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
 
     public override void Initialize()
     {

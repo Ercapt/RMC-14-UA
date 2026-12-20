@@ -71,8 +71,6 @@
       - cost: 3000
         crate: RMCCrateBoxMagazineRevolverM44Marksman
       - cost: 4000
-        crate: RMCCrateBoxMagazineRevolverM44Heavy
-      - cost: 4000
         crate: RMCCrateBoxMagazineSentry
       - cost: 4000
         crate: RMCCrateMagazineNapthalUT
@@ -94,7 +92,7 @@
         crate: RMCCrateMagazineM2C
       - cost: 6000
         crate: RMCCrateMagazineAmmoSurplus
-    - name: Оснащення для Зброї
+    - name: Обвіси
       entries:
       - cost: 3000
         crate: RMCCrateAttachmentSmartScope
@@ -261,8 +259,6 @@
         crate: RMCCrateGearPackFlare
       - cost: 4000
         crate: RMCCrateGearMotionDetector
-      - cost: 2000
-        crate: RMCCrateGearOverwatchCameraTripod
       - cost: 6000
         crate: RMCCrateGearPackFlareCAS
       - cost: 2000
@@ -276,7 +272,7 @@
       - cost: 3500
         crate: RMCCrateFieldDoctor
         entities:
-        - RMCIVStand # TODO RMC14 Make IV fit in crate.
+        - CMIV # TODO RMC14 Make IV fit in crate.
       - cost: 700
         crate: RMCCrateMedicalBodyBag
       - cost: 1500
@@ -299,8 +295,6 @@
         crate: RMCCrateMortarShellIncendiary
       - cost: 1000
         crate: RMCCrateMortarShellFlare
-      - cost: 1000
-        crate: RMCCrateMortarShellFrag
 #    - name: Operations
 #      entries: []
     - name: Танкери
@@ -339,8 +333,6 @@
         crate: RMCCrateSupplyJanitor
       - cost: 2000
         crate: RMCCrateSuppliesCrayons
-      - cost: 2000
-        crate: RMCCrateSuppliesGifts
     - name: Амуніція для Транспорту
       entries:
       - cost: 3000

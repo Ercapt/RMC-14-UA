@@ -308,7 +308,7 @@ entities:
     - type: Transform
       pos: 8.5,3.5
       parent: 1
-- proto: RMCLightFixtureDoubleOffset
+- proto: RMCLightFixtureDouble
   entities:
   - uid: 7
     components:
@@ -322,7 +322,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 8.5,4.5
       parent: 1
-- proto: RMCSpawnerCorpseEngineerShiva
+- proto: RMCSpawnerCorpseEngineer
   entities:
   - uid: 11
     components:

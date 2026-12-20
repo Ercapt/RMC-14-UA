@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Movement;
+using Content.Shared._RMC14.Storage;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Containers;
 using Content.Shared.Damage;
@@ -8,6 +9,7 @@ using Content.Shared.DragDrop;
 using Content.Shared.Interaction;
 using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
+using Content.Shared.Stunnable;
 using Content.Shared.UserInterface;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -17,20 +19,21 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.Autodoc;
 
-public abstract partial class SharedAutodocSystem : EntitySystem
+public abstract class SharedAutodocSystem : EntitySystem
 {
-    [Dependency] private ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private RMCMovementSystem _rmcMovement = default!;
-    [Dependency] private SkillsSystem _skills = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly RMCMovementSystem _rmcMovement = default!;
+    [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -64,7 +67,7 @@ public abstract partial class SharedAutodocSystem : EntitySystem
             var rotation = Transform(autodoc).LocalRotation;
             var rotatedOffset = rotation.RotateVec(autodoc.Comp.ConsoleSpawnOffset);
             var consoleCoords = _transform.GetMoverCoordinates(autodoc).Offset(rotatedOffset);
-            var consoleId = SpawnAttachedTo(autodoc.Comp.SpawnConsolePrototype.Value, consoleCoords);
+            var consoleId = Spawn(autodoc.Comp.SpawnConsolePrototype.Value, consoleCoords);
 
             // Set the console's rotation to match the autodoc + 180 degrees because sprites are opposite
             _transform.SetLocalRotation(consoleId, rotation + Math.PI);
@@ -228,6 +231,9 @@ public abstract partial class SharedAutodocSystem : EntitySystem
             return;
 
         _container.Remove(occupant, container);
+
+        if (autodoc.Comp.ExitStun > TimeSpan.Zero && !HasComp<NoStunOnExitComponent>(autodoc))
+            _stun.TryStun(occupant, autodoc.Comp.ExitStun, true);
 
         if (_net.IsClient)
             return;

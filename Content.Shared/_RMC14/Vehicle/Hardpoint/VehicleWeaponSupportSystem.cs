@@ -5,9 +5,9 @@ using Content.Shared.Weapons.Ranged.Events;
 
 namespace Content.Shared._RMC14.Vehicle;
 
-public sealed partial class VehicleWeaponSupportSystem : EntitySystem
+public sealed class VehicleWeaponSupportSystem : EntitySystem
 {
-    [Dependency] private VehicleTopologySystem _topology = default!;
+    [Dependency] private readonly VehicleTopologySystem _topology = default!;
 
     public override void Initialize()
     {

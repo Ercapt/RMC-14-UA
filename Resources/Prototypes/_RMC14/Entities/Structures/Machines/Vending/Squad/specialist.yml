@@ -21,7 +21,7 @@
           sprite: _RMC14/Interface/job_icons/UNMC/marine.rsi
           state: hudsquad_spec_demo
         giveMapBlip:
-          sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+          sprite: /Textures/_RMC14/Interface/map_blips.rsi
           state: spec_demo
       - id: RMCGrenadeSpecEquipmentCase
         giveSquadRoleName: rmc-job-name-weapons-specialist-grenadier
@@ -32,7 +32,7 @@
           sprite: _RMC14/Interface/job_icons/UNMC/marine.rsi
           state: hudsquad_spec_grenadier
         giveMapBlip:
-          sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+          sprite: /Textures/_RMC14/Interface/map_blips.rsi
           state: spec_grenadier
       - id: RMCPyroSpecEquipmentCase
         giveSquadRoleName: rmc-job-name-weapons-specialist-pyro
@@ -43,7 +43,7 @@
           sprite: _RMC14/Interface/job_icons/UNMC/marine.rsi
           state: hudsquad_spec_pyro
         giveMapBlip:
-          sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+          sprite: /Textures/_RMC14/Interface/map_blips.rsi
           state: spec_pyro
       - id: RMCScoutSpecEquipmentCase
         giveSquadRoleName: rmc-job-name-weapons-specialist-scout
@@ -60,7 +60,7 @@
           sprite: _RMC14/Interface/job_icons/UNMC/marine.rsi
           state: hudsquad_spec_sniper
         giveMapBlip:
-          sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+          sprite: /Textures/_RMC14/Interface/map_blips.rsi
           state: spec_sniper
         linkedEntries:
         - RMCAntiMaterielEquipmentCase
@@ -73,11 +73,11 @@
           sprite: _RMC14/Interface/job_icons/UNMC/marine.rsi
           state: hudsquad_spec_anti_materiel_sniper
         giveMapBlip:
-          sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+          sprite: /Textures/_RMC14/Interface/map_blips.rsi
           state: spec_anti_materiel_sniper
         linkedEntries:
         - CMSniperEquipmentCase
-    - name: Додаткова Амуніція Розвідника
+    - name: Додаткові Набої Розвідника
       entries:
       - id: RMCMagazineRifleM4SPRA19Impact
         points: 40
@@ -85,7 +85,7 @@
         points: 40
       - id: RMCMagazineRifleM4SPRA19
         points: 40
-    - name: Додаткова Амуніція Снайперів
+    - name: Додаткові Набої Снайперів
       entries:
       - id: CMMagazineSniperM96SFlak
         points: 40
@@ -109,12 +109,6 @@
         name: М40 ФПП фугасні гранати (х6)
         points: 40
         spawn: 6
-      # Mriya start. HEFA is back
-      - id: CMGrenadeFrag
-        name: М40 ОФ осколкові гранати (х6)
-        points: 40
-        spawn: 6
-      # Mriya end
       - id: RMCGrenadeIncendiary
         name: М40 ЗПП запалювальні гранати (х6)
         points: 40
@@ -144,7 +138,7 @@
       # Mriya end
       # -id: RMCElectroshockGrenadex6
       # points: 40
-    - name: Додаткове Паливо для Вогнемету
+    - name: Додаткові Баки Для Вогнемету
       entries:
       - id: RMCTankFlamerLarge
         points: 40
@@ -156,7 +150,7 @@
 - type: entity
   parent: [ColMarTechBase, RMCVendorWeaponsSpecialistGearBase]
   id: ColMarTechSWSGear
-  name: КолМорТех стійка обладнання Збройного Спеціаліста
+  name: КолМорТех стійка для обладнання Збройного Спеціаліста
   description: Автоматизована стійка обладнання для Збройного Спеціаліста.
   components:
   - type: RMCVendorSpecialist
@@ -194,7 +188,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechSWSEquipment
-  name: КолМорТех автоматизована стійка спорядження Збройного Спеціаліста
+  name: КолМорТех автоматизована стійка морпіхотного спорядження Збройного Спеціаліста
   description: Автоматизована стійка, під'єднана до величезного сховища зі стандартним спорядженням Збройного Спеціаліста морської піхоти.
   components:
   - type: AccessReader
@@ -278,12 +272,12 @@
         points: 15
       - id: RMCGunCasePistolSmart
         points: 15
-    - name: Амуніція для Другої Зброї
+    - name: Набої Для Пістолетів
       entries:
       - id: RMCMagazinePistolM13Ext
         points: 6
-      - id: RMCSpeedLoader44Heavy
-        points: 10
+      # - id: RMCSpeedLoader44Heavy
+      #  points: 10
       - id: RMCSpeedLoader44Marksman
         points: 10
       - id: RMCMagazinePistolM1984HP
@@ -337,9 +331,7 @@
         points: 10
       - id: RMCLaserDesignator
         points: 15
-      - id: RMCGlassesMedicalHUDGlassesOld
-        points: 15
-    - name: Візори для Шолома
+    - name: Візори Для Шолома
       entries:
       - id: RMCVisorMedical
         points: 15

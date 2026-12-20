@@ -13,16 +13,16 @@ using Robust.Shared.Random;
 
 namespace Content.Shared.Nutrition.EntitySystems;
 
-public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
+public sealed class FoodSequenceSystem : SharedFoodSequenceSystem
 {
-    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private MetaDataSystem _metaData = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private TagSystem _tag = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -78,7 +78,7 @@ public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
             return true;
 
         Metamorf(start, _random.Pick(availableRecipes)); //In general, if there's more than one recipe, the yml-guys screwed up. Maybe some kind of unit test is needed.
-        QueueDel(start.Owner);
+        PredictedQueueDel(start.Owner);
         return true;
     }
 
@@ -158,7 +158,7 @@ public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
         var ev = new FoodSequenceIngredientAddedEvent(start, element, elementProto, user);
         RaiseLocalEvent(start, ev);
 
-        QueueDel(element.Owner);
+        PredictedQueueDel(element.Owner);
         return true;
     }
 

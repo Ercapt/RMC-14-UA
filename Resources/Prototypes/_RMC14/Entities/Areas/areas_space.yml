@@ -8,7 +8,6 @@
     avoidBioscan: false
     noTunnel: true
     unweedable: false
-    excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaBase

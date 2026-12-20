@@ -3,7 +3,7 @@
   id: RMCSurvivorParaTeamLeader
   name: rmc-job-name-para-team-leader
   ranks:
-    RMCRankTSESergeant: [ ]
+    RMCRankParaSergeant: [ ]
   supervisors: rmc-job-supervisors-commander
   startingGear: RMCGearParaTeamLeader
   icon: RMCJobIconParaTeamLeader
@@ -41,17 +41,16 @@
             state: para_teamleader_alt
         - type: TacticalMapIcon
           icon:
-            sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+            sprite: /Textures/_RMC14/Interface/map_blips.rsi
             state: rmc_teamleader
           background:
-            sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+            sprite: /Textures/_RMC14/Interface/map_blips.rsi
             state: background_para
         - type: AssignSquad
           squad: SquadPara
         - type: JobPrefix
           prefix: rmc-job-prefix-para-team-leader
   hidden: true
-  useLoadoutOfJob: CMSurvivorSecurity
 
 - type: startingGear
   parent: RMCGearParaBase

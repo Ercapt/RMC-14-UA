@@ -10,14 +10,14 @@ namespace Content.Shared.Roles;
 public sealed partial class DepartmentPrototype : IInheritingPrototype, ICMSpecific
 {
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<DepartmentPrototype>))]
-    public string[]? Parents { get; private set; }
+    public string[]? Parents { get; }
 
     [NeverPushInheritance]
     [AbstractDataField]
-    public bool Abstract { get; private set; }
+    public bool Abstract { get; }
 
     [DataField]
-    public bool IsCM { get; private set; }
+    public bool IsCM { get; }
 
     [DataField]
     public string? CustomName;
@@ -36,7 +36,4 @@ public sealed partial class DepartmentPrototype : IInheritingPrototype, ICMSpeci
     /// </summary>
     [DataField]
     public ProtoId<JobPrototype>? HeadOfDepartment { get; private set; }
-
-    [DataField]
-    public LocId? FirstDeploymentAssignment { get; private set; }
 }

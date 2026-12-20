@@ -6,7 +6,7 @@
   suffix: GuideBookEntity
   components:
   - type: Sprite
-    sprite: /Textures/_RMC14/Interface/map_blips/Xeno/other.rsi
+    sprite: /Textures/_RMC14/Interface/map_blips.rsi
 
 # Tier 0
 - type: entity
@@ -18,8 +18,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: lesser_drone
+    - state: lesser_drone
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -30,8 +29,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: parasite
+    - state: parasite
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -42,8 +40,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: larva
+    - state: larva
 
 # Drone Castes
 - type: entity
@@ -55,8 +52,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: drone
+    - state: drone
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -67,8 +63,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: hivelord
+    - state: hivelord
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -79,8 +74,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: burrower
+    - state: burrower
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -91,8 +85,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: carrier
+    - state: carrier
 
 # Defender Castes
 - type: entity
@@ -104,8 +97,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: defender
+    - state: defender
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -116,8 +108,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: warrior
+    - state: warrior
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -128,9 +119,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: crusher
-
+    - state: crusher
 # Sentinel Castes
 - type: entity
   parent: RMCBaseMapIcon
@@ -141,8 +130,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: sentinel
+    - state: sentinel
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -153,8 +141,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: spitter
+    - state: spitter
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -165,8 +152,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: boiler
+    - state: boiler
 
 # Runner Castes
 - type: entity
@@ -178,8 +164,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: runner
+    - state: runner
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -190,8 +175,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: lurker
+    - state: lurker
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -202,8 +186,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: ravager
+    - state: ravager
 
 # Special Castes
 
@@ -216,8 +199,7 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: praetorian
+    - state: praetorian
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -228,8 +210,7 @@
   - type: Sprite
     layers:
     - state: xeno_ruler
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: xenoqueen
+    - state: xenoqueen
 
 - type: entity
   parent: RMCBaseMapIcon
@@ -240,10 +221,8 @@
   - type: Sprite
     layers:
     - state: background_xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: xeno
-    - sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: xenoleader
+    - state: xeno
+    - state: xenoleader
 
 # Structures
 
@@ -254,7 +233,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
     state: core
 
 - type: entity
@@ -264,7 +242,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
     state: morpher
 
 - type: entity
@@ -274,7 +251,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
     state: cluster
 
 - type: entity
@@ -284,7 +260,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
     state: xenotunnel
 
 - type: entity
@@ -294,7 +269,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
     state: recovery_node
 
 - type: entity
@@ -304,5 +278,4 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
     state: pylon

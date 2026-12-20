@@ -1,6 +1,5 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Numerics;
-using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
@@ -42,34 +41,31 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Overwatch;
 
-public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
+public abstract class SharedOverwatchConsoleSystem : EntitySystem
 {
-    private const string AdministratorGroup = "ADMINISTRATOR";
+    [Dependency] protected readonly ISharedPlayerManager Player = default!;
+    [Dependency] protected readonly SharedTransformSystem TransformSystem = default!;
 
-    [Dependency] protected ISharedPlayerManager Player = default!;
-    [Dependency] protected SharedTransformSystem TransformSystem = default!;
-
-    [Dependency] private ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private AreaSystem _area = default!;
-    [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private ARESCoreSystem _core = default!;
-    [Dependency] private DialogSystem _dialog = default!;
-    [Dependency] private SharedEyeSystem _eye = default!;
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private OrbitalCannonSystem _orbitalCannon = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private SharedRMCChatSystem _rmcChat = default!;
-    [Dependency] private SharedRMCOverwatchTripodCameraSystem _tripod = default!;
-    [Dependency] private SquadSystem _squad = default!;
-    [Dependency] private SharedSupplyDropSystem _supplyDrop = default!;
-    [Dependency] private SharedTacticalMapSystem _tacticalMap = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private readonly AreaSystem _area = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly ARESCoreSystem _core = default!;
+    [Dependency] private readonly DialogSystem _dialog = default!;
+    [Dependency] private readonly SharedEyeSystem _eye = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly OrbitalCannonSystem _orbitalCannon = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SquadSystem _squad = default!;
+    [Dependency] private readonly SharedSupplyDropSystem _supplyDrop = default!;
+    [Dependency] private readonly SharedTacticalMapSystem _tacticalMap = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
 
 
     private EntityQuery<ActorComponent> _actor;
@@ -88,7 +84,6 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
     private TimeSpan _updateEvery;
     private readonly Dictionary<Entity<SquadTeamComponent>, Queue<EntityUid>> _toProcess = new();
     private readonly HashSet<Entity<SquadTeamComponent>> _toRemove = new();
-    private float _offsetAmount = OverwatchWatchingComponent.OffsetAmount;
 
     private static readonly EntProtoId<ARESLogTypeComponent> LogCat = "ARESTabAnnouncementLogs";
 
@@ -103,19 +98,13 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 
         SubscribeLocalEvent<OrbitalCannonChangedEvent>(OnOrbitalCannonChanged);
         SubscribeLocalEvent<OrbitalCannonLaunchEvent>(OnOrbitalCannonLaunch);
-        SubscribeLocalEvent<OrbitalCannonSafetyChangedEvent>(OnOrbitalCannonSafetyChanged);
 
         SubscribeLocalEvent<OverwatchConsoleComponent, BoundUIOpenedEvent>(OnBUIOpened);
-        SubscribeLocalEvent<OverwatchConsoleComponent, BoundUIClosedEvent>(OnBUIClosed);
         SubscribeLocalEvent<OverwatchConsoleComponent, OverwatchTransferMarineSelectedEvent>(OnTransferMarineSelected);
         SubscribeLocalEvent<OverwatchConsoleComponent, OverwatchTransferMarineSquadEvent>(OnTransferMarineSquad);
-        SubscribeLocalEvent<OverwatchConsoleComponent, TacticalMapCanDrawEvent>(OnTacticalMapCanDraw);
-        SubscribeLocalEvent<OverwatchConsoleComponent, TacticalMapBlipActivatedEvent>(OnTacticalMapBlipActivated);
 
         SubscribeLocalEvent<OverwatchWatchingComponent, MoveInputEvent>(OnWatchingMoveInput);
         SubscribeLocalEvent<OverwatchWatchingComponent, DamageChangedEvent>(OnWatchingDamageChanged);
-
-        SubscribeNetworkEvent<OverwatchCameraAdjustOffsetEvent>(OnCameraAdjustOffsetEvent);
 
         Subs.BuiEvents<OverwatchConsoleComponent>(OverwatchConsoleUI.Key, subs =>
         {
@@ -134,17 +123,17 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             subs.Event<OverwatchConsoleSupplyDropLatitudeBuiMsg>(OnOverwatchSupplyDropLatitudeBui);
             subs.Event<OverwatchConsoleSupplyDropLaunchBuiMsg>(OnOverwatchSupplyDropLaunchBui);
             subs.Event<OverwatchConsoleSupplyDropSaveBuiMsg>(OnOverwatchSupplyDropSaveBui);
-            subs.Event<OverwatchConsoleSupplyDropCommentBuiMsg>(OnOverwatchSupplyDropCommentBui);
+            subs.Event<OverwatchConsoleLocationCommentBuiMsg>(OnOverwatchSupplyDropCommentBui);
             subs.Event<OverwatchConsoleOrbitalLongitudeBuiMsg>(OnOverwatchOrbitalCoordinatesBui);
             subs.Event<OverwatchConsoleOrbitalLatitudeBuiMsg>(OnOverwatchOrbitalCoordinatesBui);
             subs.Event<OverwatchConsoleOrbitalLaunchBuiMsg>(OnOverwatchOrbitalLaunchBui);
-            subs.Event<OverwatchConsoleOrbitalSaveBuiMsg>(OnOverwatchOrbitalSaveBui);
-            subs.Event<OverwatchConsoleOrbitalCommentBuiMsg>(OnOverwatchOrbitalCommentBui);
+            // subs.Event<OverwatchConsoleOrbitalSaveBuiMsg>(OnOverwatchOrbitalSaveBui);
+            // subs.Event<OverwatchConsoleOrbitalCommentBuiMsg>(OnOverwatchOrbitalCommentBui);
             subs.Event<OverwatchConsoleSendMessageBuiMsg>(OnOverwatchSendMessageBui);
-            subs.Event<OverwatchConsoleSendLeaderMessageBuiMsg>(OnOverwatchSendLeaderMessageBui);
             subs.Event<OverwatchConsoleSetSquadObjectiveBuiMsg>(OnOverwatchSetSquadObjectiveBui);
             subs.Event<OverwatchConsoleClearSquadObjectiveBuiMsg>(OnOverwatchClearSquadObjectiveBui);
         });
+
         Subs.CVar(_config, RMCCVars.RMCOverwatchMaxProcessTimeMilliseconds, v => _maxProcessTime = TimeSpan.FromMilliseconds(v), true);
         Subs.CVar(_config, RMCCVars.RMCOverwatchConsoleUpdateEverySeconds, v => _updateEvery = TimeSpan.FromSeconds(v), true);
     }
@@ -175,22 +164,8 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        ent.Comp.OrbitalSafetyEngaged = _orbitalCannon.IsSafetyEngaged();
-        Dirty(ent);
-        RefreshConsoleState(ent);
-    }
-
-    protected virtual void OnBUIClosed(Entity<OverwatchConsoleComponent> ent, ref BoundUIClosedEvent args)
-    {
-        if (_net.IsClient || args.UiKey is not OverwatchConsoleUI.Key ||
-            !TryComp(args.Actor, out ActorComponent? actor) ||
-            !TryComp(args.Actor, out EyeComponent? eye))
-        {
-            return;
-        }
-
-        if (TryComp(args.Actor, out OverwatchWatchingComponent? watching) && watching.Watching is not null)
-            Unwatch((args.Actor, eye), actor.PlayerSession);
+        var state = GetOverwatchBuiState(ent);
+        _ui.SetUiState(ent.Owner, OverwatchConsoleUI.Key, state);
     }
 
     private void OnTransferMarineSelected(Entity<OverwatchConsoleComponent> ent, ref OverwatchTransferMarineSelectedEvent args)
@@ -201,18 +176,18 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         if (!TryGetEntity(args.Actor, out var actor))
             return;
 
-        if (!TryGetEntity(args.Marine, out var marine) ||
-            !_squad.TryGetMemberSquad(marine.Value, out var marineSquad) ||
-            !CanUseSquadGroup(ent.Comp.Group, marineSquad.Comp.Group))
+        EntityUid? currentSquad = null;
+        if (TryGetEntity(args.Marine, out var marine) &&
+            _squad.TryGetMemberSquad(marine.Value, out var marineSquad))
         {
-            Log.Warning($"{ToPrettyString(actor)} tried to transfer invalid marine id {ToPrettyString(marine)}");
-            return;
+            currentSquad = marineSquad;
         }
 
+        var state = GetOverwatchBuiState(ent);
         var options = new List<DialogOption>();
-        foreach (var squad in GetOverwatchData(ent.Comp).Squads)
+        foreach (var squad in state.Squads)
         {
-            if (marineSquad.Owner == GetEntity(squad.Id))
+            if (currentSquad == GetEntity(squad.Id))
                 continue;
 
             options.Add(new DialogOption(squad.Name, new OverwatchTransferMarineSquadEvent(args.Actor, args.Marine, squad.Id)));
@@ -230,15 +205,14 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             return;
 
         var squadId = args.Squad;
-        if (!GetOverwatchData(ent.Comp).Squads.TryFirstOrNull(s => s.Id == squadId, out var squad))
+        var state = GetOverwatchBuiState(ent);
+        if (!state.Squads.TryFirstOrNull(s => s.Id == squadId, out var squad))
         {
             _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-cant-transfer-squad"), actor, PopupType.LargeCaution);
             return;
         }
 
-        if (!TryGetEntity(args.Marine, out var marineId) ||
-            !_squad.TryGetMemberSquad(marineId.Value, out var currentSquad) ||
-            !CanUseSquadGroup(ent.Comp.Group, currentSquad.Comp.Group))
+        if (!TryGetEntity(args.Marine, out var marineId))
         {
             _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-marine-kia"), actor, PopupType.LargeCaution);
             return;
@@ -250,27 +224,27 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             return;
         }
 
-        if (!TryGetEntity(squad.Value.Id, out var newSquadEnt) ||
-            !TryComp(newSquadEnt, out SquadTeamComponent? newSquadComp))
-        {
-            _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-cant-transfer-squad"), actor, PopupType.LargeCaution);
-            return;
-        }
-
-        if (_squad.TryGetSquadLeader((newSquadEnt.Value, newSquadComp), out _) &&
-            HasComp<SquadLeaderComponent>(marineId))
+        if (squad.Value.Leader != null && HasComp<SquadLeaderComponent>(marineId))
         {
             _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-transfer-aborted-squad-leader", ("squadName", squad.Value.Name)), actor, PopupType.LargeCaution);
             return;
         }
 
-        if (currentSquad.Owner == newSquadEnt.Value)
+        if (!TryGetEntity(squad.Value.Id, out var newSquadEnt))
+        {
+            _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-cant-transfer-squad"), actor, PopupType.LargeCaution);
+            return;
+        }
+
+        if (_squad.TryGetMemberSquad(marineId.Value, out var currentSquad) &&
+            currentSquad.Owner == GetEntity(args.Squad))
         {
             _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-marine-already-in-squad", ("marineName", Name(marineId.Value)), ("squadName", Name(newSquadEnt.Value))), actor, PopupType.LargeCaution);
             return;
         }
 
-        if (_originalRoleQuery.TryComp(marineId, out var role) &&
+        if (TryComp(newSquadEnt, out SquadTeamComponent? newSquadComp) &&
+            _originalRoleQuery.TryComp(marineId, out var role) &&
             role.Job is { } job &&
             !_squad.HasSpaceForRole((newSquadEnt.Value, newSquadComp), job))
         {
@@ -329,9 +303,7 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
     {
         if (_net.IsServer)
         {
-            if (!TryGetEntity(args.Squad, out var squad) ||
-                !TryComp(squad, out SquadTeamComponent? squadComp) ||
-                !CanUseSquadGroup(ent.Comp.Group, squadComp.Group))
+            if (!TryGetEntity(args.Squad, out var squad) || !HasComp<SquadTeamComponent>(squad))
             {
                 Log.Warning($"{ToPrettyString(args.Actor)} tried to select invalid squad id {ToPrettyString(squad)}");
                 return;
@@ -344,30 +316,6 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         ent.Comp.Squad = args.Squad;
         ent.Comp.Operator = Identity.Name(args.Actor, EntityManager);
         Dirty(ent);
-    }
-
-    private void OnOrbitalCannonSafetyChanged(ref OrbitalCannonSafetyChangedEvent ev)
-    {
-        var consoles = EntityQueryEnumerator<OverwatchConsoleComponent>();
-        while (consoles.MoveNext(out var uid, out var console))
-        {
-            console.OrbitalSafetyEngaged = ev.Engaged;
-            Dirty(uid, console);
-        }
-    }
-
-    private bool TryGetSelectedSquad(Entity<OverwatchConsoleComponent> ent, out Entity<SquadTeamComponent?> squad)
-    {
-        squad = default;
-        if (!TryGetEntity(ent.Comp.Squad, out var squadId) ||
-            !TryComp(squadId, out SquadTeamComponent? squadComp) ||
-            !CanUseSquadGroup(ent.Comp.Group, squadComp.Group))
-        {
-            return false;
-        }
-
-        squad = (squadId.Value, squadComp);
-        return true;
     }
 
     private void OnOverwatchViewTacticalMapBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchViewTacticalMapBuiMsg args)
@@ -417,8 +365,9 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         if (ent.Comp.Squad is not { } selectedSquad)
             return;
 
+        var state = GetOverwatchBuiState(ent);
         var options = new List<DialogOption>();
-        if (GetOverwatchData(ent.Comp).Marines.TryGetValue(selectedSquad, out var marines))
+        if (state.Marines.TryGetValue(selectedSquad, out var marines))
         {
             foreach (var marine in marines)
             {
@@ -437,109 +386,18 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 
     private void OnOverwatchWatchBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleWatchBuiMsg args)
     {
-        if (!args.UiKey.Equals(OverwatchConsoleUI.Key) || args.Target == default)
+        if (args.Target == default || !TryGetEntity(args.Target, out var target))
+            return;
+
+        if (!_inventory.TryGetInventoryEntity<OverwatchCameraComponent>(target.Value, out var camera))
             return;
 
         if (HasComp<ScopingComponent>(args.Actor))
         {
             if (_net.IsServer)
             {
-                _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-scoped"), args.Actor, PopupType.MediumCaution);
+                _popup.PopupCursor("You're too busy peering through optics.", args.Actor, PopupType.MediumCaution);
             }
-            return;
-        }
-
-        if (_net.IsClient)
-        {
-            Watch(args.Actor, default);
-            return;
-        }
-
-        if (!TryGetEntity(args.Target, out var target))
-            return;
-
-        if (ent.Comp.Squad is not { } selectedSquad)
-            return;
-
-        var targetNet = args.Target;
-        var state = GetOverwatchBuiState(ent);
-        var validMarineCamera = state.Marines.TryGetValue(selectedSquad, out var selectedMarines) &&
-                                selectedMarines.Any(marine => marine.Id == targetNet && marine.Camera != default);
-        var validTripodCamera = state.Cameras.TryGetValue(selectedSquad, out var selectedCameras) &&
-                                selectedCameras.Any(camera => camera.Id == targetNet);
-
-        if (!validMarineCamera && !validTripodCamera)
-            return;
-
-        Entity<OverwatchCameraComponent?> camera;
-        if (!_inventory.TryGetInventoryEntity<OverwatchCameraComponent>(target.Value, out camera))
-        {
-            if (!TryComp(target, out RMCOverwatchTripodCameraComponent? tripod) ||
-                !tripod.Deployed ||
-                tripod.Squad != GetEntity(selectedSquad) ||
-                !TryComp(target, out OverwatchCameraComponent? tripodCamera))
-            {
-                return;
-            }
-
-            camera = (target.Value, tripodCamera);
-        }
-
-        if (TryComp(args.Actor, out OverwatchWatchingComponent? watching) &&
-            watching.Watching == camera.Owner &&
-            TryComp(args.Actor, out ActorComponent? actor) &&
-            TryComp(args.Actor, out EyeComponent? eye))
-        {
-            Unwatch((args.Actor, eye), actor.PlayerSession);
-            return;
-        }
-
-        Watch(args.Actor, camera);
-    }
-
-    private void OnTacticalMapCanDraw(Entity<OverwatchConsoleComponent> ent, ref TacticalMapCanDrawEvent args)
-    {
-        if (HasComp<MarineCommunicationsComputerComponent>(ent))
-            return;
-
-        if (!TryComp(args.Channel, out TacticalMapChannelComponent? channel) ||
-            channel.Scope != TacticalMapChannelScope.Squad ||
-            channel.OwnerId is not { } squad ||
-            squad != ent.Comp.Squad)
-        {
-            args.Cancelled = true;
-        }
-    }
-
-    private void OnTacticalMapBlipActivated(Entity<OverwatchConsoleComponent> ent, ref TacticalMapBlipActivatedEvent args)
-    {
-        if (args.Handled || _net.IsClient)
-            return;
-
-        args.Handled = true;
-        if (!TryGetSelectedSquad(ent, out var squad) ||
-            !TryComp(args.Target, out SquadMemberComponent? member) ||
-            member.Squad != squad.Owner)
-        {
-            _popup.PopupCursor("You need to be overwatching that marines squad.", args.Actor, PopupType.MediumCaution);
-            return;
-        }
-
-        if (!ent.Comp.ShowHidden && IsHidden(ent, GetNetEntity(args.Target)))
-        {
-            _popup.PopupCursor("That marine is hidden from overwatch.", args.Actor, PopupType.MediumCaution);
-            return;
-        }
-
-        if (!_inventory.TryGetInventoryEntity<OverwatchCameraComponent>(args.Target, out var camera))
-        {
-            _popup.PopupCursor("That marine has no camera to watch.", args.Actor, PopupType.MediumCaution);
-            return;
-        }
-
-        if (HasComp<ScopingComponent>(args.Actor))
-        {
-            _popup.PopupCursor("You're too busy peering through optics.", args.Actor, PopupType.MediumCaution);
             return;
         }
 
@@ -571,7 +429,9 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             ent.Comp.Hidden.Remove(args.Target);
 
         Dirty(ent);
-        RefreshConsoleState(ent);
+
+        var state = GetOverwatchBuiState(ent);
+        _ui.SetUiState(ent.Owner, OverwatchConsoleUI.Key, state);
     }
 
     private void OnOverwatchPromoteLeaderBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsolePromoteLeaderBuiMsg args)
@@ -579,17 +439,15 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (!TryGetSelectedSquad(ent, out var squad) ||
-            !TryGetEntity(args.Target, out var target) ||
-            !TryComp(target, out SquadMemberComponent? member) ||
-            member.Squad != squad.Owner)
+        if (!TryGetEntity(args.Target, out var target) ||
+            !TryComp(target, out SquadMemberComponent? member))
         {
-            Log.Warning($"{ToPrettyString(args.Actor)} tried to promote invalid squad leader target {args.Target}");
             return;
         }
 
         _squad.PromoteSquadLeader((target.Value, member), args.Actor, args.Icon);
-        RefreshConsoleState(ent);
+        var state = GetOverwatchBuiState(ent);
+        _ui.SetUiState(ent.Owner, OverwatchConsoleUI.Key, state);
     }
 
     private void OnOverwatchSupplyDropLongitudeBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleSupplyDropLongitudeBuiMsg args)
@@ -611,32 +469,52 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             return;
 
         _supplyDrop.TryLaunchSupplyDropPopup((ent, computer), args.Actor);
-        RefreshConsoleState(ent);
+
+        var state = GetOverwatchBuiState(ent);
+        _ui.SetUiState(ent.Owner, OverwatchConsoleUI.Key, state);
+        Dirty(ent);
     }
 
     private void OnOverwatchSupplyDropSaveBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleSupplyDropSaveBuiMsg args)
     {
-        if (_net.IsClient)
+        var locations = ent.Comp.SavedLocations;
+        if (locations.Length == 0)
             return;
 
-        SaveLocation(ent, ent.Comp.SavedSupplyDropLocations, args.Longitude, args.Latitude);
+        ref var last = ref ent.Comp.LastLocation;
+        if (last >= locations.Length)
+            last = 0;
+
+        locations[last] = new OverwatchSavedLocation(args.Longitude, args.Latitude, string.Empty);
+
+        last++;
+        Dirty(ent);
     }
 
-    private void OnOverwatchSupplyDropCommentBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleSupplyDropCommentBuiMsg args)
+    private void OnOverwatchSupplyDropCommentBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleLocationCommentBuiMsg args)
     {
-        SaveLocationComment(ent, ent.Comp.SavedSupplyDropLocations, args.Index, args.Comment);
+        var locations = ent.Comp.SavedLocations;
+        if (args.Index < 0 || args.Index >= locations.Length)
+            return;
+
+        if (locations[args.Index] is not { } location)
+            return;
+
+        var comment = args.Comment;
+        if (comment.Length > 50)
+            comment = comment[..50];
+
+        locations[args.Index] = location with { Comment = comment };
     }
 
     private void OnOverwatchOrbitalCoordinatesBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleOrbitalLongitudeBuiMsg args)
     {
         ent.Comp.OrbitalCoordinates = new Vector2i(args.Longitude, ent.Comp.OrbitalCoordinates.Y);
-        Dirty(ent);
     }
 
     private void OnOverwatchOrbitalCoordinatesBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleOrbitalLatitudeBuiMsg args)
     {
         ent.Comp.OrbitalCoordinates = new Vector2i(ent.Comp.OrbitalCoordinates.X, args.Latitude);
-        Dirty(ent);
     }
 
     private void OnOverwatchOrbitalLaunchBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleOrbitalLaunchBuiMsg args)
@@ -654,128 +532,48 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         _orbitalCannon.Fire(cannon, ent.Comp.OrbitalCoordinates, args.Actor, squad);
     }
 
-    private void OnOverwatchOrbitalSaveBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleOrbitalSaveBuiMsg args)
-    {
-        if (_net.IsClient)
-            return;
-
-        SaveLocation(ent, ent.Comp.SavedOrbitalLocations, args.Longitude, args.Latitude);
-    }
-
-    private void OnOverwatchOrbitalCommentBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleOrbitalCommentBuiMsg args)
-    {
-        SaveLocationComment(ent, ent.Comp.SavedOrbitalLocations, args.Index, args.Comment);
-    }
-
-    private void SaveLocation(
-        Entity<OverwatchConsoleComponent> ent,
-        OverwatchSavedLocation?[] locations,
-        int longitude,
-        int latitude)
-    {
-        if (locations.Length == 0)
-            return;
-
-        if (locations.Any(location =>
-                location is { } saved &&
-                saved.Longitude == longitude &&
-                saved.Latitude == latitude))
-        {
-            return;
-        }
-
-        var index = Array.IndexOf(locations, null);
-        if (index < 0)
-        {
-            Array.Copy(locations, 1, locations, 0, locations.Length - 1);
-            index = locations.Length - 1;
-        }
-
-        locations[index] = new OverwatchSavedLocation(longitude, latitude, string.Empty);
-        Dirty(ent);
-    }
-
-    private void SaveLocationComment(
-        Entity<OverwatchConsoleComponent> ent,
-        OverwatchSavedLocation?[] locations,
-        int index,
-        string comment)
-    {
-        if (index < 0 || index >= locations.Length)
-            return;
-
-        if (locations[index] is not { } location)
-            return;
-
-        if (comment.Length > 50)
-            comment = comment[..50];
-
-        if (location.Comment == comment)
-            return;
-
-        locations[index] = location with { Comment = comment };
-        Dirty(ent);
-    }
+    // private void OnOverwatchOrbitalSaveBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleOrbitalSaveBuiMsg args)
+    // {
+    //     throw new NotImplementedException();
+    // }
+    //
+    // private void OnOverwatchOrbitalCommentBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleOrbitalCommentBuiMsg args)
+    // {
+    //     throw new NotImplementedException();
+    // }
 
     private void OnOverwatchSendMessageBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleSendMessageBuiMsg args)
     {
-        if (_net.IsClient)
-            return;
-
         if (!ent.Comp.CanMessageSquad)
-        {
-            SendOverwatchMessageResult(ent, args.Actor, false);
             return;
-        }
 
-        var message = args.Message.Trim();
+        var time = _timing.CurTime;
+        if (time < ent.Comp.LastMessage + ent.Comp.MessageCooldown)
+            return;
+
+        var message = args.Message;
         if (message.Length > 200)
             message = message[..200];
 
         if (string.IsNullOrWhiteSpace(message))
-        {
-            SendOverwatchMessageResult(ent, args.Actor, false);
             return;
-        }
 
         if (!TryGetEntity(ent.Comp.Squad, out var squad) ||
-            Prototype(squad.Value) is not { } squadProto ||
-            !TryComp(squad.Value, out SquadTeamComponent? squadTeam))
+            Prototype(squad.Value) is not { } squadProto)
         {
-            SendOverwatchMessageResult(ent, args.Actor, false);
             return;
         }
 
-        if (!_squad.TryStartAnnouncementCooldown((squad.Value, squadTeam), out var remaining))
-        {
-            _popup.PopupCursor(
-                Loc.GetString("rmc-overwatch-console-announcement-cooldown", ("seconds", (int) Math.Ceiling(remaining.TotalSeconds))),
-                args.Actor,
-                PopupType.SmallCaution);
-            SendOverwatchMessageResult(ent, args.Actor, false);
-            return;
-        }
+        ent.Comp.LastMessage = time;
+        Dirty(ent);
 
-        _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(args.Actor)} sent {squadProto.Name} squad message: {message}");
-        _core.CreateARESLog(ent, LogCat, (string)$"{Name(args.Actor)} sent a squad announcement: {message}");
-
-        var squadColor = squadTeam.AccessibleColor ?? squadTeam.Color;
-        var chatMessage = Loc.GetString("rmc-overwatch-console-announce-message",
-            ("color", squadColor.ToHex()),
-            ("operatorName", Name(args.Actor)),
-            ("message", message));
-
-        RMCAnnouncementOverlay? overlay = ent.Comp.AnnouncementOverlay is { } preset
-            ? new RMCAnnouncementOverlay(
-                preset,
-                FormattedMessage.EscapeText(message),
-                args.Actor,
-                Title: Loc.GetString("rmc-announcement-title-overwatch-squad", ("squad", Name(squad.Value).ToUpperInvariant())),
-                Accent: squadColor)
-            : null;
-
-        _marineAnnounce.AnnounceSquad(chatMessage, squad.Value, overlay: overlay);
-
+        _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(args.Actor)} sent {squadProto.Name} squad message: {args.Message}");
+        _core.CreateARESLog(ent, LogCat, (string)$"{Name(args.Actor)} sent a squad announcement: {args.Message}");
+        // Mriya start
+        var squadColor = CompOrNull<SquadTeamComponent>(squad.Value)?.Color ?? Color.FromHex("#3C70FF");
+        var squadName = Name(squad.Value);
+        _marineAnnounce.AnnounceOverwatchSquad(args.Actor, message, squad.Value, squadColor, squadName);
+        // Mriya end
         var coordinates = TransformSystem.GetMapCoordinates(ent);
         var players = Filter.Empty().AddInRange(coordinates, 12, Player, EntityManager);
         players.RemoveWhereAttachedEntity(HasComp<XenoComponent>);
@@ -783,56 +581,6 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         var userMsg = Loc.GetString("rmc-overwatch-console-squad-message-sent", ("squadName", Name(squad.Value)), ("message", message));
         var author = CompOrNull<ActorComponent>(args.Actor)?.PlayerSession.UserId;
         _rmcChat.ChatMessageToMany(userMsg, userMsg, players, ChatChannel.Local, author: author);
-        SendOverwatchMessageResult(ent, args.Actor, true);
-    }
-
-    private void SendOverwatchMessageResult(EntityUid console, EntityUid actor, bool sent)
-    {
-        _ui.ServerSendUiMessage(
-            console,
-            OverwatchConsoleUI.Key,
-            new OverwatchConsoleSendMessageResultBuiMsg(sent),
-            actor);
-    }
-
-    private void OnOverwatchSendLeaderMessageBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleSendLeaderMessageBuiMsg args)
-    {
-        if (_net.IsClient || !ent.Comp.CanMessageSquad)
-            return;
-
-        var message = args.Message[..Math.Min(args.Message.Length, 200)].Trim();
-
-        if (string.IsNullOrWhiteSpace(message) ||
-            !TryGetSelectedSquad(ent, out var squad) ||
-            squad.Comp is not { } squadTeam)
-        {
-            return;
-        }
-
-        EntityUid? leader = null;
-        var leaders = EntityQueryEnumerator<SquadLeaderComponent, SquadMemberComponent>();
-        while (leaders.MoveNext(out var uid, out _, out var member))
-        {
-            if (member.Squad == squad.Owner)
-            {
-                leader = uid;
-                break;
-            }
-        }
-
-        if (leader == null || _mobState.IsDead(leader.Value))
-        {
-            _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-no-squad-leader"), args.Actor, PopupType.MediumCaution);
-            return;
-        }
-
-        if (!_squad.TryStartAnnouncementCooldown((squad.Owner, squadTeam), out _))
-            return;
-
-        _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(args.Actor)} sent squad leader message: {message}");
-        _core.CreateARESLog(ent, LogCat, (string)$"{Name(args.Actor)} sent a squad leader announcement: {message}");
-        _marineAnnounce.AnnounceSingle(Loc.GetString("rmc-overwatch-console-announce-leader-message", ("operatorName", Name(args.Actor)), ("message", message)), leader.Value);
-        _popup.PopupCursor(Loc.GetString("rmc-overwatch-console-leader-message-sent", ("leader", Name(leader.Value))), args.Actor, PopupType.Medium);
     }
 
     private void OnOverwatchSetSquadObjectiveBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleSetSquadObjectiveBuiMsg args)
@@ -844,28 +592,23 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         if (time < ent.Comp.LastObjectiveUpdate + ent.Comp.MessageCooldown)
             return;
 
-        if (!TryGetSelectedSquad(ent, out var squad) ||
-            Prototype(squad.Owner) is not { } squadProto)
+        if (!TryGetEntity(ent.Comp.Squad, out var squad) ||
+            !TryComp(squad, out SquadTeamComponent? squadComp) ||
+            Prototype(squad.Value) is not { } squadProto)
         {
             return;
         }
 
-        if (args.Type is not (SquadObjectiveType.Primary or SquadObjectiveType.Secondary))
-            return;
-
-        var objective = args.Objective.Trim();
+        var objective = args.Objective;
         if (objective.Length > 200)
             objective = objective[..200];
 
-        if (objective.Length == 0)
-            return;
-
-        _squad.SetSquadObjective(squad, args.Type, objective);
+        _squad.SetSquadObjective((squad.Value, squadComp), args.Type, objective);
 
         ent.Comp.LastObjectiveUpdate = time;
         Dirty(ent);
 
-        _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(args.Actor)} set {args.Type} objective for {Name(squad.Owner)} squad: {objective}");
+        _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(args.Actor)} set {args.Type} objective for {Name(squad.Value)} squad: {objective}");
 
         var objectiveTypeName = args.Type switch
         {
@@ -880,7 +623,7 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         var players = Filter.Empty().AddInRange(coordinates, 12, Player, EntityManager);
         players.RemoveWhereAttachedEntity(HasComp<XenoComponent>);
 
-        var userMsg = Loc.GetString("rmc-overwatch-console-objective-updated", ("squadName", Name(squad.Owner)), ("objectiveType", objectiveTypeName), ("objective", objective));
+        var userMsg = Loc.GetString("rmc-overwatch-console-objective-updated", ("squadName", Name(squad.Value)), ("objectiveType", objectiveTypeName), ("objective", objective));
         var author = CompOrNull<ActorComponent>(args.Actor)?.PlayerSession.UserId;
         _rmcChat.ChatMessageToMany(userMsg, userMsg, players, ChatChannel.Local, author: author);
     }
@@ -890,15 +633,13 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (args.Type is not (SquadObjectiveType.Primary or SquadObjectiveType.Secondary))
-            return;
-
         var time = _timing.CurTime;
         if (time < ent.Comp.LastObjectiveUpdate + ent.Comp.MessageCooldown)
             return;
 
-        if (!TryGetSelectedSquad(ent, out var squad) ||
-            Prototype(squad.Owner) is not { } squadProto)
+        if (!TryGetEntity(ent.Comp.Squad, out var squad) ||
+            !TryComp(squad, out SquadTeamComponent? squadComp) ||
+            Prototype(squad.Value) is not { } squadProto)
         {
             return;
         }
@@ -912,17 +653,17 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 
         // Get objective text before removing it
         var cancelledObjective = string.Empty;
-        if (_squad.TryGetSquadObjective(squad, args.Type, out var objectiveText))
+        if (_squad.TryGetSquadObjective((squad.Value, squadComp), args.Type, out var objectiveText))
         {
             cancelledObjective = objectiveText;
         }
 
-        _squad.RemoveSquadObjective(squad, args.Type);
+        _squad.RemoveSquadObjective((squad.Value, squadComp), args.Type);
 
         ent.Comp.LastObjectiveUpdate = time;
         Dirty(ent);
 
-        _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(args.Actor)} cancelled {args.Type} objective for {Name(squad.Owner)} squad");
+        _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(args.Actor)} cancelled {args.Type} objective for {Name(squad.Value)} squad");
 
         _marineAnnounce.AnnounceSquad(Loc.GetString("rmc-overwatch-console-announce-objective-cancelled", ("operatorName", Name(args.Actor)), ("objectiveType", objectiveTypeName), ("objective", cancelledObjective)), squadProto.ID);
 
@@ -930,7 +671,7 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         var players = Filter.Empty().AddInRange(coordinates, 12, Player, EntityManager);
         players.RemoveWhereAttachedEntity(HasComp<XenoComponent>);
 
-        var userMsg = Loc.GetString("rmc-overwatch-console-objective-cancelled", ("squadName", Name(squad.Owner)), ("objectiveType", objectiveTypeName), ("objective", cancelledObjective));
+        var userMsg = Loc.GetString("rmc-overwatch-console-objective-cancelled", ("squadName", Name(squad.Value)), ("objectiveType", objectiveTypeName), ("objective", cancelledObjective));
         var author = CompOrNull<ActorComponent>(args.Actor)?.PlayerSession.UserId;
         _rmcChat.ChatMessageToMany(userMsg, userMsg, players, ChatChannel.Local, author: author);
     }
@@ -944,80 +685,26 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         if (!Resolve(watcher, ref watcher.Comp))
             return;
 
-        _eye.SetOffset(watcher, Vector2.Zero);
         _eye.SetTarget(watcher, null);
     }
 
-    public OverwatchConsoleBuiState GetOverwatchBuiState(Entity<OverwatchConsoleComponent> console)
+    private OverwatchConsoleBuiState GetOverwatchBuiState(Entity<OverwatchConsoleComponent> console)
     {
         return GetOverwatchBuiState(console.Comp);
     }
 
-    private void OnCameraAdjustOffsetEvent(OverwatchCameraAdjustOffsetEvent args, EntitySessionEventArgs session)
-    {
-        if (session.SenderSession.AttachedEntity is not { } actor ||
-            GetNetEntity(actor) != args.Actor ||
-            !HasComp<OverwatchWatchingComponent>(actor))
-        {
-            return;
-        }
-
-        ApplyCameraOffset(args.Actor, args.Direction);
-    }
-
-    private void ApplyCameraOffset(NetEntity actorNetEntity, OverwatchDirection direction)
-    {
-        if (!TryGetEntity(actorNetEntity, out var watchedUid) ||
-            !TryComp<EyeComponent>(watchedUid.Value, out var eye) ||
-            !HasComp<OverwatchWatchingComponent>(GetEntity(actorNetEntity)))
-            return;
-
-        Vector2 offsetDelta = direction switch
-        {
-            OverwatchDirection.North => new Vector2(0, _offsetAmount),
-            OverwatchDirection.South => new Vector2(0, -_offsetAmount),
-            OverwatchDirection.East => new Vector2(_offsetAmount, 0),
-            OverwatchDirection.West => new Vector2(-_offsetAmount, 0),
-            _ => Vector2.Zero
-        };
-
-        if (offsetDelta == Vector2.Zero)
-        {
-            _eye.SetOffset(eye.Owner, Vector2.Zero);
-            SetViewerOffset(eye.Owner, Vector2.Zero);
-            return;
-        }
-
-        var offsetLimit = new Vector2(_offsetAmount, _offsetAmount);
-        offsetDelta = new Vector2(
-            Math.Clamp(offsetDelta.X, -offsetLimit.X, offsetLimit.X),
-            Math.Clamp(offsetDelta.Y, -offsetLimit.Y, offsetLimit.Y)
-        );
-
-        _eye.SetOffset(eye.Owner, offsetDelta);
-        SetViewerOffset(eye.Owner, offsetDelta);
-    }
-
-    protected virtual void SetViewerOffset(EntityUid watcher, Vector2 offset)
-    {
-    }
-
-    private (List<OverwatchSquad> Squads, Dictionary<NetEntity, List<OverwatchMarine>> Marines) GetOverwatchData(OverwatchConsoleComponent console)
+    private OverwatchConsoleBuiState GetOverwatchBuiState(OverwatchConsoleComponent console)
     {
         var squads = new List<OverwatchSquad>();
         var marines = new Dictionary<NetEntity, List<OverwatchMarine>>();
         var query = EntityQueryEnumerator<SquadTeamComponent>();
         while (query.MoveNext(out var uid, out var team))
         {
-            if (!CanUseSquadGroup(console.Group, team.Group))
+            if (console.Group != "ADMINISTRATOR" && team.Group != console.Group)
                 continue;
 
             var netUid = GetNetEntity(uid);
-            NetEntity? leaderId = null;
-            if (_squad.TryGetSquadLeader((uid, team), out var leader))
-                leaderId = GetNetEntity(leader.Owner);
-
-            var squad = new OverwatchSquad(netUid, Name(uid), team.Color, leaderId, team.CanSupplyDrop, team.LeaderIcon, new Dictionary<SquadObjectiveType, string>(team.Objectives));
+            var squad = new OverwatchSquad(netUid, Name(uid), team.Color, null, team.CanSupplyDrop, team.LeaderIcon, new Dictionary<SquadObjectiveType, string>(team.Objectives));
             var members = marines.GetOrNew(netUid);
 
             foreach (var member in team.Members)
@@ -1029,61 +716,7 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             squads.Add(squad);
         }
 
-        return (squads, marines);
-    }
-
-    private OverwatchConsoleBuiState GetOverwatchBuiState(OverwatchConsoleComponent console)
-    {
-        var (squads, marines) = GetOverwatchData(console);
-        var cameras = new Dictionary<NetEntity, List<OverwatchTripodCamera>>();
-        var cameraQuery = EntityQueryEnumerator<RMCOverwatchTripodCameraComponent>();
-        while (cameraQuery.MoveNext(out var cameraId, out var camera))
-        {
-            if (!camera.Deployed ||
-                !HasComp<OverwatchCameraComponent>(cameraId) ||
-                camera.Squad is not { } squad ||
-                !TryComp(squad, out SquadTeamComponent? team))
-            {
-                continue;
-            }
-
-            if (console.Group != "ADMINISTRATOR" && team.Group != console.Group)
-                continue;
-
-            var squadId = GetNetEntity(squad);
-            if (!squads.Any(s => s.Id == squadId))
-                continue;
-
-            var coordinates = TransformSystem.GetMapCoordinates(cameraId);
-            if (!_map.TryGetMap(coordinates.MapId, out var map))
-                continue;
-
-            var location = _planetQuery.HasComp(map)
-                ? OverwatchLocation.Planet
-                : OverwatchLocation.Ship;
-            var areaName = _area.TryGetArea(coordinates, out _, out var area) ? area.Name : string.Empty;
-            cameras.GetOrNew(squadId).Add(
-                new OverwatchTripodCamera(
-                    GetNetEntity(cameraId),
-                    _tripod.GetDisplayLabel((cameraId, camera)),
-                    areaName,
-                    location));
-        }
-
-        return new OverwatchConsoleBuiState(squads, marines, cameras);
-    }
-
-    private void RefreshConsoleState(Entity<OverwatchConsoleComponent> console)
-    {
-        if (_net.IsClient)
-            return;
-
-        _ui.SetUiState(console.Owner, OverwatchConsoleUI.Key, GetOverwatchBuiState(console));
-    }
-
-    private static bool CanUseSquadGroup(string consoleGroup, string squadGroup)
-    {
-        return consoleGroup == AdministratorGroup || consoleGroup == squadGroup;
+        return new OverwatchConsoleBuiState(squads, marines);
     }
 
     public bool IsHidden(Entity<OverwatchConsoleComponent> console, NetEntity marine)
@@ -1163,8 +796,7 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 
                         _inventory.TryGetInventoryEntity<OverwatchCameraComponent>(member, out var camera);
 
-                        var data = EnsureComp<OverwatchDataComponent>(member);
-                        data.Marine = new OverwatchMarine(
+                        EnsureComp<OverwatchDataComponent>(member).Marine = new OverwatchMarine(
                             netMember,
                             GetNetEntity(camera),
                             name,
@@ -1178,7 +810,6 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
                             rank,
                             roleOverride
                         );
-                        Dirty(member, data);
                     }
 
                     if (membersQueue.Count == 0)
@@ -1221,19 +852,14 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 
         _nextUpdateTime = time + _updateEvery;
 
-        var states = new Dictionary<string, OverwatchConsoleBuiState>();
+        OverwatchConsoleBuiState? state = null;
         var query = EntityQueryEnumerator<OverwatchConsoleComponent>();
         while (query.MoveNext(out var uid, out var console))
         {
             if (!_ui.IsUiOpen(uid, OverwatchConsoleUI.Key))
                 continue;
 
-            if (!states.TryGetValue(console.Group, out var state))
-            {
-                state = GetOverwatchBuiState(console);
-                states[console.Group] = state;
-            }
-
+            state ??= GetOverwatchBuiState(console);
             _ui.SetUiState(uid, OverwatchConsoleUI.Key, state);
         }
     }

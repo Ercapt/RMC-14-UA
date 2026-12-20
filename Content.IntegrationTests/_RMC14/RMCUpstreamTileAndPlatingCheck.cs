@@ -79,39 +79,28 @@ public sealed class RMCUpstreamTileAndPlatingCheck
                         {
                             var tileErrorsBefore = new HashSet<string>();
                             var tileErrorsAfter = new HashSet<string>();
-                            if (!sMapLoaderSystem.TryLoadGeneric(new ResPath(file), out var loaded, mapLoadOpts))
+                            sMapLoaderSystem.TryLoadGeneric(new ResPath(file), out var map, out var grids, mapLoadOpts);
+                            if (grids == null)
                                 continue;
-
-                            try
+                            foreach (var grid in grids)
                             {
-                                foreach (var grid in loaded.Grids)
+                                var allTiles = sMapSystem.GetAllTiles(grid, grid.Comp);
+                                foreach (var tile in allTiles)
                                 {
-                                    var allTiles = sMapSystem.GetAllTiles(grid, grid.Comp);
-                                    foreach (var tile in allTiles)
+                                    if (tile.Tile.TypeId == tileDefinition.TileId)
                                     {
-                                        if (tile.Tile.TypeId == tileDefinition.TileId)
-                                        {
-                                            tileErrorsBefore.Add(tile.GridIndices.ToString());
-                                            continue;
-                                        }
-
-                                        sTileSystem.PryTile(tile);
-                                        if (!sMapSystem.TryGetTile(grid, tile.GridIndices, out var priedTile))
-                                            continue;
-
-                                        if (priedTile.TypeId == tileDefinition.TileId)
-                                        {
-                                            tileErrorsAfter.Add($"{tile.GridIndices.ToString()}, {tile.Tile.TypeId}");
-                                        }
+                                        tileErrorsBefore.Add(tile.GridIndices.ToString());
+                                        continue;
                                     }
-                                }
-                            }
-                            finally
-                            {
-                                foreach (var root in loaded.RootNodes)
-                                {
-                                    if (server.EntMan.EntityExists(root))
-                                        server.EntMan.DeleteEntity(root);
+
+                                    sTileSystem.PryTile(tile);
+                                    if (!sMapSystem.TryGetTile(grid, tile.GridIndices, out var priedTile))
+                                        continue;
+
+                                    if (priedTile.TypeId == tileDefinition.TileId)
+                                    {
+                                        tileErrorsAfter.Add($"{tile.GridIndices.ToString()}, {tile.Tile.TypeId}");
+                                    }
                                 }
                             }
 

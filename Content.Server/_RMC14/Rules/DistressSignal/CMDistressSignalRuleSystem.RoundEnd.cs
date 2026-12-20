@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Content.Server.GameTicking;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._RMC14.Armor.Ghillie;
@@ -12,7 +12,6 @@ using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Thunderdome;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Evolution;
-using Content.Shared._RMC14.Xenonids.LastStand;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
@@ -28,8 +27,6 @@ namespace Content.Server._RMC14.Rules.DistressSignal;
 public sealed partial class CMDistressSignalRuleSystem
 {
     private const int LastMarineEquipmentCooldownHours = 2;
-
-    private const int XenoLastStandMinNumber = 0; // Mriya. 1 в оригіналі. У нас це не рідкість
 
     /// <summary>
     /// Performs all round end condition checks including hijack status, faction live counts,
@@ -64,12 +61,10 @@ public sealed partial class CMDistressSignalRuleSystem
 
         ApplyLastMarineEffects(time);
         CheckQueenDeath(distress);
-        CheckLastXenoAlive();
     }
 
     private void UpdateHijackState(CMDistressSignalRuleComponent distress)
     {
-        var wasEndgame = IsDistressEndgameActive();
         var hijack = false;
         var dropshipQuery = EntityQueryEnumerator<DropshipComponent>();
         while (dropshipQuery.MoveNext(out var dropship))
@@ -83,7 +78,6 @@ public sealed partial class CMDistressSignalRuleSystem
         {
             distress.Hijack = true;
             distress.AbandonedAt ??= time + distress.AbandonedDelay;
-            RaiseEndgameChanged(wasEndgame);
         }
     }
 
@@ -266,6 +260,7 @@ public sealed partial class CMDistressSignalRuleSystem
         ResetSelectedPlanet();
         _spawnedDropships = false;
         OperationName = null;
+        _usingCustomOperationName = false;
         ActiveNightmareScenario = null;
         _config.SetCVar(CCVars.GameDisallowLateJoins, false);
 
@@ -288,16 +283,8 @@ public sealed partial class CMDistressSignalRuleSystem
                 _ => throw new ArgumentOutOfRangeException(),
             };
 
-            if (adjust != _autoBalanceLastAdjustment)
-            {
-                _config.SetCVar(RMCCVars.RMCAutoBalanceLastAdjustment, adjust);
-                // If streak only is enabled, don't make an adjustment because this adjustment was different from the previous attempt.
-                if (_autoBalanceStreakOnly)
-                    break;
-            }
-
             if (adjust == 0)
-                break;
+                continue;
 
             var value = _marinesPerXeno;
             value += adjust * _autoBalanceStep;
@@ -317,7 +304,7 @@ public sealed partial class CMDistressSignalRuleSystem
     /// </summary>
     private void EndRound(CMDistressSignalRuleComponent rule, DistressSignalRuleResult result, LocId? customMessage = null)
     {
-        if (!rule.AutoEnd || _disableAutoEnd)
+        if (!rule.AutoEnd)
             return;
 
         // TODO RMC14: Refactor round end timing
@@ -372,13 +359,6 @@ public sealed partial class CMDistressSignalRuleSystem
 
     private void OnCompRemove<T>(Entity<T> ent, ref ComponentRemove args) where T : IComponent?
     {
-        CheckRoundShouldEnd();
-    }
-
-    private void OnXenoComponentRemoved(Entity<XenoComponent> ent, ref ComponentRemove args)
-    {
-        var ev = new XenoComponentChangedEvent(ent);
-        RaiseLocalEvent(ref ev);
         CheckRoundShouldEnd();
     }
 
@@ -449,27 +429,6 @@ public sealed partial class CMDistressSignalRuleSystem
             _chatManager.SendAdminAnnouncement(msg);
             _chatManager.DispatchServerAnnouncement(msg);
             ev.Cancel();
-        }
-    }
-
-    private void CheckLastXenoAlive()
-    {
-        //TODO RMC14 check main hive only
-        var xenoCount = _xenoEvolution.GetLiving<XenoComponent>(x => x.Comp.CountedInSlots);
-
-        if (xenoCount > XenoLastStandMinNumber)
-            return;
-
-        var xenos = EntityQueryEnumerator<ActorComponent, XenoLastStandableComponent, MobStateComponent, TransformComponent>();
-        while (xenos.MoveNext(out var xenoId, out _, out var xeno, out var mobState, out var xform))
-        {
-            if (HasComp<ThunderdomeMapComponent>(xform.MapUid))
-                continue;
-
-            if (_mobState.IsDead(xenoId))
-                continue;
-
-            EnsureComp<XenoLastStandComponent>(xenoId);
         }
     }
 }

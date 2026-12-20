@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Prototypes;
@@ -6,11 +5,10 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.AcidSlash;
 
-public sealed partial class XenoAcidSlashSystem : EntitySystem
+public sealed class XenoAcidSlashSystem : EntitySystem
 {
-    [Dependency] private XenoSystem _xeno = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private XenoSpitSystem _spit = default!;
+    [Dependency] private readonly XenoSystem _xeno = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoAcidSlashComponent, MeleeHitEvent>(OnMeleeHit);
@@ -29,7 +27,8 @@ public sealed partial class XenoAcidSlashSystem : EntitySystem
             if (HasComp<XenoComponent>(hit))
                 continue;
 
-            _spit.ApplyOrExtendAcid(hit, xeno.Comp.Acid);
+            if (xeno.Comp.Acid is { } add)
+                EntityManager.AddComponents(hit, add);
 
             break;
         }

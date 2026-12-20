@@ -83,7 +83,7 @@
   paygrade: ПВК-ЛК
 
 - type: rank
-  id: RMCRankWeYaFieldOperationsLeader
+  id: RMCRankWeYaFieldOperaionsLeader
   name: Лідер Польових Операцій
   prefix: ЛПО.
   paygrade: ПВК-ЛПО

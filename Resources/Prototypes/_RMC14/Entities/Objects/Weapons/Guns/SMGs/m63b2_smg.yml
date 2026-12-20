@@ -65,7 +65,7 @@
   - type: AttachableHolder
     slots:
       rmc-aslot-barrel:
-        startingAttachable: RMCAttachmentSuppressor
+        startingAttachable: RMCAttachmentExtendedBarrel
         whitelist:
           tags:
           - RMCAttachmentBarrelCharger

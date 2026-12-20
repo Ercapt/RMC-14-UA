@@ -10,7 +10,6 @@
   - type: Item
     size: Small
   - type: Clothing
-    quickEquip: false
     slots:
     - mask
     - pocket
@@ -28,7 +27,6 @@
   - type: DisarmMalus
     malus: 0.225
   - type: UsableWhileDevoured
-    canUnequip: true
   - type: Tag
     tags:
     - Knife

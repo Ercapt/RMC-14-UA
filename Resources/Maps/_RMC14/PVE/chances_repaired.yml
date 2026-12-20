@@ -146,10 +146,6 @@ entities:
       data: {}
     - type: RMCWeatherCycle
       minTimeBetweenEvents: 1800
-      warnTime: 60
-      minTimeBetweenChecks: 0
-      minCheckVariance: 0
-      startChance: 1
       weatherEvents:
       - lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
@@ -157,12 +153,9 @@ entities:
         - RMCColorSequenceLightningSharpPeak
         - RMCColorSequenceLightningFlicker
         lightningChance: 0.04
-        fireSmotheringStrength: 2
-        weatherType: RMCStrataStormVeryLight
-        screenOverlay: Low
+        weatherType: RMCStrataStormLight
         duration: 180
-        name: Light Rain
-        displayName: rmc-weather-name-light-rain
+        name: Heavy Rain
     - type: RMCAmbientLightEffects
       sunset: RMCColorSequenceSunsetCold
     - type: Broadphase

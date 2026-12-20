@@ -1,13 +1,10 @@
 using Content.Shared._RMC14.Ghost;
-using Content.Shared.Chat;
 using Content.Shared.Emoting;
-using Content.Shared.Follower;
 using Content.Shared.Hands;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Mind;
 using Content.Shared.Popups;
-using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Ghost
@@ -16,10 +13,9 @@ namespace Content.Shared.Ghost
     /// System for the <see cref="GhostComponent"/>.
     /// Prevents ghosts from interacting when <see cref="GhostComponent.CanGhostInteract"/> is false.
     /// </summary>
-    public abstract partial class SharedGhostSystem : EntitySystem
+    public abstract class SharedGhostSystem : EntitySystem
     {
-        [Dependency] private FollowerSystem _follower = default!;
-        [Dependency] protected SharedPopupSystem Popup = default!;
+        [Dependency] protected readonly SharedPopupSystem Popup = default!;
 
         public override void Initialize()
         {
@@ -29,7 +25,6 @@ namespace Content.Shared.Ghost
             SubscribeLocalEvent<GhostComponent, EmoteAttemptEvent>(OnAttempt);
             SubscribeLocalEvent<GhostComponent, DropAttemptEvent>(OnAttempt);
             SubscribeLocalEvent<GhostComponent, PickupAttemptEvent>(OnAttempt);
-            SubscribeLocalEvent<GhostComponent, ClickEntityLinkEvent>(OnGhostClickMessageSenderAttempt);
         }
 
         private void OnAttemptInteract(Entity<GhostComponent> ent, ref InteractionAttemptEvent args)
@@ -104,23 +99,8 @@ namespace Content.Shared.Ghost
             if (entity.Comp.CanGhostInteract == value)
                 return;
 
-            var oldValue = entity.Comp.CanGhostInteract;
             entity.Comp.CanGhostInteract = value;
             Dirty(entity);
-
-            var ev = new GhostCanInteractChangedEvent(oldValue, value);
-            RaiseLocalEvent(entity, ev);
-        }
-
-        private void OnGhostClickMessageSenderAttempt(Entity<GhostComponent> ent, ref ClickEntityLinkEvent args)
-        {
-            if (args.Handled)
-                return;
-
-            args.Handled = true;
-
-            if (!args.Pure)
-                _follower.StartFollowingEntity(ent, args.Target);
         }
     }
 

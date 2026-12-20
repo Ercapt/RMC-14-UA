@@ -11,7 +11,4 @@ public sealed partial class AutoAssignHiveComponent : Component
 {
     [DataField, AutoNetworkedField]
     public string Hive = "xenonid hive";
-
-    [DataField, AutoNetworkedField]
-    public bool CreateIfMissing = false;
 }

@@ -1,5 +1,5 @@
 ﻿- type: constructionGraph
-  id: RMCFoodMeatSausage
+  id: FoodMeatSausage
   start: start
   graph:
 
@@ -13,4 +13,4 @@
       - minTemperature: 335
 
   - node: sausage cooked
-    entity: RMCFoodMeatSausageCooked
+    entity: FoodMeatSausageCooked

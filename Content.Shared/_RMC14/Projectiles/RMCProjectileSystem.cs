@@ -1,8 +1,6 @@
 using System.Numerics;
 using Content.Shared._Mriya.Entrenching; // Mriya. Траншеї впливають на точність пострілу
-using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Evasion;
-using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Projectile; // Mriya. Плювки не у штрафу траншеї
@@ -16,12 +14,11 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Projectiles;
 
-public sealed partial class RMCProjectileSystem : EntitySystem
+public sealed class RMCProjectileSystem : EntitySystem
 {
     [Dependency] private readonly ExamineSystemShared _examine = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
@@ -149,15 +146,34 @@ public sealed partial class RMCProjectileSystem : EntitySystem
             if (projectile.Comp.ForceHit || projectile.Comp.ShotFrom == null)
                 return;
 
-            if (!HasComp<ProjectileComponent>(projectile.Owner))
+            if (!TryComp(projectile.Owner, out ProjectileComponent? projectileComponent))
                 return;
 
             if (!TryComp(args.OtherEntity, out EvasionComponent? evasionComponent))
                 return;
 
+            var accuracy = projectile.Comp.Accuracy;
             var targetCoords = _transform.GetMoverCoordinates(args.OtherEntity);
             var distance = (targetCoords.Position - projectile.Comp.ShotFrom.Value.Position).Length();
-            var accuracy = ApplyAccuracyFalloff(projectile.Comp, distance);
+
+            foreach (var threshold in projectile.Comp.Thresholds)
+            {
+                var pastRange = distance - threshold.Range;
+
+                if (threshold.Buildup)
+                {
+                    if (pastRange >= 0)
+                        continue;
+
+                    accuracy += threshold.Falloff * pastRange;
+                    continue;
+                }
+
+                if (pastRange <= 0)
+                    continue;
+
+                accuracy -= threshold.Falloff * pastRange;
+            }
 
             if (!_examine.InRangeUnOccluded(_transform.ToMapCoordinates(projectile.Comp.ShotFrom.Value), _transform.ToMapCoordinates(targetCoords), distance, null))
                 accuracy += (int)AccuracyModifiers.TargetOccluded;
@@ -175,8 +191,7 @@ public sealed partial class RMCProjectileSystem : EntitySystem
 
             var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(args.OtherEntity).Id).NextFloat(0f, 100f);
 
-            var withinMinimumRange = projectile.Comp.MinimumRange > 0 && distance < projectile.Comp.MinimumRange;
-            if (!withinMinimumRange && accuracy >= random)
+            if (accuracy >= random)
                 return;
         }
 
@@ -184,37 +199,6 @@ public sealed partial class RMCProjectileSystem : EntitySystem
 
         projectile.Comp.Dodged.Add(netOther);
         Dirty(projectile);
-    }
-
-    private FixedPoint2 ApplyAccuracyFalloff(RMCProjectileAccuracyComponent comp, float distance)
-    {
-        var accuracy = comp.Accuracy;
-        foreach (var threshold in comp.Thresholds)
-        {
-            var pastRange = distance - threshold.Range;
-
-            if (threshold.Buildup)
-            {
-                if (pastRange >= 0)
-                    continue;
-
-                accuracy += threshold.Falloff * pastRange;
-                continue;
-            }
-
-            if (pastRange <= 0)
-                continue;
-
-            accuracy -= threshold.Falloff * pastRange;
-        }
-
-        return accuracy;
-    }
-
-    public FixedPoint2 GetEffectiveAccuracy(Entity<RMCProjectileAccuracyComponent> projectile, float distance)
-    {
-        var accuracy = ApplyAccuracyFalloff(projectile.Comp, distance);
-        return accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
     }
 
     private bool IsProjectileTargetFriendly(EntityUid projectile, EntityUid target)
@@ -267,24 +251,9 @@ public sealed partial class RMCProjectileSystem : EntitySystem
 
         var spawn = SpawnAtPosition(ent.Comp.Spawn, coordinates);
         _hive.SetSameHive(ent.Owner, spawn);
-        if (HasComp<TileFireComponent>(spawn))
-        {
-            var fires = _rmcMap.GetAnchoredEntitiesEnumerator<TileFireComponent>(coordinates);
-            while (fires.MoveNext(out var fire))
-            {
-                if (fire != spawn)
-                    QueueDel(fire);
-            }
-        }
 
         if (ent.Comp.Popup is { } popup)
             _popup.PopupCoordinates(Loc.GetString(popup), coordinates, ent.Comp.PopupType ?? PopupType.Small);
-    }
-
-    public void SetSpawn(Entity<SpawnOnTerminateComponent> ent, EntProtoId spawn)
-    {
-        ent.Comp.Spawn = spawn;
-        Dirty(ent);
     }
 
     private void OnSpawnOnTerminateProjectileHit(Entity<SpawnOnTerminateComponent> ent, ref ProjectileHitEvent args)
@@ -316,22 +285,10 @@ public sealed partial class RMCProjectileSystem : EntitySystem
         Dirty(projectile, maxRange);
     }
 
-    public void ModifyDamage(EntityUid projectile, int multiplier)
-    {
-        if (!TryComp<ProjectileComponent>(projectile, out var comp))
-            return;
-
-        comp.Damage *= multiplier;
-        Dirty(projectile, comp);
-    }
-
     private void StopProjectile(Entity<ProjectileMaxRangeComponent> ent)
     {
         if (ent.Comp.Delete)
         {
-            var ev = new BeforeProjectileMaxRangeDeleteEvent();
-            RaiseLocalEvent(ent, ref ev);
-
             if (_net.IsServer || IsClientSide(ent))
                 QueueDel(ent);
         }
@@ -391,6 +348,3 @@ public sealed partial class RMCProjectileSystem : EntitySystem
 
 [ByRefEvent]
 public record struct ProjectileShotEvent(EntityUid? Shooter, bool Predicted = true);
-
-[ByRefEvent]
-public record struct BeforeProjectileMaxRangeDeleteEvent();

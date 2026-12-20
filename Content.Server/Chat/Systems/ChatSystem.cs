@@ -1,24 +1,29 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Content.Server._RMC14.Admin;
 using Content.Server._RMC14.Chat.Chat;
 using Content.Server._RMC14.Emote;
 using Content.Server._RMC14.Language.Systems;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
-using Content.Server.Body.Components;
 using Content.Server.Chat.Managers;
+using Content.Server.Database;
 using Content.Server.GameTicking;
+using Content.Server.Players.RateLimiting;
+using Content.Server.Speech.Components;
 using Content.Server.Speech.EntitySystems;
 using Content.Server.Speech.Prototypes;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chat;
+using Content.Shared._RMC14.Language;
 using Content.Shared._RMC14.Language.Prototypes;
 using Content.Shared._RMC14.Language.Systems;
 using Content.Shared._RMC14.Mentor.ImaginaryFriend;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
@@ -53,28 +58,29 @@ namespace Content.Server.Chat.Systems;
 /// </summary>
 public sealed partial class ChatSystem : SharedChatSystem
 {
-    [Dependency] private IReplayRecordingManager _replay = default!;
-    [Dependency] private IConfigurationManager _configurationManager = default!;
-    [Dependency] private IChatManager _chatManager = default!;
-    [Dependency] private IChatSanitizationManager _sanitizer = default!;
-    [Dependency] private IAdminManager _adminManager = default!;
-    [Dependency] private IPlayerManager _playerManager = default!;
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private IAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private StationSystem _stationSystem = default!;
-    [Dependency] private MobStateSystem _mobStateSystem = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private ReplacementAccentSystem _wordreplacement = default!;
-    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private ExamineSystemShared _examineSystem = default!;
-    [Dependency] private INetConfigurationManager _netConfigManager = default!;
+    [Dependency] private readonly IReplayRecordingManager _replay = default!;
+    [Dependency] private readonly IConfigurationManager _configurationManager = default!;
+    [Dependency] private readonly IChatManager _chatManager = default!;
+    [Dependency] private readonly IChatSanitizationManager _sanitizer = default!;
+    [Dependency] private readonly IAdminManager _adminManager = default!;
+    [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private readonly StationSystem _stationSystem = default!;
+    [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly ReplacementAccentSystem _wordreplacement = default!;
+    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private readonly ExamineSystemShared _examineSystem = default!;
+    [Dependency] private readonly CMChatSystem _cmChat = default!;
+    [Dependency] private readonly RMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private readonly INetConfigurationManager _netConfigManager = default!;
 
     // RMC14
-    [Dependency] private LanguageSystem _language = default!;
-    [Dependency] private RMCChatSystem _rmcChat = default!;
-    [Dependency] private RMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private readonly LanguageSystem _language = default!;
+    [Dependency] private readonly RMCChatBansManager _rmcChatBans = default!;
     // RMC14
 
     public const int VoiceRange = 10; // how far voice goes in world units
@@ -201,7 +207,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null,
         string? nameOverride = null,
         bool checkRadioPrefix = true,
-        bool ignoreActionBlocker = false
+        bool ignoreActionBlocker = false,
+        bool ignoreXenos = false
         )
     {
         if (HasComp<GhostComponent>(source) && !HasComp<ImaginaryFriendComponent>(source)) //RMC14
@@ -271,7 +278,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         // This message may have a radio prefix, and should then be whispered to the resolved radio channel
         if (checkRadioPrefix)
         {
-            var messages = _rmcChat.TryMultiBroadcast(source, message);
+            var messages = _cmChat.TryMultiBroadcast(source, message);
             if (messages != null)
             {
                 var channelsSent = new HashSet<ProtoId<RadioChannelPrototype>>();
@@ -291,7 +298,8 @@ public sealed partial class ChatSystem : SharedChatSystem
                         nameOverride,
                         hideLog,
                         ignoreActionBlocker,
-                        currentLanguage);
+                        currentLanguage,
+                        ignoreXenos);
 
                     if (modChannel != null)
                         channelsSent.Add(modChannel.ID);
@@ -310,7 +318,8 @@ public sealed partial class ChatSystem : SharedChatSystem
                     nameOverride,
                     hideLog,
                     ignoreActionBlocker,
-                    currentLanguage);
+                    currentLanguage,
+                    ignoreXenos);
                 return;
             }
         }
@@ -324,7 +333,7 @@ public sealed partial class ChatSystem : SharedChatSystem
                 SendEntitySpeakWithLanguage(source, message, range, nameOverride, hideLog, ignoreActionBlocker, currentLanguage);
                 break;
             case InGameICChatType.Whisper:
-                SendEntityWhisperWithLanguage(source, message, range, null, nameOverride, hideLog, ignoreActionBlocker, currentLanguage);
+                SendEntityWhisperWithLanguage(source, message, range, null, nameOverride, hideLog, ignoreActionBlocker, currentLanguage, ignoreXenos);
                 break;
             case InGameICChatType.Emote:
                 SendEntityEmote(source, message, range, nameOverride, hideLog: hideLog, ignoreActionBlocker: ignoreActionBlocker);
@@ -359,7 +368,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         // If dead player LOOC is disabled, unless you are an admin with Moderator perms, send dead messages to dead chat
         if ((_adminManager.IsAdmin(player) && _adminManager.HasAdminFlag(player, AdminFlags.Moderator)) // Override if admin
             || _deadLoocEnabled
-            || (!HasComp<GhostComponent>(source) && !_mobStateSystem.IsDead(source) && !HasComp<BrainComponent>(source)) // Check that player is not dead, RMC14 - disable looc for brains as they shouldn't be typing in LOOC
+            || (!HasComp<GhostComponent>(source) && !_mobStateSystem.IsDead(source)) // Check that player is not dead
             || HasComp<ImaginaryFriendComponent>(player.AttachedEntity)) // RMC14
         {
         }
@@ -504,7 +513,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
         var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
-            ("entityName", GetEmoteNameLink(nameOverride ?? Name(ent), source, ChatChannel.Emotes)), // RMC14
+            ("entityName", name),
             ("entity", ent),
             ("message", FormattedMessage.RemoveMarkupOrThrow(action)));
 
@@ -521,7 +530,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     // ReSharper disable once InconsistentNaming
     private void SendLOOC(EntityUid source, ICommonSession player, string message, bool hideChat)
     {
-        var name = GetNameLink(Identity.Name(source, EntityManager), source, ChatChannel.LOOC.TextColor()); // RMC14
+        var name = FormattedMessage.EscapeText(Identity.Name(source, EntityManager));
 
         if (_adminManager.IsAdmin(player))
         {
@@ -530,9 +539,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         else if (!_loocEnabled) return;
 
         // RMC14
-        if (!_rmcChat.CanChat(player, ChatChannel.LOOC, out var popup))
+        if (_rmcChatBans.IsChatBanned(player.UserId, ChatType.Looc))
         {
-            _chatManager.ChatMessageToOne(ChatChannel.Server, popup, popup, default, false, player.Channel);
+            var bannedMsg = Loc.GetString("rmc-chat-bans-banned");
+            _chatManager.ChatMessageToOne(ChatChannel.Server, bannedMsg, bannedMsg, default, false, player.Channel);
             return;
         }
         // RMC14
@@ -563,9 +573,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         // RMC14
 
         // RMC14
-        if (!_rmcChat.CanChat(player, ChatChannel.Dead, out var popup))
+        if (_rmcChatBans.IsChatBanned(player.UserId, ChatType.Dead))
         {
-            _chatManager.ChatMessageToOne(ChatChannel.Server, popup, popup, default, false, player.Channel);
+            var bannedMsg = Loc.GetString("rmc-chat-bans-banned");
+            _chatManager.ChatMessageToOne(ChatChannel.Server, bannedMsg, bannedMsg, default, false, player.Channel);
             return;
         }
 
@@ -583,7 +594,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             wrappedMessage = Loc.GetString("chat-manager-send-admin-dead-chat-wrap-message",
                 ("adminChannelName", title), //RMC14
-                ("userName", GetNameLink(player.Channel.UserName, source, ChatChannel.Dead.TextColor())), // RMC14
+                ("userName", player.Channel.UserName),
                 ("message", FormattedMessage.EscapeText(message)));
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Admin dead chat from {player:Player}: {message}");
         }
@@ -591,7 +602,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             wrappedMessage = Loc.GetString("chat-manager-send-dead-chat-wrap-message",
                 ("deadChannelName", Loc.GetString("chat-manager-dead-channel-name")),
-                ("playerName", GetNameLink(playerName, source, ChatChannel.Dead.TextColor())), // RMC14
+                ("playerName", (playerName)),
                 ("message", FormattedMessage.EscapeText(message)));
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Dead chat from {player:Player}: {message}");
         }
@@ -654,7 +665,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     /// </summary>
     private void SendInVoiceRange(ChatChannel channel, string message, string wrappedMessage, EntityUid source, ChatTransmitRange range, NetUserId? author = null)
     {
-        foreach (var (session, data) in GetRecipients(source, channel, VoiceRange)) // RMC14
+        foreach (var (session, data) in GetRecipients(source, VoiceRange))
         {
             var entRange = MessageRangeCheck(session, data, range);
             if (entRange == MessageRangeCheckResult.Disallowed)
@@ -776,7 +787,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         // RMC14
         msg = _wordreplacement.ApplyReplacements(msg, ChatSanitize_Accent);
-        msg = _rmcChat.SanitizeMessageReplaceWords(source, msg);
+        msg = _cmChat.SanitizeMessageReplaceWords(source, msg);
         // RMC14
 
         return msg;
@@ -785,7 +796,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     /// <summary>
     ///     Returns list of players and ranges for all players withing some range. Also returns observers with a range of -1.
     /// </summary>
-    private Dictionary<ICommonSession, ICChatRecipientData> GetRecipients(EntityUid source, ChatChannel channel, float voiceGetRange) // RMC14 channel param
+    private Dictionary<ICommonSession, ICChatRecipientData> GetRecipients(EntityUid source, float voiceGetRange, bool ignoreXenos = false)
     {
         // TODO proper speech occlusion
 
@@ -835,10 +846,17 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         RaiseLocalEvent(new ExpandICChatRecipientsEvent(source, voiceGetRange, recipients));
 
-        // RMC14
-        var ev = new ChatMessageAfterGetRecipientsEvent(recipients, channel);
+        var ev = new ChatMessageAfterGetRecipients(recipients);
         RaiseLocalEvent(source, ref ev);
-        // RMC14
+
+        if (ignoreXenos)
+        {
+            foreach (var session in recipients.Keys.ToArray())
+            {
+                if (HasComp<XenoComponent>(session.AttachedEntity))
+                    recipients.Remove(session);
+            }
+        }
 
         return recipients;
     }

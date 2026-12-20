@@ -33,16 +33,6 @@
       amount: 2
 
 - type: entity
-  parent: RMCCrateSupply
-  id: RMCCrateGearOverwatchCameraTripod
-  name: Ящик польових камер (3 шт)
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCOverwatchCameraTripod
-      amount: 3
-
-- type: entity
   parent: RMCCrateAmmo
   id: RMCCrateGearPackFlareCAS
   name: Ящик з упаковками сигнальних фаєрів (4 шт)

@@ -17,7 +17,7 @@
     - CMBeltUtilityFilled
     - CMMultitool
     - RMCFlashlight
-    - RMCFoodDonkpocket
+    - FoodDonkpocket
     - CMGrenadeSmoke
     - DoorElectronics
     - CMWirecutter
@@ -113,10 +113,10 @@
     - RMCWeaponRifleL42A: RMCMagazineRifleL42A
     - RMCWeaponSMGType19: RMCMagazineSMGType19
     - RMCWeaponRifleABR40: RMCMagazineRifleABR40
-    - RMCWeaponSMGPCAC5A4: RMCMagazineSMGPCAC5
-    - RMCWeaponRifleCR16: RMCMagazineRifleCR16
+    - WeaponSMGMP5: CMMagazineSMGMP5
+    - WeaponRifleM16: RMCMagazineRifleM16
     - WeaponRifleAR10: RMCMagazineRifleAR10
-    - RMCWeaponRifleKP71: RMCMagazineRifleKP71
+    - RMCWeaponRifleType71: RMCMagazineRifleType71
     - RMCWeaponSMGFP9000: RMCMagazineSMGFP9000
 
 - type: entity
@@ -405,7 +405,7 @@
     - id: RMCSmallFloodlightUnanchored
       amount: 4
   - type: SpawnOnTerminate
-    spawn: RMCFoodDonkpocket
+    spawn: FoodDonkpocket
 
 - type: entity
   parent: RMCSecureCaseStrapped #Floodlights (funny drag stuff)
@@ -757,7 +757,6 @@
     noRot: true
   - type: InteractionOutline
   - type: Physics
-    canCollide: false
   - type: Fixtures
     fixtures:
       fix1:
@@ -895,7 +894,6 @@
     noRot: true
   - type: InteractionOutline
   - type: Physics
-    canCollide: false
   - type: Fixtures
     fixtures:
       fix1:

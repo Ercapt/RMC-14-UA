@@ -30,7 +30,7 @@ namespace Content.Server.Explosion.EntitySystems;
 
 public sealed partial class ExplosionSystem
 {
-    [Dependency] private FlammableSystem _flammableSystem = default!;
+    [Dependency] private readonly FlammableSystem _flammableSystem = default!;
 
     /// <summary>
     ///     Used to limit explosion processing time. See <see cref="MaxProcessingTime"/>.
@@ -198,7 +198,7 @@ public sealed partial class ExplosionSystem
         if (!_physicsQuery.TryGetComponent(uid, out var physics))
             return false;
 
-        return physics.CanCollide && physics.Hard && (physics.CollisionLayer & (int)CollisionGroup.Impassable) != 0;
+        return physics.CanCollide && physics.Hard && (physics.CollisionLayer & (int) CollisionGroup.Impassable) != 0;
     }
 
     /// <summary>
@@ -214,9 +214,7 @@ public sealed partial class ExplosionSystem
         HashSet<EntityUid> processed,
         string id,
         float? fireStacks,
-        EntityUid? cause,
-        Vector2? throwDirection,
-        EntityUid? user)
+        EntityUid? cause)
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size).Scale(0.9f);
@@ -235,7 +233,7 @@ public sealed partial class ExplosionSystem
         // process those entities
         foreach (var (uid, xform) in list)
         {
-            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause, throwDirection, user);
+            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
         }
 
         // process anchored entities
@@ -245,7 +243,7 @@ public sealed partial class ExplosionSystem
         foreach (var entity in _anchored)
         {
             processed.Add(entity);
-            ProcessEntity(entity, epicenter, damage, throwForce, id, null, fireStacks, cause, throwDirection, user);
+            ProcessEntity(entity, epicenter, damage, throwForce, id, null, fireStacks, cause);
         }
 
         // Walls and reinforced walls will break into girders. These girders will also be considered turf-blocking for
@@ -263,7 +261,7 @@ public sealed partial class ExplosionSystem
         }
 
         if (!tileBlocked)
-            SpawnAttachedTo(ShockwaveSmoke, new EntityCoordinates(grid.Owner, tile));
+            Spawn(ShockwaveSmoke, new EntityCoordinates(grid.Owner, tile));
 
         // Next, we get the intersecting entities AGAIN, but purely for throwing. This way, glass shards spawned from
         // windows will be flung outwards, and not stay where they spawned. This is however somewhat unnecessary, and a
@@ -284,7 +282,7 @@ public sealed partial class ExplosionSystem
         {
             // Here we only throw, no dealing damage. Containers n such might drop their entities after being destroyed, but
             // they should handle their own damage pass-through, with their own damage reduction calculation.
-            ProcessEntity(uid, epicenter, null, throwForce, id, xform, null, cause, throwDirection, user);
+            ProcessEntity(uid, epicenter, null, throwForce, id, xform, null, cause);
         }
 
         return !tileBlocked;
@@ -321,9 +319,7 @@ public sealed partial class ExplosionSystem
         HashSet<EntityUid> processed,
         string id,
         float? fireStacks,
-        EntityUid? cause,
-        Vector2? throwDirection,
-        EntityUid? user)
+        EntityUid? cause)
     {
         var gridBox = Box2.FromDimensions(tile * DefaultTileSize, new Vector2(DefaultTileSize, DefaultTileSize));
         var worldBox = spaceMatrix.TransformBox(gridBox);
@@ -339,7 +335,7 @@ public sealed partial class ExplosionSystem
         foreach (var (uid, xform) in state.Item1)
         {
             processed.Add(uid);
-            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause, throwDirection, user);
+            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
         }
 
         if (throwForce <= 0)
@@ -353,7 +349,7 @@ public sealed partial class ExplosionSystem
 
         foreach (var (uid, xform) in list)
         {
-            ProcessEntity(uid, epicenter, null, throwForce, id, xform, fireStacks, cause, throwDirection, user);
+            ProcessEntity(uid, epicenter, null, throwForce, id, xform, fireStacks, cause);
         }
     }
 
@@ -452,9 +448,7 @@ public sealed partial class ExplosionSystem
         string id,
         TransformComponent? xform,
         float? fireStacksOnIgnite,
-        EntityUid? cause,
-        Vector2? throwDirection,
-        EntityUid? user)
+        EntityUid? cause)
     {
         if (_deleteOnExplosionQuery.HasComp(uid))
         {
@@ -467,36 +461,23 @@ public sealed partial class ExplosionSystem
             GetEntitiesToDamage(uid, originalDamage, id);
             foreach (var (entity, damage) in _toDamage)
             {
-                // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
-                // RMC14
-                var bev = new BeforeExplosionRecievedEvent(id, epicenter, damage);
-                RaiseLocalEvent(entity, ref bev);
-                var finalDamage = bev.Damage;
-                // RMC14
-
-                if (finalDamage.GetTotal() > 0 && TryComp<ActorComponent>(entity, out var actorComponent))
+                if (damage.GetTotal() > 0 && TryComp<ActorComponent>(entity, out var actorComponent))
                 {
                     // Log damage to player entities only, cause this will create a massive amount of log spam otherwise.
                     if (cause != null)
                     {
-                        _adminLogger.Add(LogType.ExplosionHit, LogImpact.Medium, $"Explosion of {ToPrettyString(cause):actor} dealt {finalDamage.GetTotal()} damage to {ToPrettyString(entity):subject}");
+                        _adminLogger.Add(LogType.ExplosionHit, LogImpact.Medium, $"Explosion of {ToPrettyString(cause):actor} dealt {damage.GetTotal()} damage to {ToPrettyString(entity):subject}");
                     }
                     else
                     {
-                        _adminLogger.Add(LogType.ExplosionHit, LogImpact.Medium, $"Explosion at {epicenter:epicenter} dealt {finalDamage.GetTotal()} damage to {ToPrettyString(entity):subject}");
+                        _adminLogger.Add(LogType.ExplosionHit, LogImpact.Medium, $"Explosion at {epicenter:epicenter} dealt {damage.GetTotal()} damage to {ToPrettyString(entity):subject}");
                     }
 
                 }
 
-                // RMC14
-                _damageableSystem.TryChangeDamage(
-                    entity,
-                    finalDamage * _damageableSystem.UniversalExplosionDamageModifier,
-                    ignoreResistances: true,
-                    origin: user,
-                    tool: cause);
-                var ev = new ExplosionReceivedEvent(id, epicenter, finalDamage, throwDirection);
-                // RMC14
+                // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
+                _damageableSystem.TryChangeDamage(entity, damage * _damageableSystem.UniversalExplosionDamageModifier, ignoreResistances: true);
+                var ev = new ExplosionReceivedEvent(id, epicenter, damage);
                 RaiseLocalEvent(entity, ref ev);
             }
         }
@@ -524,7 +505,7 @@ public sealed partial class ExplosionSystem
             && physics.BodyType == BodyType.Dynamic)
         {
             var pos = _transformSystem.GetWorldPosition(xform);
-            var dir = throwDirection ?? pos - epicenter.Position;
+            var dir = pos - epicenter.Position;
             if (dir.IsLengthZero())
                 dir = _robustRandom.NextVector2().Normalized();
             _throwingSystem.TryThrow(
@@ -713,16 +694,6 @@ sealed class Explosion
     public readonly EntityUid? Cause;
 
     /// <summary>
-    ///     Optional direction used instead of the vector from the epicenter for physics throwing.
-    /// </summary>
-    public readonly Vector2? ThrowDirection;
-
-    /// <summary>
-    ///     Optional user responsible for damage attribution.
-    /// </summary>
-    public readonly EntityUid? User;
-
-    /// <summary>
     ///     Initialize a new instance for processing
     /// </summary>
     public Explosion(ExplosionSystem system,
@@ -737,16 +708,13 @@ sealed class Explosion
         int maxTileBreak,
         bool canCreateVacuum,
         IEntityManager entMan,
+        IMapManager mapMan,
         EntityUid visualEnt,
         EntityUid? cause,
-        Vector2? throwDirection,
-        EntityUid? user,
         SharedMapSystem mapSystem)
     {
         VisualEnt = visualEnt;
         Cause = cause;
-        ThrowDirection = throwDirection;
-        User = user;
         _system = system;
         _mapSystem = mapSystem;
         ExplosionType = explosionType;
@@ -912,9 +880,7 @@ sealed class Explosion
                     ProcessedEntities,
                     ExplosionType.ID,
                     ExplosionType.FireStacks,
-                    Cause,
-                    ThrowDirection,
-                    User);
+                    Cause);
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
@@ -933,9 +899,7 @@ sealed class Explosion
                     ProcessedEntities,
                     ExplosionType.ID,
                     ExplosionType.FireStacks,
-                    Cause,
-                    ThrowDirection,
-                    User);
+                    Cause);
             }
 
             if (!MoveNext())
@@ -977,6 +941,4 @@ public sealed class QueuedExplosion(ExplosionPrototype proto)
     public int MaxTileBreak;
     public bool CanCreateVacuum;
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
-    public Vector2? ThrowDirection; // RMC14
-    public EntityUid? User; // RMC14
 }

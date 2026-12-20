@@ -9,28 +9,26 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Tools.Systems;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Sensor;
 
-public sealed partial class SensorTowerSystem : EntitySystem
+public sealed class SensorTowerSystem : EntitySystem
 {
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SkillsSystem _skills = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedToolSystem _tool = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedToolSystem _tool = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<TacticalMapCollectRevealsEvent>(OnTacticalMapCollectReveals);
+        SubscribeLocalEvent<TacticalMapIncludeXenosEvent>(OnTacticalMapIncludeXenos);
 
         SubscribeLocalEvent<SensorTowerComponent, MapInitEvent>(OnSensorTowerMapInit);
         SubscribeLocalEvent<SensorTowerComponent, InteractUsingEvent>(OnSensorTowerInteractUsing);
@@ -40,33 +38,15 @@ public sealed partial class SensorTowerSystem : EntitySystem
         SubscribeLocalEvent<SensorTowerComponent, SensorTowerDestroyDoAfterEvent>(OnSensorTowerDestroyDoAfter);
     }
 
-    private void OnTacticalMapCollectReveals(ref TacticalMapCollectRevealsEvent ev)
+    private void OnTacticalMapIncludeXenos(ref TacticalMapIncludeXenosEvent ev)
     {
-        var towers = EntityQueryEnumerator<SensorTowerComponent, TransformComponent>();
-        while (towers.MoveNext(out var uid, out var tower, out var xform))
+        var towers = EntityQueryEnumerator<SensorTowerComponent>();
+        while (towers.MoveNext(out var tower))
         {
-            if (tower.State != SensorTowerState.On)
-                continue;
-
-            Vector2i? center = null;
-            if (tower.RevealRange > 0)
+            if (tower.State == SensorTowerState.On)
             {
-                if (xform.GridUid != ev.Map ||
-                    !TryComp(ev.Map, out MapGridComponent? grid) ||
-                    !_transform.TryGetGridTilePosition((uid, xform), out var indices, grid))
-                {
-                    continue;
-                }
-
-                center = indices;
-            }
-
-            foreach (var from in tower.RevealFrom)
-            {
-                foreach (var to in tower.RevealTo)
-                {
-                    ev.Reveals.Add(new TacticalMapReveal(from, to, center, tower.RevealRange));
-                }
+                ev.Include = true;
+                return;
             }
         }
     }

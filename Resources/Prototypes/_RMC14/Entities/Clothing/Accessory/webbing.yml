@@ -46,7 +46,7 @@
   parent: CMWebbingBase
   id: CMWebbing
   name: коричнева розвантажка
-  description: Міцна плутанина ременів й пряжок, зроблених з синтетичної бавовни та готових розділити ваш тягар. В неї можна покласти до трьох магазинів чи малих предметів.
+  description: Міцна плутанина ременів й пряжок, зроблених з синтетичної бавовни, готова розділити ваш тягар.
   components:
   - type: Sprite
     state: webbing
@@ -99,7 +99,7 @@
   parent: CMWebbingBrown
   id: RMCWebbingLegPouch
   name: камуфльований підсумок на ногу
-  description: Камуфльований підсумок, що кріпиться на ногу. Такий носять мисливці, військові та люди, що мріють бути військовими. В нього можна покласти до 5 малих предметів.
+  description: Камуфльований підсумок, що кріпиться на ногу. Такий носять мисливці, військові та люди, що мріють бути військовими.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Webbing/leg_pouch/classic.rsi
@@ -117,7 +117,7 @@
   parent: CMWebbingBrown
   id: RMCWebbingLegPouchBlack
   name: чорний підсумок на ногу
-  description: Чорний підсумок, що кріпиться на ногу. Такий носять мисливці, військові та люди, що мріють бути військовими. В нього можна покласти до 5 малих предметів.
+  description: Чорний підсумок, що кріпиться на ногу. Такий носять мисливці, військові та люди, що мріють бути військовими.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Webbing/leg_pouch/black.rsi
@@ -177,8 +177,7 @@
 - type: entity
   parent: CMWebbing
   id: RMCWebbingBlackSmall
-  name: чорна магазинна розвантажка
-  description: Міцна плутанина ременів й пряжок, зроблених з чорної синтетичної бавовни та готових розділити ваш тягар. В неї можна покласти до трьох магазинів чи малих предметів.
+  name: чорна розвантажка
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Webbing/webbing_black_small.rsi
@@ -192,7 +191,7 @@
   parent: CMWebbingBase
   id: CMWebbingBlack
   name: чорний розвантажувальний жилет
-  description: Міцний жилет з чорної синтетичної бавовни, пофарбований у чорний колір. Має багацько кишень, що дозволить вам не забивати зайвий раз сумку. В нього можна покласти до 5 малих предметів.
+  description: Міцний жилет з синтетичної бавовни, пофарбований у чорний колір. Має багацько кишень, що дозволить вам не забивати зайвий раз сумку.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Webbing/webbing_black.rsi
@@ -242,7 +241,7 @@
   parent: CMWebbingBlack
   id: CMWebbingBrown
   name: коричневий розвантажувальний жилет
-  description: Жилет в якому, здається, хтось вмер. Тим не менш, це ніяк не перешкоджає його основній функції, а саме розвантажити ваші кишені від зайвого барахла. В нього можна покласти до 5 малих предметів.
+  description: Розвантажка в якій, здається, хтось вмер. Тим не менш, це ніяк не пережкоджає його основній функції, а саме розвантажити ваші кишені від зайового барахла.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Webbing/webbing_brown.rsi
@@ -276,7 +275,7 @@
   parent: CMWebbingBase
   id: CMWebbingHolster
   name: коричнева плечова кобура
-  description: Коричнева кобура для зброї, що кріпиться так само як і розвантажувальний жилет. Також має місце для двох магазинів.
+  description: Кобура для зброї, що кріпиться так само як і розвантажувальний жилет. Також має місце для двох магазинів.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Webbing/webbing_holster.rsi
@@ -395,17 +394,6 @@
 
 - type: entity
   parent: CMWebbingHolster
-  id: RMCWebbingHolsterM77Survivor
-  suffix: Firefighter, Survivor, Filled
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCWeaponPistolM77
-    - id: CMMagazinePistolM77AP # TODO RMC14: WP magazines
-    - id: CMMagazinePistolM77AP
-
-- type: entity
-  parent: CMWebbingHolster
   id: RMCWebbingHolsterBlack
   name: чорна плечова кобура
   description: Кобура для зброї, що кріпиться так само як і розвантажувальний жилет. Також має місце для двох магазинів.
@@ -432,9 +420,9 @@
   components:
   - type: StorageFill
     contents:
-    - id: CMMagazinePistolMK80
-    - id: CMMagazinePistolMK80
     - id: RMCMK80RCM
+    - id: CMMagazinePistolMK80
+    - id: CMMagazinePistolMK80
 
 - type: entity
   parent: RMCWebbingHolsterBlack
@@ -485,33 +473,10 @@
       amount: 2
 
 - type: entity
-  parent: CMWebbingHolster
-  id: RMCWebbingHolsterSpearhead
-  suffix: Filled, Spearhead
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCWeaponRevolverSpearhead
-      amount: 1
-    - id: RMCSpeedLoader357
-      amount: 2
-
-- type: entity
-  parent: CMWebbingHolster
-  id: RMCWebbingHolsterSpearheadCustom
-  suffix: Spearhead custom, Filled
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCWeaponRevolverSpearheadCustom
-    - id: RMCSpeedLoader357
-    - id: RMCSpeedLoader357
-
-- type: entity
   parent: CMWebbingBase
   id: RMCWebbingDropPouch
   name: коричнева сумка скиду
-  description: Оскільки відпрацьовані магазини в КМПОН нікому не потрібні, сюди можна скидувати будь-які інші речі. В неї можна вмістити максимум предмети середнього розміру.
+  description: Оскільки відпрацьовані магазини в КМПОН нікому не потрібні, сюди можна скидувати будь-які інші речі.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Webbing/drop_pouch.rsi
@@ -525,7 +490,7 @@
       - Bible
       tags:
       - CMFirstAidKit
-      - RMCEngineerKit
+      - RMCBoxStorage
   - type: Webbing
     components:
     - type: Storage
@@ -537,7 +502,7 @@
         - Bible
         tags:
         - CMFirstAidKit
-        - RMCEngineerKit
+        - RMCBoxStorage
     - type: RMCStorageEjectHand
       state: Open
     - type: ExplosionResistance
@@ -571,7 +536,7 @@
   parent: RMCWebbingDropPouch
   id: RMCWebbingDropPouchBlack
   name: чорна сумка скиду
-  description: Оскільки відпрацьовані магазини в КМПОН нікому не потрібні, сюди можна скидувати будь-які інші речі. В неї можна вмістити максимум предмети середнього розміру.
+  description: Оскільки відпрацьовані магазини в КМПОН нікому не потрібні, сюди можна скидувати будь-які інші речі.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Webbing/drop_pouch_black.rsi
@@ -585,7 +550,7 @@
       - Bible
       tags:
       - CMFirstAidKit
-      - RMCEngineerKit
+      - RMCBoxStorage
   - type: Webbing
     playerSprite:
       sprite: _RMC14/Objects/Clothing/Webbing/drop_pouch_black.rsi
@@ -600,7 +565,7 @@
         - Bible
         tags:
         - CMFirstAidKit
-        - RMCEngineerKit
+        - RMCBoxStorage
     - type: RMCStorageEjectHand
       state: Open
     - type: ExplosionResistance
@@ -637,7 +602,7 @@
       - Bible
       tags:
       - CMFirstAidKit
-      - RMCEngineerKit
+      - RMCBoxStorage
   - type: Webbing
     components:
     - type: Storage
@@ -649,7 +614,7 @@
         - Bible
         tags:
         - CMFirstAidKit
-        - RMCEngineerKit
+        - RMCBoxStorage
     - type: RMCStorageEjectHand
       state: Open
     - type: ExplosionResistance
@@ -910,51 +875,6 @@
     contents:
     - id: RMCMagazineMar50LMG
       amount: 5
-  - type: Webbing
-    components:
-    - type: Storage
-      maxItemSize: Small
-      grid:
-      - 0,0,9,1 # 5 slots
-      blacklist:
-        tags:
-        - CMMagazineSmg
-    - type: IgnoreContentsSize
-      items:
-        tags:
-        - MRE
-        - PillPacket
-        - PillCanister
-        - CMSurgicalCase
-        - RMCSyringeCase
-        - RMCMagazineMar50LMG
-    - type: FixedItemSizeStorage
-    - type: RMCStorageEjectHand
-      state: Open
-    - type: ExplosionResistance
-      damageCoefficient: 0
-      worn: false
-    - type: StoreAfterFailedInteract
-
-- type: entity
-  parent: CMWebbing
-  id: RMCWebbingCMBCR16
-  suffix: Filled, CMB, CR16
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCMagazineRifleCR16
-      amount: 3
-
-- type: entity
-  parent: CMWebbing
-  id: RMCWebbingCMBPCAC5
-  suffix: Filled, CMB, PCAC5
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCMagazineSMGPCAC5
-      amount: 3
 
 - type: entity
   parent: CMWebbing
@@ -1012,76 +932,6 @@
     contents:
       - id: CMM11Knife
         amount: 5
-
-- type: entity
-  parent: CMWebbingBlack
-  id: RMCWebbingContractorGrenade
-  suffix: Filled, Contractor, Grenades
-  components:
-  - type: StorageFill
-    contents:
-    - id: CMGrenadeHighExplosive
-      amount: 5
-
-- type: entity
-  parent: CMWebbing
-  id: RMCWebbingContractorMAR50
-  suffix: Filled, Contractor, MAR50
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCMagazineMar50LMG
-      amount: 3
-
-- type: entity
-  parent: CMWebbing
-  id: RMCWebbingContractorMAR40
-  suffix: Filled, Contractor, MAR40
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCMagazineRifleMAR40Ext
-      amount: 3
-
-- type: entity
-  parent: CMWebbing
-  id: RMCWebbingContractorL42AAP
-  suffix: Filled, Contractor, L42A AP
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCMagazineRifleL42AAP
-      amount: 3
-
-- type: entity
-  parent: CMWebbing
-  id: RMCWebbingContractorM54Ext
-  suffix: Filled, Contractor, M54 Ext
-  components:
-  - type: StorageFill
-    contents:
-    - id: CMMagazineRifleM54CExt
-      amount: 3
-
-- type: entity
-  parent: CMWebbing
-  id: RMCWebbingContractorHAR
-  suffix: Filled, Contractor, HAR
-  components:
-  - type: StorageFill
-    contents:
-    - id: CMMagazineRifleM54CE2
-      amount: 3
-
-- type: entity
-  parent: CMWebbing
-  id: RMCWebbingContractorHARAP
-  suffix: Filled, Contractor, HAR AP
-  components:
-  - type: StorageFill
-    contents:
-    - id: CMMagazineRifleM54CE2AP
-      amount: 3
 
 - type: entity
   parent: CMWebbingBlack
@@ -1187,17 +1037,6 @@
       - id: CMMarineFlask
       # - id: RMCFacepaint # TODO FACEPAINT
       - id: CMMRE
-
-- type: entity
-  parent: RMCWebbingDropPouchBlack
-  id: RMCWebbingPouchSurvivorPMCSynth
-  suffix: Filled, PMC Synthetic, Survivor
-  components:
-  - type: StorageFill
-    contents:
-    - id: CMWEYAFlask
-    - id: RMCZipties
-    - id: CMScalpelManager
 
 - type: entity
   parent: CMWebbingBase
@@ -1325,23 +1164,13 @@
 - type: entity
   parent: CMWebbing
   id: RMCWebbingSPPCommandFilled
-  suffix: Filled, SPP Command
+  suffix: Filled
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleKP71AP
-    - id: RMCMagazineRifleKP71AP
-    - id: RMCMagazineRifleKP71AP
-
-- type: entity
-  parent: CMWebbingBlack
-  id: RMCWebbingFilledSPPSpecialist
-  suffix: Filled, SPP Specialist
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCShellShotgunIncendiaryHeavyBuckshot
-      amount: 5
+    - id: RMCMagazineRifleType71AP
+    - id: RMCMagazineRifleType71AP
+    - id: RMCMagazineRifleType71AP
 
 - type: entity
   parent: CMWebbingBrown

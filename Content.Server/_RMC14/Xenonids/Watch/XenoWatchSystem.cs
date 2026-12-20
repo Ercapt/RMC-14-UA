@@ -12,16 +12,16 @@ using static Content.Server.Chat.Systems.ChatSystem;
 
 namespace Content.Server._RMC14.Xenonids.Watch;
 
-public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
+public sealed class XenoWatchSystem : SharedXenoWatchSystem
 {
-    [Dependency] private SharedEyeSystem _eye = default!;
-    [Dependency] private SharedXenoHiveSystem _hive = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private TransformSystem _transform = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private ViewSubscriberSystem _viewSubscriber = default!;
-    [Dependency] private XenoEvolutionSystem _xenoEvolution = default!;
+    [Dependency] private readonly SharedEyeSystem _eye = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly TransformSystem _transform = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly ViewSubscriberSystem _viewSubscriber = default!;
+    [Dependency] private readonly XenoEvolutionSystem _xenoEvolution = default!;
 
     private EntityQuery<ActorComponent> _actorQuery;
     private EntityQuery<XenoWatchedComponent> _xenoWatchedQuery;
@@ -129,6 +129,8 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
 
     public override void Watch(Entity<HiveMemberComponent?, ActorComponent?, EyeComponent?> watcher, Entity<HiveMemberComponent?> toWatch)
     {
+        base.Watch(watcher, toWatch);
+
         if (!HasQueenPopup(watcher))
             return;
 
@@ -145,8 +147,11 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         _viewSubscriber.AddViewSubscriber(toWatch, watcher.Comp2.PlayerSession);
 
         RemoveWatcher(watcher);
+        EnsureComp<XenoWatchingComponent>(watcher).Watching = toWatch;
+        EnsureComp<XenoWatchedComponent>(toWatch).Watching.Add(watcher);
 
-        base.Watch(watcher, toWatch);
+        var ev = new XenoWatchEvent();
+        RaiseLocalEvent(watcher, ref ev);
     }
 
     public override void Unwatch(Entity<EyeComponent?> watcher, ICommonSession player)

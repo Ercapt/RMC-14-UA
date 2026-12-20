@@ -4,8 +4,8 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechDropshipCrewEquipment
-  name: КолМорТех автоматизована стійка спорядження Персоналу Шатлів
-  description: Автоматизована стійка, під'єднана до величезного сховища зі стандартним спорядженням Пілотів морської піхоти.
+  name: ColMarTech Dropship Crew Equipment Rack
+  description: An automated equipment vendor for Dropship Crew
   components:
   - type: AccessReader
     access:
@@ -19,35 +19,33 @@
     - CMPilotGunship
     sections:
     # Pilots Section
-    - name: Стандартне Спорядження
+    - name: Standard Equipment
       jobs:
       - CMPilotDropship
       - CMPilotGunship
       takeAll: CMEquipment
       entries:
-      - id: RMCOuterClothingExternalWebbing
       - id: RMCJumpsuitPilotAlt
-      - id: RMCArmorHelmetM30NoVisor
+      - id: CMArmorHelmetM30
       - id: RMCHeadCapPatrol
       - id: CMMRE
     # Dropship Crew Chief Section Start
-    - name: Стандартне Спорядження
+    - name: Standard Equipment
       jobs:
       - CMDropshipCrewChief
       takeAll: CMEquipment
       entries:
-      - id: RMCOuterClothingExternalWebbing
-      - id: RMCArmorHelmetM30NoVisor
+      - id: CMArmorHelmetM30
       - id: RMCHeadCapPatrol
       - id: CMMRE
     # Dropship Crew Chief Section End
-    - name: Рукавички
+    - name: Gloves
       choices: { CMHands: 1 }
       entries:
       - id: CMHandsInsulated
       - id: CMHandsBlackInsulated
     # Pilots Section
-    - name: Броня
+    - name: Armour
       jobs:
       - CMPilotDropship
       - CMPilotGunship
@@ -56,32 +54,30 @@
       - id: RMCArmorVestFlak
       - id: CMArmorM3VLFlakVest
       - id: RMCCoatPilot
-      - id: RMCOuterClothingExternalWebbing # Mriya
     # Dropship Crew Chief Section Start
-    - name: Броня
+    - name: Armour
       jobs:
       - CMDropshipCrewChief
       choices: { CMArmour: 1 }
       entries:
       - id: RMCArmorVestFlak
       - id: CMArmorM3VLFlakVest
-      - id: RMCOuterClothingExternalWebbing # Mriya
     # Dropship Crew Chief Section End
-    - name: Особиста Друга Зброя
+    - name: Personal Sidearm
       choices: { CMSidearm: 1 }
       entries:
       - id: CMWeaponPistolM1984
       - id: RMCMK80
-    - name: Ремені
+    - name: Belts
       choices: { CMBelt: 1 }
       entries:
       - id: RMCBeltUtilityGeneral
       - id: CMBeltMarine
       - id: CMBeltMedicBagFilled
-        name: сумка рятувальника зразка М276 (Повна)
+        name: M276 pattern lifesaver bag (Full)
         recommended: true
       - id: CMBeltMedicalFilled
-        name: ремінь для мед. оснащення зразка М276 (Повний)
+        name: M276 pattern medical storage rig (Full)
         recommended: true
       - id: RMCBeltHolsterSMGPouch
       - id: RMCBeltHolsterPistol
@@ -89,21 +85,21 @@
       - id: RMCBeltHolsterRevolver
       - id: RMCM82FHolster
       - id: RMCM276ShotgunShellLoadingRig
-    - name: Підсумки
+    - name: Pouches
       choices: { CMPouches: 2 }
       entries:
       - id: RMCPouchFirstAidInjectors
-        name: підсумок першої допомоги (багаторазові автоін'єктори)
+        name: first-aid pouch (refillable injectors)
         recommended: true
       - id: RMCPouchFirstAidSplintsGauzeOintment
-        name: підсумок першої допомоги (марля, мазь)
+        name: first-aid pouch (gauze, ointment)
         recommended: true
       - id: RMCPouchFirstAidPills
-        name: підсумок першої допомоги (пігулки)
+        name: first-aid pouch (pills)
         recommended: true
       - id: RMCPouchFirstResponder
       - id: RMCPouchFlareFilled
-        name: підсумок для фаєрів (Повний)
+        name: flare pouch (Full)
       - id: RMCPouchGeneralLarge
       - id: RMCPouchMagazineLarge
       - id: RMCPouchMagazinePistolLarge
@@ -112,7 +108,7 @@
       - id: RMCPouchMedkit
       - id: RMCPouchPistol
       - id: RMCPouchSling
-    - name: Аксесуари
+    - name: Accessories
       choices: { CMAccessories: 1 }
       entries:
       - id: CMWebbingBrown
@@ -127,14 +123,14 @@
       - id: RMCWebbingBlackSmall
       - id: CMWebbingHolster
       - id: RMCWebbingHolsterBlack
-    - name: Окуляри
+    - name: Glasses
       choices: { CMGlasses: 1 }
       entries:
       - id: RMCSunglasses
       - id: RMCGlassesMedicalHUDGlasses
       - id: RMCGlassesAviatorsSilver
       - id: RMCGlassesAviators
-    - name: Пілотські Візори
+    - name: Flight Visor
       choices: { CMFlightVisor: 1 }
       entries:
       - id: RMCVisorPilotBlack
@@ -143,27 +139,39 @@
       - id: RMCVisorPilotPurple
       - id: RMCVisorPilotRed
       - id: RMCVisorPilotYellow
-    - name: Маски
+    - name: Masks
       choices: { CMMasks: 1 }
       entries:
       - id: CMMaskGas
       - id: CMMaskCoif
       - id: RMCMaskRebreather
-    - name: Оснащення для Зброї
+    - name: Attachments
       entries:
-      - id: RMCAttachmentSuppressor
-        points: 10
-      - id: RMCAttachmentSuppressorCompact
+      - id: RMCAttachmentAngledGrip
         points: 10
       - id: RMCAttachmentExtendedBarrel
-        points: 10
-      - id: RMCAttachmentShotgunChoke
-        points: 10
-      - id: RMCAttachmentRecoilCompensator
         points: 10
       - id: RMCAttachmentExtendedCompensator
         points: 10
       - id: RMCAttachmentRecoilCompensatorM13
+        points: 10
+      - id: RMCAttachmentGyroscopicStabilizer
+        points: 10
+      - id: RMCAttachmentLaserSight
+        points: 10
+      - id: RMCAttachmentU7UnderbarrelShotgun # This is called "Masterkey" in flight vend; not sure if accurate.
+        points: 10
+      - id: RMCAttachmentM13StockSolid
+        points: 10
+      - id: RMCAttachmentM13StockCollapsible
+        points: 10
+      - id: RMCAttachmentM42A2CollapsibleStock
+        points: 10
+      - id: RMCAttachmentM63Stock
+        points: 10
+      - id: RMCAttachmentM54CStockSolid
+        points: 10
+      - id: RMCAttachmentRecoilCompensator
         points: 10
       - id: RMCAttachmentS5RedDotSight
         points: 10
@@ -171,31 +179,14 @@
         points: 10
       - id: RMCAttachmentS6ReflexSight
         points: 10
-      - id: RMCAttachmentAngledGrip
+      - id: RMCAttachmentSuppressor
+        points: 10
+      - id: RMCAttachmentSuppressorCompact
         points: 10
       - id: RMCAttachmentVerticalGrip
         points: 10
-      - id: RMCAttachmentLaserSight
-        points: 10
-      - id: RMCAttachmentGyroscopicStabilizer
-        points: 10
-      - id: RMCAttachmentU7UnderbarrelShotgun # This is called "Masterkey" in flight vend; not sure if accurate.
-      #  name: masterkey shotgun – Mriya
-        points: 10
-      - id: RMCAttachmentM54CStockSolid
-        points: 10
-      - id: RMCAttachmentM42A2CollapsibleStock
-        points: 10
-      - id: RMCAttachmentM13StockSolid
-        points: 10
-      - id: RMCAttachmentM13StockCollapsible
-        points: 10
-      - id: RMCAttachmentM63Stock
-        points: 10
-    - name: Амуніція
+    - name: Ammunition
       entries:
-      - id: RMCMagazinePistolM13
-        points: 10
       - id: CMMagazineRifleM4SPRAP
         points: 10
       - id: CMMagazineRifleM4SPRExt
@@ -208,29 +199,25 @@
         points: 10
       - id: CMMagazineRifleM54CExt
         points: 10
-      - id: RMCSpeedLoader44Heavy
+      - id: RMCSpeedLoader44Marksman
         points: 10
-    - name: Приладдя
+    - name: Utilities
       entries:
       # - id: CMPOFlightsuit # TODO: Port Flightsuit (not the uniform they normally wear)
       #   points: 10
+      - id: CMFireExtinguisherPortable
+        name: Fire Extinguisher (Portable)
+        points: 5
       - id: RMCPouchGeneralLarge
         points: 15
       - id: RMCPouchMagazineLarge
         points: 15
       - id: RMCScabbardMacheteFilled
-        name: чохол для мачете (Повний)
+        name: machete scabbard (Full)
         points: 10
       - id: RMCPouchMacheteFilled
-        name: підсумок для мачете (Повний)
+        name: machete pouch (Full)
         points: 15
-      - id: CMFireExtinguisherPortable
-        name: Fire Extinguisher (Portable)
-        points: 5
-      - id: RMCWhistle
-        points: 5
-      - id: RMCBinoculars
-        points: 5
       - id: RMCMotionDetector
         points: 15
         recommended: true
@@ -239,8 +226,8 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechDropshipCrewWeapon
-  name: КолМорТех стійка зброї та боєприпасів Персоналу Шатлів
-  description: Автоматизована стійка з видачі зброї та боєприпасів, підключена до невеликого сховища стандартної зброї. Доступ мають лише Пілоти.
+  name: ColMarTech Dropship Crew Weapon Rack
+  description: An automated combat equipment vendor for Dropship Crew
   components:
   - type: AccessReader
     access:
@@ -258,7 +245,7 @@
     - CMPilotDropship
     - CMPilotGunship
     sections:
-    - name: Основна Зброя
+    - name: Primary Firearms
       entries:
       - id: WeaponRifleM4SPR
         amount: 4
@@ -268,7 +255,7 @@
         amount: 4
       - id: RMCWeaponRifleM54C
         amount: 4
-    - name: Амуніція для Основної Зброї
+    - name: Primary Ammunition
       entries:
       - id: RMCBoxShotgunBuckshot
         amount: 12
@@ -282,24 +269,20 @@
         amount: 24
       - id: CMMagazineRifleM54C
         amount: 24
-    - name: Друга Зброя
+    - name: Sidearms
       entries:
-      - id: RMCWeaponPistolM13Empty
-        amount: 4
       - id: RMCWeaponPistolM77Empty
         amount: 4
       - id: RMCWeaponRevolverM44Empty
         amount: 4
       - id: CMWeaponPistolM1984Empty
         amount: 4
+      - id: RMCWeaponPistolM13Empty
+        amount: 4
       - id: RMCWeaponPistolM82FEmpty
         amount: 4
-    - name: Амуніція для Другої Зброї
+    - name: Sidearm Ammunition
       entries:
-      - id: RMCMagazinePistolM13
-        amount: 10
-      - id: RMCMagazinePistolM13Ext
-        amount: 10
       - id: CMMagazinePistolM77AP
         amount: 20
       - id: RMCSpeedLoaderM44
@@ -307,18 +290,22 @@
       - id: CMMagazinePistolM1984
         amount: 20
       - id: RMCMagazinePistolM1984AP
-        amount: 12
-      - id: RMCMagazinePistolM1984HP
-        amount: 12
+        amount: 14
+      #- id: CMMagazinePistolMK80HP # TODO RMC14 Pistol AP varieties
+      # amount: 14
       - id: CMMagazinePistolMK80
         amount: 16
-    - name: Оснащення для Зброї
+      - id: RMCMagazinePistolM13
+        amount: 10
+      - id: RMCMagazinePistolM13Ext
+        amount: 10
+    - name: Attachments
       entries:
       - id: RMCAttachmentRailFlashlight
         amount: 8
       - id: RMCAttachmentFlashlightGrip
         amount: 4
-    - name: Додаткове
+    - name: Utilities
       entries:
       - id: RMCFlashlight
         amount: 4

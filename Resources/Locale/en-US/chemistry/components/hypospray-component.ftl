@@ -1,10 +1,10 @@
 ## UI
 
 hypospray-all-mode-text = Тільки введення
-hypospray-mobs-only-mode-text = Забирання та Введення
+hypospray-mobs-only-mode-text = Забирання та Введеення
 hypospray-invalid-text = Невідомо
-hypospray-volume-label = Ємність: [color=white]{$currentVolume}/{$totalVolume} од[/color]
-    Режим: [color=white]{$modeString}[/color] ([color=white]{$transferVolume} од[/color])
+hypospray-volume-label = Ємність: [color=white]{$currentVolume}/{$totalVolume}од[/color]
+    Режим: [color=white]{$modeString}[/color]
 
 ## Entity
 

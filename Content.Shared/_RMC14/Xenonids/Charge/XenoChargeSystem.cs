@@ -1,17 +1,14 @@
-using Content.Shared._RMC14.Actions;
-using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Damage.ObstacleSlamming;
-using Content.Shared._RMC14.Deferred;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
-using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Xenonids.Animation;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
 using Content.Shared.Effects;
@@ -19,9 +16,9 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
+using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
-using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
@@ -29,49 +26,48 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Charge;
 
-public sealed partial class XenoChargeSystem : EntitySystem
+public sealed class XenoChargeSystem : EntitySystem
 {
-    [Dependency] private SharedActionsSystem _actions = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
-    [Dependency] private SharedDestructibleSystem _destruct = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private GridVehicleMoverSystem _gridVehicleMover = default!;
-    [Dependency] private HardpointSystem _hardpoints = default!;
-    [Dependency] private SharedXenoHiveSystem _hive = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
-    [Dependency] private RMCObstacleSlammingSystem _rmcObstacleSlamming = default!;
-    [Dependency] private RMCPullingSystem _rmcPulling = default!;
-    [Dependency] private VehicleSystem _rmcVehicles = default!;
-    [Dependency] private RMCSizeStunSystem _sizeStun = default!;
-    [Dependency] private RMCSlowSystem _slow = default!;
-    [Dependency] private SharedStunSystem _stun = default!;
-    [Dependency] private ThrowingSystem _throwing = default!;
-    [Dependency] private ThrownItemSystem _thrownItem = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private VehicleWheelSystem _vehicleWheels = default!;
-    [Dependency] private EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private XenoSystem _xeno = default!;
-    [Dependency] private XenoAnimationsSystem _xenoAnimations = default!;
-    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
-    [Dependency] private CMArmorSystem _armor = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private readonly RMCObstacleSlammingSystem _rmcObstacleSlamming = default!;
+    [Dependency] private readonly RMCSlowSystem _slow = default!;
+    [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly ThrowingSystem _throwing = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly ThrownItemSystem _thrownItem = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly XenoAnimationsSystem _xenoAnimations = default!;
+    [Dependency] private readonly XenoSystem _xeno = default!;
+    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly SharedDestructibleSystem _destruct = default!;
+    [Dependency] private readonly RMCSizeStunSystem _sizeStun = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
 
+    private readonly ProtoId<DamageTypePrototype> _blunt = "Blunt";
+
+    private EntityQuery<PhysicsComponent> _physicsQuery;
+    private EntityQuery<ThrownItemComponent> _thrownItemQuery;
     private EntityQuery<XenoChargeDontHitComponent> _xenoChargeDontHitQuery;
 
     public override void Initialize()
     {
+        _physicsQuery = GetEntityQuery<PhysicsComponent>();
+        _thrownItemQuery = GetEntityQuery<ThrownItemComponent>();
         _xenoChargeDontHitQuery = GetEntityQuery<XenoChargeDontHitComponent>();
 
         SubscribeLocalEvent<XenoChargeComponent, XenoChargeActionEvent>(OnXenoChargeAction);
@@ -80,8 +76,6 @@ public sealed partial class XenoChargeSystem : EntitySystem
         SubscribeLocalEvent<XenoChargeComponent, StopThrowEvent>(OnXenoChargeStop);
         SubscribeLocalEvent<XenoChargeComponent, PreventCollideEvent>(OnXenoChargePreventCollide);
         SubscribeLocalEvent<XenoChargingComponent, PreventCollideEvent>(OnXenoChargingPreventCollide);
-
-        SubscribeLocalEvent<XenoChargeWindupComponent, CMGetArmorEvent>(OnXenoWindupChargeGetArmor);
     }
 
     private void OnXenoChargeAction(Entity<XenoChargeComponent> xeno, ref XenoChargeActionEvent args)
@@ -107,16 +101,12 @@ public sealed partial class XenoChargeSystem : EntitySystem
             Hidden = true,
         };
 
-        EnsureComp<XenoChargeWindupComponent>(xeno);
-        _armor.UpdateArmorValue(xeno.Owner);
         _stun.TrySlowdown(xeno, TimeSpan.FromSeconds(1.75f), false, 0f, 0f);
         _doAfter.TryStartDoAfter(doAfter);
     }
 
     private void OnXenoChargeDoAfterEvent(Entity<XenoChargeComponent> xeno, ref XenoChargeDoAfterEvent args)
     {
-        RemCompDeferred<XenoChargeWindupComponent>(xeno);
-        _armor.UpdateArmorValue(xeno.Owner);
         if (args.Cancelled)
             return;
 
@@ -195,25 +185,7 @@ public sealed partial class XenoChargeSystem : EntitySystem
                 return;
         }
 
-        var chargeDirection = xeno.Comp.Charge;
-        var isVehicle = HasComp<VehicleWheelSlotsComponent>(targetId);
-
-        if (!TryStopCrusherCharge(xeno))
-            return;
-
-        if (_whitelist.IsBlacklistFailOrNull(xeno.Comp.HitRefundBlacklist, targetId))
-        {
-            _xenoPlasma.RegenPlasma(xeno.Owner, xeno.Comp.HitRefundPlasma);
-            foreach (var (actionId, action) in _rmcActions.GetActionsWithEvent<XenoChargeActionEvent>(xeno))
-            {
-                if (action.Cooldown is { } cooldown)
-                {
-                    _actions.SetCooldown(actionId,
-                        cooldown.Start - xeno.Comp.HitRefundCooldown,
-                        cooldown.End - xeno.Comp.HitRefundCooldown);
-                }
-            }
-        }
+        StopCrusherCharge(xeno);
 
         if (_net.IsServer)
             _audio.PlayPvs(xeno.Comp.Sound, xeno);
@@ -226,32 +198,8 @@ public sealed partial class XenoChargeSystem : EntitySystem
                 structDamage = crush.SetDamage;
         }
 
-        DamageSpecifier? damage;
-        if (isVehicle)
-        {
-            damage = _hardpoints.DamageHardpoint(targetId, targetId, xeno.Comp.VehicleDamage.GetTotal().Float())
-                ? xeno.Comp.VehicleDamage
-                : null;
-        }
-        else
-        {
-            //var finalDamage = _xeno.TryApplyXenoSlashDamageMultiplier(targetId, structDamage);
-            damage = _damageable.TryChangeDamage(
-                targetId,
-                structDamage,
-                origin: xeno,
-                tool: xeno,
-                shouldIgnoreClawLogic: true);
-        }
-
-        if (_net.IsServer && isVehicle)
-        {
-            if (chargeDirection is { } chargeDir && !_vehicleWheels.HasAnyFunctionalWheel(targetId))
-                _gridVehicleMover.TryShoveVehicle(targetId, xeno, chargeDir);
-
-            if (TryComp(targetId, out GridVehicleMoverComponent? targetMover))
-                _rmcVehicles.DoInteriorCrashEffect(targetId, targetMover.MaxSpeed, targetMover.MaxSpeed);
-        }
+        //var finalDamage = _xeno.TryApplyXenoSlashDamageMultiplier(targetId, structDamage);
+        var damage = _damageable.TryChangeDamage(targetId, structDamage, origin: xeno, tool: xeno, shouldIgnoreClawLogic: true);
 
         if (damage?.GetTotal() > FixedPoint2.Zero && !TerminatingOrDeleted(targetId))
         {
@@ -304,15 +252,20 @@ public sealed partial class XenoChargeSystem : EntitySystem
         Dirty(xeno);
     }
 
-    private bool TryStopCrusherCharge(Entity<XenoChargeComponent> xeno)
+    private void StopCrusherCharge(Entity<XenoChargeComponent> xeno)
     {
-        if (!_deferredPhysics.TryQueueLandAndStopThrow(xeno))
-            return false;
+        if (_physicsQuery.TryGetComponent(xeno, out var physics) &&
+            _thrownItemQuery.TryGetComponent(xeno, out var thrown))
+        {
+            _thrownItem.LandComponent(xeno, thrown, physics, true);
+            _thrownItem.StopThrow(xeno, thrown);
+        }
 
         if (_timing.IsFirstTimePredicted && xeno.Comp.Charge is { } charge)
+        {
+            xeno.Comp.Charge = null;
             _xenoAnimations.PlayLungeAnimationEvent(xeno, charge);
-
-        return true;
+        }
     }
 
     private void OnXenoChargePreventCollide(Entity<XenoChargeComponent> xeno, ref PreventCollideEvent args)
@@ -349,11 +302,5 @@ public sealed partial class XenoChargeSystem : EntitySystem
     {
         if (_xenoChargeDontHitQuery.HasComp(args.OtherEntity))
             args.Cancelled = true;
-    }
-
-    private void OnXenoWindupChargeGetArmor(Entity<XenoChargeWindupComponent> xeno, ref CMGetArmorEvent args)
-    {
-        if (xeno.Comp.Running)
-            args.FrontalArmor += xeno.Comp.FrontalArmor;
     }
 }

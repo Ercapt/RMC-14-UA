@@ -49,17 +49,13 @@
   - type: Appearance
   - type: RMCNameItemOnVend
     item: Sidearm
-  - type: GunUnskilledUsable
+  - type: GunUnskilledPenalty
+    angleIncrease: 5
   - type: GunDualWielding
     weaponGroup: Handgun
   - type: GunPointBlank
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 0.85
-  - type: FixedIdentity
-    name: cm-chatsan-replacement-revolver
-    whitelist:
-      components:
-      - Xeno
 
 - type: Tag
   id: RMCMagazineRevolver

@@ -30,9 +30,6 @@
     minimumSpeed: 2
     damage: {}
   - type: RMCSmartFridgeInsertable
-  - type: SolutionTransfer
-    minTransferAmount: 1
-    maxTransferAmount: 60
 
 - type: entity
   parent: BaseBeakerMetallic
@@ -132,8 +129,6 @@
     solutions:
       beaker:
         maxVol: 120
-  - type: SolutionTransfer
-    maxTransferAmount: 120
   - type: SolutionContainerVisuals
     maxFillLevels: 5
     fillBaseName: beakerlarge
@@ -184,7 +179,6 @@
     maxFillLevels: 5
     fillBaseName: beakerbluespace
   - type: SolutionTransfer
-    minTransferAmount: 1
     transferAmount: 100
     maxTransferAmount: 300
     canChangeTransferAmount: true
@@ -305,7 +299,7 @@
       beaker:
         maxVol: 180
   - type: SolutionContainerVisuals
-    maxFillLevels: 6
+    maxFillLevels: 5
     fillBaseName: minitank
   - type: StaticPrice
     price: 20
@@ -317,7 +311,6 @@
     solution: beaker
   - type: SolutionTransfer
     transferAmount: 180
-    minTransferAmount: 1
     maxTransferAmount: 180
     canChangeTransferAmount: true
     transferAmounts:
@@ -364,23 +357,6 @@
     fillBaseName: can
   - type: SolutionTransfer
     transferAmount: 100
-    maxTransferAmount: 480
-    canChangeTransferAmount: true
-    transferAmounts:
-    - 5
-    - 10
-    - 15
-    - 20
-    - 25
-    - 30
-    - 40
-    - 60
-    - 80
-    - 95
-    - 100
-    - 120
-    - 240
-    - 480
   - type: StaticPrice
     price: 40
   - type: Tag
@@ -597,25 +573,6 @@
     solutions:
       beaker:
         maxVol: 500
-  - type: SolutionTransfer
-    transferAmount: 100
-    maxTransferAmount: 500
-    canChangeTransferAmount: true
-    transferAmounts:
-    - 5
-    - 10
-    - 15
-    - 20
-    - 25
-    - 30
-    - 40
-    - 60
-    - 80
-    - 100
-    - 120
-    - 240
-    - 300
-    - 500
   - type: SolutionContainerVisuals
     fillBaseName: reagentjug-
     inHandsMaxFillLevels: 5

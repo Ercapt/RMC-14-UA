@@ -33,8 +33,6 @@
     iconStateSpent: flare_spent
     turnOnBehaviourID: turn_on
     fadeOutBehaviourID: fade_out
-    heldPrefixLit: null
-    heldPrefixUnlit: null
     litSound:
       path: /Audio/_RMC14/Machines/flare_activate_2.ogg
       params:
@@ -56,21 +54,7 @@
     state: icon
   - type: Item
     size: Small
-    sprite: _RMC14/Objects/Misc/flares.rsi
-    inhandVisuals:
-      left:
-      - state: inhand-left
-      right:
-      - state: inhand-right
-  - type: ToggleableVisuals
-    spriteLayer: flame
-    inhandVisuals:
-      left:
-      - state: inhand-left-flame
-        color: "#FFA7A7"
-      right:
-      - state: inhand-right-flame
-        color: "#FFA7A7"
+    heldPrefix: unlit
   - type: Appearance
   - type: PointLight
     enabled: false
@@ -121,11 +105,6 @@
     proto: RMCFlareBullet
   - type: RMCAirProjectile
     prototype: RMCAirFlare
-  - type: FixedIdentity
-    name: cm-chatsan-replacement-flare
-    whitelist:
-      components:
-      - Xeno
 
 - type: entity
   parent: CMFlare
@@ -152,19 +131,6 @@
   - type: Icon
     sprite: _RMC14/Objects/Misc/cas_flares.rsi
     state: flare
-  - type: ToggleableVisuals
-    spriteLayer: flame
-    inhandVisuals:
-      left:
-      - state: inhand-left-flame
-        color: "#A7FFA7"
-      right:
-      - state: inhand-right-flame
-        color: "#A7FFA7"
-  - type: Item
-    size: Small
-    heldPrefix: unlit
-    sprite: _RMC14/Objects/Misc/cas_flares.rsi
   - type: PointLight
     color: "#AACCAA"
   - type: FlareSignal
@@ -233,11 +199,6 @@
     drawFov: false
   - type: DestroyedByExplosion
     isExplodable: true
-  - type: FixedIdentity
-    name: cm-chatsan-replacement-flare-cas
-    whitelist:
-      components:
-      - Xeno
 
 - type: entity
   parent: CMFlare
@@ -421,7 +382,6 @@
   - type: Tag
     tags:
     - CMFlarePack
-    - RMCBoxStorage
   - type: CMItemSlots
     count: 8
     slot:
@@ -437,10 +397,8 @@
     sprite: _RMC14/Objects/Storage/boxes.rsi
     layers:
     - state: m94_e
-      offset: 0, 0.05
       map: [ "emptyLayer" ]
     - state: m94
-      offset: 0, 0.05
       map: [ "fullLayer" ]
   - type: Appearance
   - type: GenericVisualizer
@@ -470,10 +428,8 @@
     sprite: _RMC14/Objects/Storage/boxes.rsi
     layers:
     - state: ck25_e
-      offset: 0, 0.05
       map: [ "emptyLayer" ]
     - state: ck25
-      offset: 0, 0.05
       map: [ "fullLayer" ]
   - type: CMItemSlots
     startingItem: CMFlareColonist
@@ -494,15 +450,6 @@
       visible: false
     - map: [ "enum.ExpendableLightVisualLayers.Overlay" ]
       state: overlay
-  - type: ToggleableVisuals
-    spriteLayer: flame
-    inhandVisuals:
-      left:
-      - state: inhand-left-flame
-        color: "#ec4b4b"
-      right:
-      - state: inhand-right-flame
-        color: "#ec4b4b"
   - type: PointLight
     color: "#FFCCCC"
   - type: ExpendableLight
@@ -526,14 +473,11 @@
   - type: Tag
     tags:
     - RMCPackFlareCAS
-    - RMCBoxStorage
   - type: Sprite
     layers:
     - state: m89_e
-      offset: 0, 0.05
       map: [ "emptyLayer" ]
     - state: m89
-      offset: 0, 0.05
       map: [ "fullLayer" ]
   - type: CMItemSlots
     count: 8
@@ -734,15 +678,6 @@
         visible: false
       - map: [ "enum.ExpendableLightVisualLayers.Overlay" ]
         state: overlay
-  - type: ToggleableVisuals
-    spriteLayer: flame
-    inhandVisuals:
-      left:
-      - state: inhand-left-flame
-        color: "#C156C2"
-      right:
-      - state: inhand-right-flame
-        color: "#C156C2"
   - type: PointLight
     enabled: false
     color: "#C8BFE7"
@@ -768,10 +703,8 @@
   - type: Sprite
     layers:
     - state: l96_e
-      offset: 0, 0.05
       map: [ "emptyLayer" ]
     - state: l96
-      offset: 0, 0.05
       map: [ "fullLayer" ]
   - type: CMItemSlots
     count: 8
@@ -838,15 +771,6 @@
         visible: false
       - map: [ "enum.ExpendableLightVisualLayers.Overlay" ]
         state: overlay
-  - type: ToggleableVisuals
-    spriteLayer: flame
-    inhandVisuals:
-      left:
-      - state: inhand-left-flame
-        color: "#F7AD35"
-      right:
-      - state: inhand-right-flame
-        color: "#F7AD35"
   - type: PointLight
     enabled: false
     color: "#F5D5A2"
@@ -872,10 +796,8 @@
   - type: Sprite
     layers:
     - state: r44_e
-      offset: 0, 0.05
       map: [ "emptyLayer" ]
     - state: r44
-      offset: 0, 0.05
       map: [ "fullLayer" ]
   - type: CMItemSlots
     count: 8
@@ -956,15 +878,6 @@
         visible: false
       - map: [ "enum.ExpendableLightVisualLayers.Overlay" ]
         state: overlay
-  - type: ToggleableVisuals
-    spriteLayer: flame
-    inhandVisuals:
-      left:
-      - state: inhand-left-flame
-        color: "#155FFF"
-      right:
-      - state: inhand-right-flame
-        color: "#155FFF"
   - type: PointLight
     enabled: false
     color: "#8EACED"
@@ -990,10 +903,8 @@
   - type: Sprite
     layers:
     - state: c18_e
-      offset: 0, 0.05
       map: [ "emptyLayer" ]
     - state: c18
-      offset: 0, 0.05
       map: [ "fullLayer" ]
   - type: CMItemSlots
     count: 8

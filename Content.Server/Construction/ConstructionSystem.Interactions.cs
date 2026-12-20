@@ -25,9 +25,9 @@ namespace Content.Server.Construction
 {
     public sealed partial class ConstructionSystem
     {
-        [Dependency] private IAdminLogManager _adminLogger = default!;
+        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
 #if EXCEPTION_TOLERANCE
-        [Dependency] private IRuntimeLog _runtimeLog = default!;
+        [Dependency] private readonly IRuntimeLog _runtimeLog = default!;
 #endif
 
         private readonly Queue<EntityUid> _constructionUpdateQueue = new();
@@ -294,7 +294,6 @@ namespace Content.Server.Construction
                             BreakOnDamage = false,
                             BreakOnMove = true,
                             NeedHand = true,
-                            RootEntity = true, // RMC14
                         };
 
                         var started  = _doAfterSystem.TryStartDoAfter(doAfterEventArgs);
@@ -357,15 +356,10 @@ namespace Content.Server.Construction
                     // If we're validating whether this event handles the step...
                     if (validation)
                     {
-                        // begin RMC14
-                        // Then we only really need to check whether the tool entity has a valid quality or not.
-                        foreach (var tool in toolInsertStep.Tools)
-                        {
-                            if (_toolSystem.HasQuality(interactUsing.Used, tool))
-                                return HandleResult.Validated;
-                        }
-                        return HandleResult.False;
-                        // end RMC14
+                        // Then we only really need to check whether the tool entity has that quality or not.
+                        return _toolSystem.HasQuality(interactUsing.Used, toolInsertStep.Tool)
+                            ? HandleResult.Validated
+                            : HandleResult.False;
                     }
 
                     // If we're handling an event after its DoAfter finished...
@@ -377,7 +371,7 @@ namespace Content.Server.Construction
                         interactUsing.User,
                         uid,
                         TimeSpan.FromSeconds(toolInsertStep.DoAfter),
-                        toolInsertStep.Tools,
+                        new [] { toolInsertStep.Tool },
                         new ConstructionInteractDoAfterEvent(EntityManager, interactUsing),
                         out var doAfter,
                         toolInsertStep.Fuel,

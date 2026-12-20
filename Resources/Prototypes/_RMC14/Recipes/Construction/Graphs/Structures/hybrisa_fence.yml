@@ -1,4 +1,4 @@
-- type: constructionGraph
+﻿- type: constructionGraph
   parent: RMC
   id: RMCFenceHybrisa
   start: start
@@ -21,9 +21,7 @@
     edges:
     - to: rmcFenceBroken
       steps:
-      - tools:
-        - Cutting
-        - FenceCutting
+      - tool: Cutting
         doAfter: 1.0
 
   - node: rmcFenceBroken
@@ -36,9 +34,7 @@
         amount: 10
       - !type:DeleteEntity
       steps:
-      - tools:
-        - Cutting
-        - FenceCutting
+      - tool: Cutting
         doAfter: 5.0
     - to: fenceMetal
       steps:

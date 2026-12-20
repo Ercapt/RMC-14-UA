@@ -5,7 +5,7 @@ namespace Content.Shared._RMC14.Requisitions.Components;
 
 [DataRecord]
 [Serializable, NetSerializable]
-public sealed partial class RequisitionsRandomCrates
+public sealed class RequisitionsRandomCrates
 {
     [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan Every;

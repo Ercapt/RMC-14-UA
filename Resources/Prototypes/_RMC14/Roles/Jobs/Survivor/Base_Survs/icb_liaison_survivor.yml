@@ -2,6 +2,7 @@
   parent: CMSurvivorCorporate
   id: CMSurvivorICB
   name: cm-job-name-survivor-icb
+  description: cm-job-description-survivor
   spawnMenuRoleName: Interstellar Commerce Bureau Liaison (Survivor)
   icon: "RMCJobIconICBLiaison"
   ranks:
@@ -25,10 +26,10 @@
       prefix: cm-job-prefix-survivor-icb
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
         state: icc
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
         state: background_cmb
 
 - type: startingGear

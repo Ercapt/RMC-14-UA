@@ -45,8 +45,6 @@
     tier: 0
     hudOffset: -0.1,0.1
     oldHudOffset: 0,0.4 # Mriya. Старі/наші версії спрайтів
-    hudRankIconScale: 0.85
-    hudRankIconOffset: 0.06,0.15
     contributesToVictory: false
     countedInSlots: false
     unlockAt: 0
@@ -137,7 +135,7 @@
         3.0
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: parasite
   - type: AddAccentClothing
     accent: ReplacementAccent
@@ -156,10 +154,10 @@
       3: rmc-xeno-elder-parasite
       4: rmc-xeno-ancient-parasite
       5: rmc-xeno-prime-parasite
-      6: rmc-xeno-prime-parasite
-      7: rmc-xeno-prime-parasite
-      8: rmc-xeno-prime-parasite
-      9: rmc-xeno-prime-parasite
+      6: rmc-xeno-prime-parasite # Mriya
+      7: rmc-xeno-prime-parasite # Mriya
+      8: rmc-xeno-prime-parasite # Mriya
+      9: rmc-xeno-prime-parasite # Mriya
   - type: FixedIdentity
     name: cm-job-name-xeno-parasite
   - type: VentCrawler
@@ -172,8 +170,6 @@
     components:
     - type: ComplexInteraction
     - type: CanBeLarvaQueued
-    - type: XenoLastStandable
-    - type: SSDIndicator # Mriya
 
 - type: entity
   parent: CMXenoParasiteBase

@@ -194,14 +194,12 @@ public sealed partial class BorgSystem
 
             if (!component.ItemsCreated)
             {
-                item = SpawnAttachedTo(itemProto, xform.Coordinates);
+                item = Spawn(itemProto, xform.Coordinates);
             }
             else
             {
-                // RMC14
                 item = component.ProvidedContainer.ContainedEntities
-                    .FirstOrDefault(ent => Prototype(ent)?.ID == itemProto.Id);
-                // RMC14
+                    .FirstOrDefault(ent => Prototype(ent)?.ID == itemProto);
                 if (!item.IsValid())
                 {
                     Log.Debug($"no items found: {component.ProvidedContainer.ContainedEntities.Count}");

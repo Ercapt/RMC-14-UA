@@ -5,9 +5,9 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Admin;
 
-public abstract partial class SharedRMCAdminSystem : EntitySystem
+public abstract class SharedRMCAdminSystem : EntitySystem
 {
-    [Dependency] private ISharedAdminManager _admin = default!;
+    [Dependency] private readonly ISharedAdminManager _admin = default!;
 
     public override void Initialize()
     {

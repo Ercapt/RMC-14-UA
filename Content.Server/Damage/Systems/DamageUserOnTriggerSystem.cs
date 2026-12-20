@@ -5,9 +5,9 @@ using Content.Shared.Damage.Components;
 namespace Content.Server.Damage.Systems;
 
 // System for damage that occurs on specific trigger, towards the user..
-public sealed partial class DamageUserOnTriggerSystem : EntitySystem
+public sealed class DamageUserOnTriggerSystem : EntitySystem
 {
-    [Dependency] private DamageableSystem _damageableSystem = default!;
+    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
 
     public override void Initialize()
     {

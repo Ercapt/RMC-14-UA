@@ -8,25 +8,25 @@
   },
   "states": [
     {
-      "name": "telebaton-icon"
+      "name": "telebaton_off"
     },
     {
-      "name": "telebaton-on"
+      "name": "telebaton_on"
     },
     {
-      "name": "inhand-right-on",
+      "name": "on-inhand-right",
       "directions": 4
     },
     {
-      "name": "telebaton-inhand-right",
+      "name": "off-inhand-right",
       "directions": 4
     },
     {
-      "name": "telebaton-inhand-left",
+      "name": "off-inhand-left",
       "directions": 4
     },
     {
-      "name": "inhand-left-on",
+      "name": "on-inhand-left",
       "directions": 4
     }
   ]

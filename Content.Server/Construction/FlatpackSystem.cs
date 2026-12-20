@@ -11,11 +11,11 @@ using Robust.Shared.Timing;
 namespace Content.Server.Construction;
 
 /// <inheritdoc/>
-public sealed partial class FlatpackSystem : SharedFlatpackSystem
+public sealed class FlatpackSystem : SharedFlatpackSystem
 {
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private AmbientSoundSystem _ambientSound = default!;
-    [Dependency] private ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly AmbientSoundSystem _ambientSound = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -87,13 +87,11 @@ public sealed partial class FlatpackSystem : SharedFlatpackSystem
             cost = GetFlatpackCreationCost(ent, (board, machine));
             proto = machine.Prototype;
         }
-        // RMC14
-        else if (TryComp<ComputerBoardComponent>(board, out var computer) && computer.Prototype is { } computerPrototype)
+        else if (TryComp<ComputerBoardComponent>(board, out var computer) && computer.Prototype != null)
         {
             cost = GetFlatpackCreationCost(ent, null);
-            proto = computerPrototype;
+            proto = computer.Prototype;
         }
-        // RMC14
         else
         {
             Log.Error($"Encountered invalid flatpack board while packing: {ToPrettyString(board)}");
@@ -103,7 +101,7 @@ public sealed partial class FlatpackSystem : SharedFlatpackSystem
         if (!MaterialStorage.TryChangeMaterialAmount((ent, null), cost))
             return;
 
-        var flatpack = SpawnAttachedTo(comp.BaseFlatpackPrototype, Transform(ent).Coordinates);
+        var flatpack = Spawn(comp.BaseFlatpackPrototype, Transform(ent).Coordinates);
         SetupFlatpack(flatpack, proto, board);
         Del(board);
     }

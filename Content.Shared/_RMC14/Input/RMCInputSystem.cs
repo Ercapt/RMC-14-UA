@@ -6,10 +6,10 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Input;
 
-public sealed partial class RMCInputSystem : EntitySystem
+public sealed class RMCInputSystem : EntitySystem
 {
-    [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private INetManager _net = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     private bool _activeInputMoverEnabled;
 

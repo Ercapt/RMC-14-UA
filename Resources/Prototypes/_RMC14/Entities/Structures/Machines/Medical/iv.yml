@@ -1,6 +1,6 @@
 - type: entity
   parent: CMBaseStructureCorrodible
-  id: RMCIVStand
+  id: CMIV
   name: крапельниця
   description: Дозволяє вливати кров пацієнту або брати її для переливання.
   suffix: IV, empty

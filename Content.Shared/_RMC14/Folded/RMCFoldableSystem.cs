@@ -2,9 +2,9 @@ using Content.Shared.Foldable;
 
 namespace Content.Shared._RMC14.Folded;
 
-public sealed partial class RMCFoldableSystem : EntitySystem
+public sealed class RMCFoldableSystem : EntitySystem
 {
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {

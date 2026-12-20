@@ -2,58 +2,48 @@ using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Tools;
 using Robust.Shared.Prototypes;
-using System.Linq;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.Construction.Steps
 {
     [DataDefinition]
     public sealed partial class ToolConstructionGraphStep : ConstructionGraphStep
     {
-        // Begin RMC14        
-        [DataField("tools", required:true)]
-        public List<ProtoId<ToolQualityPrototype>> Tools { get; private set; } = new();
-        // End RMC14
+        [DataField("tool", required:true, customTypeSerializer:typeof(PrototypeIdSerializer<ToolQualityPrototype>))]
+        public string Tool { get; private set; } = string.Empty;
 
         [DataField("fuel")] public float Fuel { get; private set; } = 10;
 
-        [DataField("examine")] public LocId? Examine { get; private set; }
+        [DataField("examine")] public string ExamineOverride { get; private set; } = string.Empty;
 
-        // Begin RMC14
+        // RMC14
         [DataField] public DuplicateConditions DuplicateConditions { get; private set; }
 
         public override void DoExamine(ExaminedEvent examinedEvent)
         {
-            if (Examine is { } examineOverride)
+            if (!string.IsNullOrEmpty(ExamineOverride))
             {
-                examinedEvent.PushMarkup(Loc.GetString(examineOverride));
+                examinedEvent.PushMarkup(Loc.GetString(ExamineOverride));
                 return;
             }
 
-            var protoManager = IoCManager.Resolve<IPrototypeManager>();
-            foreach (var tool in Tools)
-            {
-                if (!protoManager.TryIndex(tool, out ToolQualityPrototype? quality))
-                    continue;
+            if (string.IsNullOrEmpty(Tool) || !IoCManager.Resolve<IPrototypeManager>().TryIndex(Tool, out ToolQualityPrototype? quality))
+                return;
 
-                examinedEvent.PushMarkup(Loc.GetString("construction-use-tool-entity", ("toolName", Loc.GetString(quality.ToolName))));
-            }
+            examinedEvent.PushMarkup(Loc.GetString("construction-use-tool-entity", ("toolName", Loc.GetString(quality.ToolName))));
+
         }
 
         public override ConstructionGuideEntry GenerateGuideEntry()
         {
-            var prototype = IoCManager.Resolve<IPrototypeManager>();
-
-            var qualities = Tools.Select(tool => prototype.Index<ToolQualityPrototype>(tool)).ToList();
-            
-            var names = qualities.Select(quality => Loc.GetString(quality.ToolName)).ToList();
+            var quality = IoCManager.Resolve<IPrototypeManager>().Index<ToolQualityPrototype>(Tool);
 
             return new ConstructionGuideEntry()
             {
-                Localization = names.Count == 1 ? "construction-presenter-tool-step":"construction-presenter-tool-step-multiple",
-                Arguments = new (string, object)[] { ("tools", string.Join(", ", names)) },
-                Icon = qualities[0].Icon,
+                Localization = "construction-presenter-tool-step",
+                Arguments = new (string, object)[]{("tool", quality.ToolName)},
+                Icon = quality.Icon,
             };
         }
     }
 }
-// End RMC14

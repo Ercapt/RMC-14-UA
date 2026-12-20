@@ -32,7 +32,8 @@
     baseDelay: 0.2
   - type: RMCNameItemOnVend
     item: PrimaryGun
-  - type: GunUnskilledUsable
+  - type: GunUnskilledPenalty
+    angleIncrease: 20
   - type: Tag
     tags:
     - RMCWeaponSMG
@@ -44,11 +45,6 @@
     rsi:
       sprite: _RMC14/Interface/MousePointer/pistol_mouse.rsi
       state: all
-  - type: FixedIdentity
-    name: cm-chatsan-word-replacement-m63
-    whitelist:
-      components:
-      - Xeno
 
 - type: entity
   parent: BaseCartridgeCaselessRifle
@@ -57,7 +53,6 @@
   components:
   - type: CartridgeAmmo
     deleteOnSpawn: true
-    muzzleFlash: MuzzleFlashEffectSMG
 
 - type: Tag
   id: RMCWeaponSMG

@@ -3,7 +3,7 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.Xenonids.HiveTeam;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class HiveTeamsComponent : Component
 {
     public const int TeamCount = 4;
@@ -13,9 +13,8 @@ public sealed partial class HiveTeamsComponent : Component
     public List<HiveTeamEntry> Teams = [];
 }
 
-[DataDefinition]
 [Serializable, NetSerializable]
-public sealed partial class HiveTeamEntry
+public sealed class HiveTeamEntry
 {
     [DataField]
     public NetEntity? Leader;

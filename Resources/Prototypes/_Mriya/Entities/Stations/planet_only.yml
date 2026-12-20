@@ -1,9 +1,0 @@
-- type: entity
-  id: MriyaPlanetOnlyStation
-  parent:
-  - BaseStation
-  - BaseStationJobsSpawning
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: StationJobs
-    availableJobs: {}

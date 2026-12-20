@@ -2,7 +2,7 @@
   parent: CMSurvivor
   id: CMSurvivorSecurity
   name: cm-job-name-survivor-security
-  description: rmc-job-description-survivor-security
+  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorSecurity
   ranks:
     RMCRankCivilianSeniorOfficer:
@@ -72,9 +72,9 @@
   - type: EntityPreset
     primaryWeapons:
     - [ RMCBeltMarineMAR, RMCWeaponRifleMAR30 ]
-    - [ RMCBeltMarinePCAC5, RMCWeaponSMGPCAC5A4 ]
+    - [ CMBeltMarineMP5, WeaponSMGMP5 ]
     - [ CMBeltMarineBuckshot, RMCWeaponShotgunM12 ]
-    - [ RMCBeltMarineCR16, RMCWeaponRifleCR16 ]
+    - [ CMBeltMarineM16, WeaponRifleM16 ]
     primaryWeaponChance: 1
 
 - type: entity
@@ -94,5 +94,3 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorSecurity
-  - type: EquipEntityPreset
-    preset: RMCSurvivorPresetSecurity

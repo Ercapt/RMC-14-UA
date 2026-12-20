@@ -7,13 +7,11 @@
   - sprite: /Textures/_RMC14/Interface/Alerts/xeno_night_vision.rsi
     state: nightvision_half
   - sprite: /Textures/_RMC14/Interface/Alerts/xeno_night_vision.rsi
-    state: nightvision_threequarters
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_night_vision.rsi
     state: nightvision_full
   name: Нічне Бачення
   description: Натисніть щоб перемкнути те як ви бачите в темряві.
   minSeverity: 0
-  maxSeverity: 3
+  maxSeverity: 2
   clickEvent: !type:ToggleNightVisionAlertEvent
 
 - type: alert

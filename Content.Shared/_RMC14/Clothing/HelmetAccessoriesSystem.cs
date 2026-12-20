@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using Content.Shared.Clothing;
+﻿using Content.Shared.Clothing;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
@@ -10,11 +9,11 @@ using Robust.Shared.Containers;
 
 namespace Content.Shared._RMC14.Clothing;
 
-public sealed partial class HelmetAccessoriesSystem : EntitySystem
+public sealed class HelmetAccessoriesSystem : EntitySystem
 {
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private SharedItemSystem _item = default!;
-    [Dependency] private ItemToggleSystem _itemToggle = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly SharedItemSystem _item = default!;
+    [Dependency] private readonly ItemToggleSystem _itemToggle = default!;
 
     private EntityQuery<StorageComponent> _storageQuery;
     private EntityQuery<HelmetAccessoryComponent> _accessoryQuery;
@@ -69,19 +68,13 @@ public sealed partial class HelmetAccessoriesSystem : EntitySystem
         if (storage.Container == null)
             return;
 
-        var accessories = new List<(EntityUid Uid, HelmetAccessoryComponent Comp)>();
+        var index = 0;
         foreach (var item in storage.Container.ContainedEntities)
         {
-            if (_accessoryQuery.TryComp(item, out var comp))
-                accessories.Add((item, comp));
-        }
-
-        // Lower DrawOrder is drawn first (underneath).
-        // so accessories with the same DrawOrder keep their insertion order.
-        var index = 0;
-        foreach (var (item, accessoryComp) in accessories.OrderBy(a => a.Comp.DrawOrder))
-        {
             var layer = $"enum.{nameof(HelmetAccessoryLayers)}.{HelmetAccessoryLayers.Helmet}{index}_{Name(ent.Owner)}";
+
+            if (!_accessoryQuery.TryComp(item, out var accessoryComp))
+                continue;
 
             var rsi = _itemToggle.IsActivated(item) && accessoryComp.ToggledRsi != null
                 ? (ent.Comp.IsHat && accessoryComp.HatToggledRsi != null ? accessoryComp.HatToggledRsi : accessoryComp.ToggledRsi)

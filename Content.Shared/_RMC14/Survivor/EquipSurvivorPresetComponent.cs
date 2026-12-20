@@ -4,9 +4,6 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Survivor;
 
-/// <summary>
-/// Does not apply on pre spawned ghost roles. Use EquipEntityPreset.
-/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(SurvivorSystem))]
 public sealed partial class EquipSurvivorPresetComponent : Component

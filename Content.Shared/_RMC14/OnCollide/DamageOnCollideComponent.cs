@@ -1,5 +1,4 @@
 using Content.Shared._RMC14.Atmos;
-using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
 using Content.Shared.Physics;
@@ -26,9 +25,6 @@ public sealed partial class DamageOnCollideComponent : Component
     [DataField]
     public DamageSpecifier ChainDamage = new();
 
-    [DataField]
-    public DamageSpecifier? InitialHitDamageBonus = new();
-
     [DataField, AutoNetworkedField]
     public HashSet<EntityUid> Damaged = new();
 
@@ -51,19 +47,19 @@ public sealed partial class DamageOnCollideComponent : Component
     public bool Fire = false;
 
     [DataField]
-    public CollisionGroup Collision = CollisionGroup.FullTileLayer;
+    public CollisionGroup Collision = CollisionGroup.HighImpassable | CollisionGroup.MidImpassable | CollisionGroup.LowImpassable | CollisionGroup.BulletImpassable | CollisionGroup.InteractImpassable;
 
     [DataField]
-    public int AcidComboMaxTier = 2;
+    public TimeSpan AcidComboDuration;
 
     [DataField]
     public DamageSpecifier? AcidComboDamage;
 
     [DataField]
-    public DamageSpecifier? AcidComboDamageChain;
+    public TimeSpan AcidComboParalyze;
 
     [DataField]
-    public TimeSpan AcidComboParalyze;
+    public int AcidComboResists;
 
     [DataField]
     public int DirectHitMultiplier = 3;

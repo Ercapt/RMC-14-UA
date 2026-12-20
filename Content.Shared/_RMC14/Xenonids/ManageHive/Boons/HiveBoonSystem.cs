@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Atmos;
@@ -10,7 +10,6 @@ using Content.Shared._RMC14.GameTicking;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Announce;
-using Content.Shared._RMC14.PlayTimeTracking;
 using Content.Shared._RMC14.Repairable;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids.Announce;
@@ -22,8 +21,9 @@ using Content.Shared.Examine;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Players.PlayTimeTracking;
 using Content.Shared.Popups;
-using Robust.Shared.Audio.Systems;
+using Content.Shared.Roles;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -36,30 +36,29 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.ManageHive.Boons;
 
-public sealed partial class HiveBoonSystem : EntitySystem
+public sealed class HiveBoonSystem : EntitySystem
 {
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private AreaSystem _area = default!;
-    [Dependency] private IComponentFactory _compFactory = default!;
-    [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private DialogSystem _dialog = default!;
-    [Dependency] private SharedGameTicker _gameTicker = default!;
-    [Dependency] private SharedXenoHiveSystem _hive = default!;
-    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private SharedMindSystem _mind = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedRMCGameTickerSystem _rmcGameTicker = default!;
-    [Dependency] private RMCMapSystem _rmcMap = default!;
-    [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
-    [Dependency] private SharedRMCPlayTimeManager _rmcPlaytime = default!;
-    [Dependency] private ISerializationManager _serialization = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly AreaSystem _area = default!;
+    [Dependency] private readonly IComponentFactory _compFactory = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly DialogSystem _dialog = default!;
+    [Dependency] private readonly SharedGameTicker _gameTicker = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
+    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private readonly SharedMindSystem _mind = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly ISharedPlaytimeManager _playtime = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SharedRMCGameTickerSystem _rmcGameTicker = default!;
+    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
+    [Dependency] private readonly RMCPlanetSystem _rmcPlanet = default!;
+    [Dependency] private readonly ISerializationManager _serialization = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
 
     private static readonly EntProtoId<HiveBoonDefinitionComponent> KingBoonId = "RMCHiveBoonKing";
     private static readonly EntProtoId<HiveKingCocoonComponent> KingCocoonId = "RMCHiveCocoonKing";
@@ -80,6 +79,8 @@ public sealed partial class HiveBoonSystem : EntitySystem
     private TimeSpan _kingVoteStartHatchingTime;
 
     private EntityQuery<ExcludedFromKingVoteComponent> _excludedFromKingVoteQuery;
+
+    private readonly HashSet<ProtoId<PlayTimeTrackerPrototype>> _xenoJobs = new();
 
     public override void Initialize()
     {
@@ -351,6 +352,13 @@ public sealed partial class HiveBoonSystem : EntitySystem
 
     private void StartKingVote(Entity<HiveKingCocoonComponent> cocoon)
     {
+        _xenoJobs.Clear();
+        foreach (var prototype in _prototype.EnumeratePrototypes<PlayTimeTrackerPrototype>())
+        {
+            if (prototype.IsXeno)
+                _xenoJobs.Add(prototype.ID);
+        }
+
         var options = new List<DialogOption>();
         var canVoteList = new List<EntityUid>();
         var netCocoon = GetNetEntity(cocoon);
@@ -396,16 +404,27 @@ public sealed partial class HiveBoonSystem : EntitySystem
         }
 
         canVote = true;
-
+        IReadOnlyDictionary<string, TimeSpan> playTimes;
         try
         {
-            if (_rmcPlaytime.GetTotalXenoPlaytime(xeno.Comp.PlayerSession) < _kingVoteCandidateTimeRequired)
-                return;
+            playTimes = _playtime.GetPlayTimes(xeno.Comp.PlayerSession);
         }
         catch
         {
             return;
         }
+
+        var totalTime = TimeSpan.Zero;
+        foreach (var (jobId, jobTime) in playTimes)
+        {
+            if (!_xenoJobs.Contains(jobId))
+                continue;
+
+            totalTime += jobTime;
+        }
+
+        if (totalTime < _kingVoteCandidateTimeRequired)
+            return;
 
         canBeKing = true;
     }
@@ -477,7 +496,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
     public void TryActivateBoon(Entity<ManageHiveComponent> manage, EntProtoId<HiveBoonDefinitionComponent> boon)
     {
         if (!_prototype.TryIndex(boon, out var boonProto) ||
-            !boonProto.TryComp(out HiveBoonDefinitionComponent? boonComp, _compFactory))
+            !boonProto.TryGetComponent(out HiveBoonDefinitionComponent? boonComp, _compFactory))
         {
             return;
         }
@@ -608,7 +627,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
     private bool TryGetUnlockAt(Entity<HiveBoonsComponent> boons, EntProtoId<HiveBoonDefinitionComponent> boonId, out TimeSpan unlockAt)
     {
         if (!_prototype.TryIndex(boonId, out var boon) ||
-            !boon.TryComp(out HiveBoonDefinitionComponent? boonComp, _compFactory))
+            !boon.TryGetComponent(out HiveBoonDefinitionComponent? boonComp, _compFactory))
         {
             unlockAt = TimeSpan.Zero;
             return false;
@@ -637,7 +656,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
         var boons = ImmutableArray.CreateBuilder<(EntityPrototype Prototype, HiveBoonDefinitionComponent Component)>();
         foreach (var prototype in _prototype.EnumeratePrototypes<EntityPrototype>())
         {
-            if (!prototype.TryComp(out HiveBoonDefinitionComponent? comp, _compFactory))
+            if (!prototype.TryGetComponent(out HiveBoonDefinitionComponent? comp, _compFactory))
                 continue;
 
             boons.Add((prototype, comp));
@@ -790,8 +809,6 @@ public sealed partial class HiveBoonSystem : EntitySystem
             var king = SpawnAtPosition(cocoonComp.Spawn, cocoonId.ToCoordinates());
             _hive.SetSameHive(cocoonId, king);
             EnsureComp<HiveConstructionSuppressAnnouncementsComponent>(cocoonId);
-            // Audio
-            _audio.PlayGlobal(cocoonComp.KingMusic, Filter.Broadcast(), true);
             QueueDel(cocoonId);
 
             foreach (var (user, _) in votes)

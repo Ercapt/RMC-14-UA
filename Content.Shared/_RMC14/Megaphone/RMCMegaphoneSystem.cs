@@ -1,13 +1,13 @@
 using Content.Shared.Interaction.Events;
 using Content.Shared._RMC14.Dialog;
-using Content.Shared.Examine;
 using Robust.Shared.Serialization;
+using Content.Shared.Examine;
 
 namespace Content.Shared._RMC14.Megaphone;
 
-public sealed partial class RMCMegaphoneSystem : EntitySystem
+public sealed class RMCMegaphoneSystem : EntitySystem
 {
-    [Dependency] private DialogSystem _dialog = default!;
+    [Dependency] private readonly DialogSystem _dialog = default!;
 
     public override void Initialize()
     {
@@ -21,9 +21,7 @@ public sealed partial class RMCMegaphoneSystem : EntitySystem
     {
         args.Handled = true;
 
-        var ev = new MegaphoneInputEvent(
-            GetNetEntity(args.User),
-            VoiceRangeMultiplier: ent.Comp.VoiceRangeMultiplier);
+        var ev = new MegaphoneInputEvent(GetNetEntity(args.User));
         _dialog.OpenInput(args.User, Loc.GetString("rmc-megaphone-ui-text"), ev, largeInput: false, characterLimit: 150);
     }
 
@@ -34,7 +32,4 @@ public sealed partial class RMCMegaphoneSystem : EntitySystem
 }
 
 [Serializable, NetSerializable]
-public sealed record MegaphoneInputEvent(
-    NetEntity Actor,
-    string Message = "",
-    float VoiceRangeMultiplier = 1.5f) : DialogInputEvent(Message);
+public sealed record MegaphoneInputEvent(NetEntity Actor, string Message = "") : DialogInputEvent(Message);

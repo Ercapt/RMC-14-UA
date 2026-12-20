@@ -13,12 +13,12 @@ using Robust.Shared.Utility;
 namespace Content.Server.Mapping
 {
     [AdminCommand(AdminFlags.Host)]
-    public sealed partial class MappingCommand : LocalizedEntityCommands
+    public sealed class MappingCommand : LocalizedEntityCommands
     {
-        [Dependency] private IResourceManager _resourceMgr = default!;
-        [Dependency] private SharedMapSystem _mapSystem = default!;
-        [Dependency] private MappingSystem _mappingSystem = default!;
-        [Dependency] private MapLoaderSystem _mapLoader = default!;
+        [Dependency] private readonly IResourceManager _resourceMgr = default!;
+        [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+        [Dependency] private readonly MappingSystem _mappingSystem = default!;
+        [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
 
         public override string Command => "mapping";
 
@@ -152,18 +152,16 @@ namespace Content.Server.Mapping
             }
 
             // don't interrupt mapping with events or auto-shuttle
-            //shell.ExecuteCommand("changecvar events.enabled false"); – Mriya. Вирізаємо зайве
-            //shell.ExecuteCommand("changecvar shuttle.auto_call_time 0"); – Mriya
+            shell.ExecuteCommand("changecvar events.enabled false");
+            shell.ExecuteCommand("changecvar shuttle.auto_call_time 0");
 
-            // Mriya start
-            //if (grid != null)
-            //    _mappingSystem.ToggleAutosave(grid.Value.Owner, toLoad ?? "NEWGRID");
-            //else
-            //    _mappingSystem.ToggleAutosave(mapId, toLoad ?? "NEWMAP");
-            // Mriya end
+            if (grid != null)
+                _mappingSystem.ToggleAutosave(grid.Value.Owner, toLoad ?? "NEWGRID");
+            else
+                _mappingSystem.ToggleAutosave(mapId, toLoad ?? "NEWMAP");
 
             shell.ExecuteCommand($"tp 0 0 {mapId}");
-            //shell.RemoteExecuteCommand("mappingclientsidesetup"); – Mriya
+            shell.RemoteExecuteCommand("mappingclientsidesetup");
             DebugTools.Assert(_mapSystem.IsPaused(mapId));
 
             if (args.Length != 2)

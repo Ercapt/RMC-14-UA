@@ -8,11 +8,11 @@ namespace Content.Shared.Access;
 public sealed partial class AccessGroupPrototype : IInheritingPrototype
 {
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<AccessGroupPrototype>))]
-    public string[]? Parents { get; private set; }
+    public string[]? Parents { get; }
 
     [NeverPushInheritance]
     [AbstractDataField]
-    public bool Abstract { get; private set; }
+    public bool Abstract { get; }
 
     /// <summary>
     ///     Denotes what faction this group belongs to.

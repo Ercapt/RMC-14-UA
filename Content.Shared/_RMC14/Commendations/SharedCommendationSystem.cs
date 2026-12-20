@@ -9,9 +9,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Commendations;
 
-public abstract partial class SharedCommendationSystem : EntitySystem
+public abstract class SharedCommendationSystem : EntitySystem
 {
-    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
 
     protected readonly List<RoundCommendationEntry> RoundCommendations = new();
 

@@ -13,7 +13,7 @@ namespace Content.Server.Silicons.Borgs;
 /// <inheritdoc/>
 public sealed partial class BorgSystem
 {
-    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private readonly EmagSystem _emag = default!;
 
     private void InitializeTransponder()
     {

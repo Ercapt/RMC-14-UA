@@ -2,13 +2,14 @@
   parent: CMSurvivorSecurity
   id: RMCSurvivorShivasILRCPeacekeeper
   name: cm-job-name-survivor-un-peacekeeper
+  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorShivasILRCPeacekeeper
   spawnMenuRoleName: ILRC Peacekeeper (Shivas Survivor)
   camouflageStartingGear: null
 
 - type: startingGear
-  parent: RMCGearSurvivorSecurity
+  parent: RMCGearSurvivorILRCPeacekeeper
   id: RMCGearSurvivorShivasILRCPeacekeeper
   equipment:
     head: RMCHeadUshanka
@@ -16,8 +17,6 @@
     outerClothing: RMCCoatSnowSurvivorSecurity
     gloves: RMCHandsVeteran
     shoes: RMCBootsPMC
-    jumpsuit: RMCJumpsuitRiotControl
-
 
 - type: entity
   parent: CMSpawnPointJobBase

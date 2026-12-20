@@ -1,39 +1,24 @@
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.Xenonids.Construction.RecoveryNode;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class RecoveryNodeComponent : Component
 {
-    [DataField(required: true), AutoNetworkedField]
-    public RecoveryType RecoveryType;
+    [DataField, AutoNetworkedField]
+    public FixedPoint2 HealAmount = 25;
 
     [DataField, AutoNetworkedField]
-    public EntProtoId RecoveryEffect = "RMCEffectHealBusy";
+    public float HealRange = 1.5F;
 
     [DataField, AutoNetworkedField]
-    public FixedPoint2 RecoveryAmount = 25;
+    public TimeSpan HealCooldown = TimeSpan.FromSeconds(3);
 
     [DataField, AutoNetworkedField]
-    public float Range = 1.5f;
-
-    [DataField, AutoNetworkedField]
-    public TimeSpan Cooldown = TimeSpan.FromSeconds(3);
-
-    [DataField, AutoNetworkedField, AutoPausedField]
-    public TimeSpan NextRecoveryAt;
+    public TimeSpan NextHealAt;
 
     [DataField]
-    public DoAfterId? DoAfter;
-}
-
-[Serializable, NetSerializable]
-public enum RecoveryType
-{
-    Health,
-    Plasma,
+    public DoAfterId? HealDoAfter;
 }

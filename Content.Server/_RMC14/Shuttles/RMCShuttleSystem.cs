@@ -9,12 +9,12 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Server._RMC14.Shuttles;
 
-public sealed partial class RMCShuttleSystem : SharedRMCShuttleSystem
+public sealed class RMCShuttleSystem : SharedRMCShuttleSystem
 {
-    [Dependency] private AudioSystem _audio = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private MapSystem _mapSystem = default!;
-    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private readonly AudioSystem _audio = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly MapSystem _mapSystem = default!;
+    [Dependency] private readonly TransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -55,7 +55,7 @@ public sealed partial class RMCShuttleSystem : SharedRMCShuttleSystem
         if (!TryComp(ent, out MapGridComponent? grid))
             return;
 
-        var enumerator = _mapSystem.GetAllTiles(ent, grid);
+        var enumerator = _mapSystem.GetAllTilesEnumerator(ent, grid);
         while (enumerator.MoveNext(out var tile))
         {
             if(!TryComp(ent, out MapGridComponent? mapGrid))

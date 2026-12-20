@@ -15,14 +15,12 @@ namespace Content.Server.Power.Nodes
             MapGridComponent? grid,
             IEntityManager entMan)
         {
-            if (!xform.Anchored || grid == null || xform.GridUid is not { } gridUid)
+            if (!xform.Anchored || grid == null)
                 yield break;
 
-            var mapSystem = entMan.System<SharedMapSystem>();
-            var gridEnt = new Entity<MapGridComponent>(gridUid, grid);
-            var gridIndex = mapSystem.TileIndicesFor(gridEnt, xform.Coordinates);
+            var gridIndex = grid.TileIndicesFor(xform.Coordinates);
 
-            var nodes = NodeHelpers.GetCardinalNeighborNodes(nodeQuery, gridEnt, gridIndex, mapSystem, includeSameTile: false);
+            var nodes = NodeHelpers.GetCardinalNeighborNodes(nodeQuery, grid, gridIndex, includeSameTile: false);
             foreach (var (dir, node) in nodes)
             {
                 if (node is CableTerminalNode

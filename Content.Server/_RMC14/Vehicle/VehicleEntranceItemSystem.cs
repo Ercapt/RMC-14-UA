@@ -8,16 +8,15 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Vehicle;
 
-public sealed partial class VehicleEntranceItemSystem : EntitySystem
+public sealed class VehicleEntranceItemSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> HandGrenadeTag = "HandGrenade";
     private static readonly ProtoId<TagPrototype> GrenadeTag = "Grenade";
 
-    [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private TagSystem _tag = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private VehicleSystem _vehicle = default!;
-    [Dependency] private VehicleLockSystem _vehicleLock = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly VehicleSystem _vehicle = default!;
 
     public override void Initialize()
     {
@@ -56,8 +55,12 @@ public sealed partial class VehicleEntranceItemSystem : EntitySystem
         if (!IsPrimedHandGrenade(used))
             return false;
 
-        if (!_vehicleLock.CanPassLock(vehicle, user))
+        if (TryComp<VehicleLockComponent>(vehicle, out var vehicleLock) &&
+            vehicleLock.Locked &&
+            !vehicleLock.Broken)
+        {
             return false;
+        }
 
         if (!_vehicle.TryFindEntryPoint(vehicle, user, out var entryIndex))
             return false;

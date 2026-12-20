@@ -1,7 +1,5 @@
 ﻿using System.Linq;
-using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Xenonids;
-using Content.Shared.Access.Systems;
 using Content.Shared.Dataset;
 using Content.Shared.Examine;
 using Content.Shared.Humanoid;
@@ -10,12 +8,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Marines.Roles.Ranks;
 
-public abstract partial class SharedRankSystem : EntitySystem
+public abstract class SharedRankSystem : EntitySystem
 {
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private IEntityManager _entMan = default!;
-    [Dependency] private SharedIdCardSystem _idCard = default!;
-    [Dependency] private SharedMarineSystem _marine = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly IEntityManager _entMan = default!;
 
     public override void Initialize()
     {
@@ -47,11 +43,7 @@ public abstract partial class SharedRankSystem : EntitySystem
     /// </summary>
     public void SetRank(EntityUid uid, RankPrototype from)
     {
-        var comp = EnsureComp<RankComponent>(uid);
-        comp.Rank = from.ID;
-        Dirty(uid, comp);
-
-        ApplyRankJobIcon(uid, from);
+        SetRank(uid, from.ID);
     }
 
     /// <summary>
@@ -59,29 +51,9 @@ public abstract partial class SharedRankSystem : EntitySystem
     /// </summary>
     public void SetRank(EntityUid uid, ProtoId<RankPrototype> from)
     {
-        if (_prototypes.TryIndex(from, out var rankPrototype))
-        {
-            SetRank(uid, rankPrototype);
-            return;
-        }
-
         var comp = EnsureComp<RankComponent>(uid);
         comp.Rank = from;
         Dirty(uid, comp);
-    }
-
-    private void ApplyRankJobIcon(EntityUid uid, RankPrototype rank)
-    {
-        if (rank.JobIcon is not { } iconId)
-            return;
-
-        if (!_prototypes.TryIndex(iconId, out var iconPrototype))
-            return;
-
-        _marine.SetMarineIcon(uid, iconPrototype.Icon);
-
-        if (_idCard.TryFindIdCard(uid, out var idCard))
-            _idCard.TryChangeJobIcon(idCard, iconPrototype, idCard.Comp);
     }
 
     /// <summary>

@@ -13,24 +13,20 @@ using Content.Shared.Inventory.Events;
 using Content.Shared._RMC14.Chemistry;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared._RMC14.Armor.ThermalCloak;
-using Content.Shared._RMC14.Fireman;
-using Content.Shared._RMC14.Pulling;
-using Content.Shared.Buckle.Components;
 
 namespace Content.Shared._RMC14.Armor.Ghillie;
 
 /// <summary>
 /// Handles the ghillie suit's prepare position ability.
 /// </summary>
-public sealed partial class SharedGhillieSuitSystem : EntitySystem
+public sealed class SharedGhillieSuitSystem : EntitySystem
 {
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private ThermalCloakSystem _thermalCloak = default!;
-    [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly ThermalCloakSystem _thermalCloak = default!;
 
     public override void Initialize()
     {
@@ -45,9 +41,6 @@ public sealed partial class SharedGhillieSuitSystem : EntitySystem
 
         SubscribeLocalEvent<RMCPassiveStealthComponent, VaporHitEvent>(OnVaporHit);
         SubscribeLocalEvent<RMCPassiveStealthComponent, MoveInputEvent>(OnMove);
-        SubscribeLocalEvent<RMCPassiveStealthComponent, MoveEvent>(OnGhilliePulledMove);
-        SubscribeLocalEvent<BeingFiremanCarriedComponent, ComponentStartup>(OnGhillieFiremanCarriedStartup);
-        SubscribeLocalEvent<RMCPassiveStealthComponent, BuckledEvent>(OnGhillieBuckled);
 
         SubscribeLocalEvent<GunComponent, GunShotEvent>(OnGunShot);
     }
@@ -94,8 +87,7 @@ public sealed partial class SharedGhillieSuitSystem : EntitySystem
                 BreakOnMove = true,
                 BreakOnDamage = true,
                 CancelDuplicate = true,
-                DuplicateCondition = DuplicateConditions.SameTool,
-                RootEntity = true,
+                DuplicateCondition = DuplicateConditions.SameTool
             };
 
             if (_doAfter.TryStartDoAfter(doAfterEventArgs))
@@ -173,8 +165,6 @@ public sealed partial class SharedGhillieSuitSystem : EntitySystem
 
             var activeInvisibility = EnsureComp<EntityActiveInvisibleComponent>(user);
             activeInvisibility.Opacity = comp.Opacity;
-            activeInvisibility.GreyFactor = comp.GreyFactor;
-            activeInvisibility.DarkFactor = comp.DarkFactor;
             activeInvisibility.DisableMobCollision = true;
             Dirty(user, activeInvisibility);
 
@@ -232,24 +222,6 @@ public sealed partial class SharedGhillieSuitSystem : EntitySystem
         }
 
         return null;
-    }
-
-    private void OnGhilliePulledMove(Entity<RMCPassiveStealthComponent> ent, ref MoveEvent args)
-    {
-        if (!_rmcPulling.IsBeingPulled(ent.Owner, out _))
-            return;
-
-        TryToggleInvisibility(ent.Owner, false);
-    }
-
-    private void OnGhillieFiremanCarriedStartup(Entity<BeingFiremanCarriedComponent> ent, ref ComponentStartup args)
-    {
-        TryToggleInvisibility(ent.Owner, false);
-    }
-
-    private void OnGhillieBuckled(Entity<RMCPassiveStealthComponent> ent, ref BuckledEvent args)
-    {
-        TryToggleInvisibility(ent.Owner, false);
     }
 
     private void OnVaporHit(Entity<RMCPassiveStealthComponent> ent, ref VaporHitEvent args)

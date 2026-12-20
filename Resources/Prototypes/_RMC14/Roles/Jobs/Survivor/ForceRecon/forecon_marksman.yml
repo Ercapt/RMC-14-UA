@@ -17,7 +17,7 @@
       preset: RMCSkillPresetReconSpecialist
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
         state: spec
     - type: IntelRescueSurvivorObjective
     - type: AssignSquad

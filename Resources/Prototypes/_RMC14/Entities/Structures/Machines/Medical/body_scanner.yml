@@ -44,8 +44,7 @@
     channel: Equipment
   - type: DragInsertContainer
     containerId: body_scanner
-  - type: StunOnExitDuration
-    stunDuration: 2
+  - type: NoStunOnExit # Custom stun exit behavior + sound in SharedBodyScannerSystem
   - type: ContainerContainer
     containers:
       body_scanner: !type:ContainerSlot {}

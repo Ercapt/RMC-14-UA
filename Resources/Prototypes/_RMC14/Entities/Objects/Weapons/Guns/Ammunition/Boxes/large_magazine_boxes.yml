@@ -365,11 +365,11 @@
         tags:
         - RMCMagazineRifleM54CMK1HEAP
 
-# KP-71 Reg
+# Type 71 Reg
 - type: entity
   parent: RMCBoxMagazineRifleLargeBase
-  id: RMCBoxLargeMagazineRifleKP71Empty
-  name: large magazine box (KP-71 x 32)
+  id: RMCBoxLargeMagazineRifleType71Empty
+  name: large magazine box (Type 71 x 32)
   components:
   - type: Sprite
     layers:
@@ -395,26 +395,26 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleKP71
+        - RMCMagazineRifleType71
 
 - type: entity
-  parent: RMCBoxLargeMagazineRifleKP71Empty
-  id: RMCBoxLargeMagazineRifleKP71
+  parent: RMCBoxLargeMagazineRifleType71Empty
+  id: RMCBoxLargeMagazineRifleType71
   suffix: PVE, Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleKP71
+    startingItem: RMCMagazineRifleType71
     count: 32
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleKP71
+        - RMCMagazineRifleType71
 
-# KP-71 AP
+# Type 71 AP
 - type: entity
   parent: RMCBoxMagazineRifleLargeBase
-  id: RMCBoxLargeMagazineRifleKP71APEmpty
-  name: large magazine box (AP KP-71 x 32)
+  id: RMCBoxLargeMagazineRifleType71APEmpty
+  name: large magazine box (AP Type 71 x 32)
   components:
   - type: Sprite
     layers:
@@ -440,26 +440,26 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleKP71AP
+        - RMCMagazineRifleType71AP
 
 - type: entity
-  parent: RMCBoxLargeMagazineRifleKP71APEmpty
-  id: RMCBoxLargeMagazineRifleKP71AP
+  parent: RMCBoxLargeMagazineRifleType71APEmpty
+  id: RMCBoxLargeMagazineRifleType71AP
   suffix: PVE, Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleKP71AP
+    startingItem: RMCMagazineRifleType71AP
     count: 32
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleKP71AP
+        - RMCMagazineRifleType71AP
 
-# KP-71 HEAP
+# Type 71 HEAP
 - type: entity
   parent: RMCBoxMagazineRifleLargeBase
-  id: RMCBoxLargeMagazineRifleKP71HEAPEmpty
-  name: large magazine box (HEAP KP-71 x 32)
+  id: RMCBoxLargeMagazineRifleType71HEAPEmpty
+  name: large magazine box (HEAP Type 71 x 32)
   components:
   - type: Sprite
     layers:
@@ -485,26 +485,26 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleKP71HEAP
+        - RMCMagazineRifleType71HEAP
 
 - type: entity
-  parent: RMCBoxLargeMagazineRifleKP71HEAPEmpty
-  id: RMCBoxLargeMagazineRifleKP71HEAP
+  parent: RMCBoxLargeMagazineRifleType71HEAPEmpty
+  id: RMCBoxLargeMagazineRifleType71HEAP
   suffix: PVE, Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleKP71HEAP
+    startingItem: RMCMagazineRifleType71HEAP
     count: 32
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleKP71HEAP
+        - RMCMagazineRifleType71HEAP
 
-# KP-71 Rubber
+# Type 71 Rubber
 - type: entity
   parent: RMCBoxMagazineRifleLargeBase
-  id: RMCBoxLargeMagazineRifleKP71RubberEmpty
-  name: large magazine box (rubber KP-71 x 32)
+  id: RMCBoxLargeMagazineRifleType71RubberEmpty
+  name: large magazine box (rubber Type 71 x 32)
   components:
   - type: Sprite
     layers:
@@ -530,20 +530,20 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleKP71Rubber
+        - RMCMagazineRifleType71Rubber
 
 - type: entity
-  parent: RMCBoxLargeMagazineRifleKP71RubberEmpty
-  id: RMCBoxLargeMagazineRifleKP71Rubber
+  parent: RMCBoxLargeMagazineRifleType71RubberEmpty
+  id: RMCBoxLargeMagazineRifleType71Rubber
   suffix: PVE, Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleKP71Rubber
+    startingItem: RMCMagazineRifleType71Rubber
     count: 32
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleKP71Rubber
+        - RMCMagazineRifleType71Rubber
 
 # L90/91 Reg
 - type: entity

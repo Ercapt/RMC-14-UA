@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using Content.Shared.Projectiles;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Timing;
@@ -6,9 +6,9 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Explosion;
 
-public sealed partial class CMClusterGrenadeSystem : EntitySystem
+public sealed class CMClusterGrenadeSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     private EntityQuery<UserLimitHitsComponent> _userLimits;
 
@@ -28,7 +28,7 @@ public sealed partial class CMClusterGrenadeSystem : EntitySystem
             var projectile = EnsureComp<ProjectileLimitHitsComponent>(spawned);
 
             if (ent.Comp.IgnoreFirstHit)
-                projectile.IgnoredEntities = new(args.HitEntities);
+                projectile.IgnoredEntities = args.HitEntities;
 
             projectile.Limit = ent.Comp.Limit;
             projectile.OriginEntityId = args.OriginEntity.Id;

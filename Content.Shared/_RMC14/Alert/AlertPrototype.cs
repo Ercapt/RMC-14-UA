@@ -7,9 +7,9 @@ namespace Content.Shared.Alert;
 
 public sealed partial class AlertPrototype : IInheritingPrototype
 {
-    [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<AlertPrototype>))]
-    public string[]? Parents { get; private set; }
+    [ParentDataField(typeof(PrototypeIdArraySerializer<AlertPrototype>))]
+    public string[]? Parents { get; }
 
     [AbstractDataField]
-    public bool Abstract { get; private set; }
+    public bool Abstract { get; }
 }

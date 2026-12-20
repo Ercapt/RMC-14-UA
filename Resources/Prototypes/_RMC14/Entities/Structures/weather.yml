@@ -102,7 +102,7 @@
 
 - type: entity
   parent: RMCHybrisaRainLightProp
-  id: RMCSolarisDustProp
+  id: RMCBigRedDustProp
   name: duststorm
   description: It's dust, falling from the sky.
   suffix: prop, Solaris, weather
@@ -111,12 +111,12 @@
   components:
   - type: Sprite
     sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: solaris_dust
+    state: bigred_dust
     drawdepth: Effects
 
 - type: entity
   parent: RMCHybrisaRainLightProp
-  id: RMCSolarisSandProp
+  id: RMCBigRedSandProp
   name: sandstorm
   description: It's sand, falling from the sky.
   suffix: prop, Solaris, weather
@@ -125,12 +125,12 @@
   components:
   - type: Sprite
     sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: solaris_sand
+    state: bigred_sand
     drawdepth: Effects
 
 - type: entity
   parent: RMCHybrisaRainLightProp
-  id: RMCSolarisRocksProp
+  id: RMCBigRedRocksProp
   name: rockstorm
   description: It's rocks, falling from the sky.
   suffix: prop, Solaris, weather
@@ -139,7 +139,7 @@
   components:
   - type: Sprite
     sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: solaris_rocks
+    state: bigred_rocks
     drawdepth: Effects
 
 # Blizzard

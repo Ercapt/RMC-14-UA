@@ -1,5 +1,4 @@
-﻿using Content.Shared._RMC14.Announce;
-using Content.Shared._RMC14.ARES;
+﻿using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
 using Content.Shared._RMC14.Doors;
 using Content.Shared._RMC14.Dropship;
@@ -20,18 +19,17 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.AlertLevel;
 
-public sealed partial class RMCAlertLevelSystem : EntitySystem
+public sealed class RMCAlertLevelSystem : EntitySystem
 {
-    [Dependency] private ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private RMCAnnouncementOverlaySystem _announcementOverlay = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private ARESCoreSystem _aresCore = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedDoorSystem _door = default!;
-    [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
-    [Dependency] private LockSystem _lock = default!;
-    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private INetManager _net = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly ARESCoreSystem _aresCore = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedDoorSystem _door = default!;
+    [Dependency] private readonly SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private readonly LockSystem _lock = default!;
+    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     private EntityQuery<GhostComponent> _ghostQuery;
 
@@ -39,14 +37,8 @@ public sealed partial class RMCAlertLevelSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<DropshipHijackLandedEvent>(OnDropshipHijackLanded);
-        SubscribeLocalEvent<RMCAlertLevelDisplayComponent, MapInitEvent>(OnAlertLevelDisplayMapInit);
 
         _ghostQuery = GetEntityQuery<GhostComponent>();
-    }
-
-    private void OnAlertLevelDisplayMapInit(Entity<RMCAlertLevelDisplayComponent> ent, ref MapInitEvent args)
-    {
-        _appearance.SetData(ent.Owner, RMCAlertLevelsVisuals.Alert, Get() ?? RMCAlertLevels.Green);
     }
 
     private void OnDropshipHijackLanded(ref DropshipHijackLandedEvent ev)
@@ -76,18 +68,6 @@ public sealed partial class RMCAlertLevelSystem : EntitySystem
         var uid = Spawn();
         var comp = EnsureComp<RMCAlertLevelComponent>(uid);
         return (uid, comp);
-    }
-
-    public EntProtoId<RMCAnnouncementPresetComponent> GetOverlay(RMCAlertLevels level)
-    {
-        var alert = EnsureAlertLevel();
-        return level switch
-        {
-            RMCAlertLevels.Blue => alert.Comp.BlueOverlay,
-            RMCAlertLevels.Red => alert.Comp.RedOverlay,
-            RMCAlertLevels.Delta => alert.Comp.DeltaOverlay,
-            _ => alert.Comp.GreenOverlay,
-        };
     }
 
     public RMCAlertLevels? Get()
@@ -164,20 +144,12 @@ public sealed partial class RMCAlertLevelSystem : EntitySystem
         {
             if (announcement != null)
             {
-                var text = Loc.GetString(announcement);
-                _marineAnnounce.AnnounceToMarines(text, overlay: new RMCAnnouncementOverlay(GetOverlay(level), text));
+                _marineAnnounce.AnnounceToMarines(Loc.GetString(announcement));
             }
             else if (message != null)
             {
                 var ares = _aresCore.EnsureMarineARES();
-                var text = Loc.GetString(message.Value);
-                _marineAnnounce.AnnounceRadio(ares, text, ent.Comp.RadioChannel);
-
-                var overlayFilter = Filter.Empty()
-                    .AddPlayers(filter.Recipients)
-                    .RemoveWhereAttachedEntity(e => !HasComp<MarineComponent>(e) && !_ghostQuery.HasComp(e));
-
-                _announcementOverlay.Show(new RMCAnnouncementOverlay(GetOverlay(level), text), overlayFilter);
+                _marineAnnounce.AnnounceRadio(ares, Loc.GetString(message.Value), ent.Comp.RadioChannel);
             }
         }
 

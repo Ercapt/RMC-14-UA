@@ -7,10 +7,10 @@ using Content.Shared.Rounding;
 
 namespace Content.Server._RMC14.Medical.Defibrillator;
 
-public sealed partial class RMCDefibrillatorSystem : SharedRMCDefibrillatorSystem
+public sealed class RMCDefibrillatorSystem : SharedRMCDefibrillatorSystem
 {
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private PowerCellSystem _powerCell = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly PowerCellSystem _powerCell = default!;
 
     public override void Initialize()
     {

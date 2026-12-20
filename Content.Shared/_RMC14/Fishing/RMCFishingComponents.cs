@@ -132,7 +132,7 @@ public sealed partial class RMCFishComponent : Component
     };
 }
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent]
 public sealed partial class RMCFishingSpearComponent : Component
 {
     [DataField]

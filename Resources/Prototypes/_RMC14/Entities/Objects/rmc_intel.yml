@@ -120,9 +120,6 @@
     clues: 8
     category: rmc-intel-retrieve
   - type: IntelSerial
-  - type: Tag
-    tags:
-    - RMCIntelItemRetrieveDevice
   - type: GuideHelp
     guides:
     - RMCIntel
@@ -162,9 +159,6 @@
   components:
   - type: IntelClues
     clue: rmc-intel-clue-experimental-device
-  - type: Tag # Requires since both parents have tags
-    tags:
-    - RMCIntelItemRetrieveDevice
 
 - type: entity
   parent: RMCIntelRetrieveDeviceBase
@@ -185,9 +179,6 @@
   name: консоль авторизації активів
   description: Консоль, яка використовується для активації додаткових засобів під час операції. Зазвичай потребує Очок Розвідки задля використання будь-яких опцій.
   components:
-  - type: Physics
-    bodyType: Static
-    canCollide: true
   - type: Sprite
     sprite: _RMC14/Structures/Machines/computer.rsi
     layers:
@@ -207,9 +198,6 @@
     blacklist:
       components:
       - Xeno
-  - type: AccessReader
-    access: [ [ "RMCAccessCommand" ] ]
-  - type: ActivatableUIRequiresAccess
 
 - type: entity
   parent: RMCCommunicationsConsoleBase
@@ -281,28 +269,6 @@
   - type: IntelDataTerminalCandidate
 
 - type: entity
-  parent: RMCCommunicationsConsoleBase
-  id: RMCComputerIntelDatabase
-  name: intel database computer
-  description: A UNMC intel computer used for consulting the current intel database.
-  components:
-  - type: Sprite
-    sprite: _RMC14/Structures/Machines/computer.rsi
-    state: terminal1_old
-    layers: []
-  - type: ActivatableUI
-    key: enum.ViewIntelObjectivesUI.Key
-  - type: UserInterface
-    interfaces:
-      enum.ViewIntelObjectivesUI.Key:
-        type: ViewIntelObjectivesBui
-  - type: ViewIntelObjectives
-  - type: ActivatableUIBlacklist
-    blacklist:
-      components:
-      - Xeno
-
-- type: entity
   id: RMCIntelTechTree
   name: дерево технологій розвідки
   categories: [ HideSpawnMenu ]
@@ -314,7 +280,6 @@
         - name: rmc-intel-tech-unlock-tier-1-name
           description: rmc-intel-tech-unlock-tier-description
           cost: 0
-          linesColor: "#00FF00"
           events:
           - !type:TechUnlockTierEvent
             tier: 1
@@ -325,12 +290,11 @@
         - name: rmc-intel-tech-requisition-arc-name
           description: rmc-intel-tech-requisition-arc-description
           cost: 7 # Mriya. 5 в оригіналі, більше, бо інтелу корисний та інтел хай збирає на нього
-          linesColor: "#00FF00"
           events:
           - !type:TechUnlockVehicleEvent
             unlock: VehicleHumveeARC
           - !type:TechAnnounceEvent
-            author: rmc-intel-tech-announcement-arc-author
+            author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-arc
           icon:
             sprite: _RMC14/Interface/tech_tree.rsi
@@ -339,12 +303,11 @@
         - name: mriya-intel-tech-requisition-humvee-name
           description: mriya-intel-tech-requisition-humvee-description
           cost: 5
-          linesColor: "#00FF00"
           events:
           - !type:TechUnlockVehicleEvent
             unlock: VehicleHumvee
           - !type:TechAnnounceEvent
-            author: mriya-intel-tech-announcement-humvee-author
+            author: rmc-intel-tech-announcement-special-assets-author
             message: mriya-intel-tech-announcement-humvee
           icon:
             sprite: _RMC14/Interface/tech_tree.rsi
@@ -353,7 +316,6 @@
         - name: rmc-intel-tech-requisition-budget-name
           description: rmc-intel-tech-requisition-budget-description
           cost: 6 # Mriya. 7 в оригіналі
-          linesColor: "#00FF00"
           increase: 1
           repurchasable: true
           events:
@@ -368,7 +330,6 @@
         - name: rmc-intel-tech-dropship-budget-name
           description: rmc-intel-tech-dropship-budget-description
           cost: 5 # Mriya. 6 в оригіналі
-          linesColor: "#00FF00"
           increase: 1
           repurchasable: true
           events:
@@ -383,7 +344,6 @@
         - name: rmc-intel-tech-unlock-tier-2-name
           description: rmc-intel-tech-unlock-tier-description
           cost: 5
-          linesColor: "#FFAA00"
           events:
           - !type:TechUnlockTierEvent
             tier: 2
@@ -399,7 +359,6 @@
         - name: mriya-intel-tech-requisition-research-upgrade-name
           description: mriya-intel-tech-requisition-research-upgrade-description
           cost: 5
-          linesColor: "#FFAA00"
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
@@ -414,12 +373,11 @@
         - name: rmc-intel-tech-ob-he-name
           description: rmc-intel-tech-ob-he-description
           cost: 5
-          linesColor: "#FFAA00"
           increase: 2
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCCrateOBHE
+            object: RMCOrbitalCannonWarheadExplosive
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-he
@@ -429,12 +387,11 @@
         - name: rmc-intel-tech-ob-incendiary-name
           description: rmc-intel-tech-ob-incendiary-description
           cost: 5
-          linesColor: "#FFAA00"
           increase: 2
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCCrateOBIncendiary
+            object: RMCOrbitalCannonWarheadIncendiary
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-incendiary
@@ -444,12 +401,11 @@
         - name: rmc-intel-tech-ob-cluster-name
           description: rmc-intel-tech-ob-cluster-description
           cost: 5
-          linesColor: "#FFAA00"
           increase: 2
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCCrateOBCluster
+            object: RMCOrbitalCannonWarheadCluster
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-cluster
@@ -459,7 +415,6 @@
         - name: rmc-intel-tech-unlock-tier-3-name
           description: rmc-intel-tech-unlock-tier-description
           cost: 5
-          linesColor: "#FF0000"
           events:
           - !type:TechUnlockTierEvent
             tier: 3
@@ -474,7 +429,6 @@
         - name: rmc-intel-tech-wake-troops-name
           description: rmc-intel-tech-wake-troops-description
           cost: 6
-          linesColor: "#FF0000"
           increase: 6
           repurchasable: true
           events:
@@ -489,7 +443,6 @@
         - name: mriya-intel-tech-wake-smartgun-name
           description: mriya-intel-tech-wake-smartgun-description
           cost: 6
-          linesColor: "#FF0000"
           events:
           - !type:TechCryoSGOEvent
           - !type:TechAnnounceEvent
@@ -502,7 +455,6 @@
         - name: rmc-intel-tech-wake-specialist-name
           description: rmc-intel-tech-wake-specialist-description
           cost: 8
-          linesColor: "#FF0000"
           events:
           - !type:TechCryoSpecEvent
           - !type:TechAnnounceEvent
@@ -514,7 +466,6 @@
         - name: rmc-intel-tech-unlock-tier-4-name
           description: rmc-intel-tech-unlock-tier-description
           cost: 5
-          linesColor: "#FF00FF"
           events:
           - !type:TechUnlockTierEvent
             tier: 4
@@ -529,7 +480,6 @@
         - name: mriya-intel-tech-ob-aegis-name # Mriya. Заміна ядерки на ЕГІДА ОБ, тимчасово
           description: mriya-intel-tech-ob-aegis-description
           cost: 5
-          linesColor: "#FF00FF"
           timeLock: 90m # Mriya. 115m в оригіналі
           events:
           - !type:TechLogisticsDeliveryEvent
@@ -538,13 +488,10 @@
             author: rmc-intel-tech-announcement-special-assets-author
             message: mriya-intel-tech-announcement-ob-aegis
           icon:
-            sprite: _RMC14/Interface/map_blips/Other/aegis.rsi # Mriya. Іконка мапи, бо прикольна
+            sprite: _RMC14/Interface/map_blips.rsi # Mriya. Іконка мапи, бо прикольна
             state: aegisob
 - type: Tag
   id: RMCIntelItem
-
-- type: Tag
-  id: RMCIntelItemRetrieveDevice
 
 - type: entity
   parent: RMCIntelPaperScrap

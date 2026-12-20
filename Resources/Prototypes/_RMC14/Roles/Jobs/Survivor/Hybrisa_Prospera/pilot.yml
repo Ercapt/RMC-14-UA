@@ -2,6 +2,7 @@
   parent: CMSurvivorCorporate
   id: RMCSurvivorHybrisaCommercialPilot
   name: rmc-job-name-survivor-commercial-pilot
+  description: cm-job-description-survivor
   spawnMenuRoleName: Commercial Pilot (Hybrisa Survivor)
   startingGear: RMCGearSurvivorHybrisaCommercialPilot
   hasIcon: false
@@ -28,13 +29,6 @@
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
     - type: MarineOrders
-    - type: TacticalMapIcon
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/other.rsi
-        state: wy_pilot
-      background:
-        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
-        state: background_goon
   useLoadoutOfJob: CMSurvivorCorporate # for inheritance
 
 - type: startingGear
@@ -44,13 +38,10 @@
     head: RMCHeadWeYaPilotCap
     ears: RMCHeadsetDistressWeYa
     back: RMCSatchelBlack
-    id: RMCIDCardPilot
+    id: CMIDCardGold
     shoes: RMCShoesLaceup
     jumpsuit: RMCJumpsuitLiaisonPilot
     outerClothing: RMCCoatWeYaPilot
-  storage:
-    back:
-    - RMCBusinessCardHolderFilled
 
 - type: entity
   parent: RMCSurvivorPresetCorporate

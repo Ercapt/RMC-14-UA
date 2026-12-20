@@ -33,24 +33,24 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Fax;
 
-public sealed partial class FaxSystem : EntitySystem
+public sealed class FaxSystem : EntitySystem
 {
-    [Dependency] private IChatManager _chat = default!;
-    [Dependency] private IAdminManager _adminManager = default!;
-    [Dependency] private ItemSlotsSystem _itemSlotsSystem = default!;
-    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private PopupSystem _popupSystem = default!;
-    [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
-    [Dependency] private PaperSystem _paperSystem = default!;
-    [Dependency] private LabelSystem _labelSystem = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
-    [Dependency] private ToolSystem _toolSystem = default!;
-    [Dependency] private QuickDialogSystem _quickDialog = default!;
-    [Dependency] private UserInterfaceSystem _userInterface = default!;
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private MetaDataSystem _metaData = default!;
-    [Dependency] private FaxecuteSystem _faxecute = default!;
-    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private readonly IAdminManager _adminManager = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlotsSystem = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private readonly PopupSystem _popupSystem = default!;
+    [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
+    [Dependency] private readonly PaperSystem _paperSystem = default!;
+    [Dependency] private readonly LabelSystem _labelSystem = default!;
+    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
+    [Dependency] private readonly ToolSystem _toolSystem = default!;
+    [Dependency] private readonly QuickDialogSystem _quickDialog = default!;
+    [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly FaxecuteSystem _faxecute = default!;
+    [Dependency] private readonly EmagSystem _emag = default!;
 
     private static readonly ProtoId<ToolQualityPrototype> ScrewingQuality = "Screwing";
 
@@ -300,10 +300,8 @@ public sealed partial class FaxSystem : EntitySystem
                     args.Data.TryGetValue(FaxConstants.FaxPaperStampedByData, out List<StampDisplayInfo>? stampedBy);
                     args.Data.TryGetValue(FaxConstants.FaxPaperPrototypeData, out string? prototypeId);
                     args.Data.TryGetValue(FaxConstants.FaxPaperLockedData, out bool? locked);
-                    args.Data.TryGetValue(FaxConstants.FaxPaperPaperColor, out Color? paperColor);
-                    args.Data.TryGetValue(FaxConstants.FaxPaperTextColor, out Color? textColor);
 
-                    var printout = new FaxPrintout(content, name, label, prototypeId, stampState, stampedBy, locked ?? false, paperColor ?? null, textColor ?? null);
+                    var printout = new FaxPrintout(content, name, label, prototypeId, stampState, stampedBy, locked ?? false);
                     Receive(uid, printout, args.SenderAddress);
 
                     break;
@@ -476,9 +474,7 @@ public sealed partial class FaxSystem : EntitySystem
                                        metadata.EntityPrototype?.ID ?? component.PrintPaperId,
                                        paper.StampState,
                                        paper.StampedBy,
-                                       paper.EditingDisabled,
-                                       paper.Color,
-                                       paper.TextColor);
+                                       paper.EditingDisabled);
 
         component.PrintingQueue.Enqueue(printout);
         component.SendTimeoutRemaining += component.SendTimeout;
@@ -532,8 +528,6 @@ public sealed partial class FaxSystem : EntitySystem
             { FaxConstants.FaxPaperLabelData, labelComponent?.CurrentLabel },
             { FaxConstants.FaxPaperContentData, paper.Content },
             { FaxConstants.FaxPaperLockedData, paper.EditingDisabled },
-            { FaxConstants.FaxPaperPaperColor, paper.Color },
-            { FaxConstants.FaxPaperTextColor, paper.TextColor },
         };
 
         if (metadata.EntityPrototype != null)
@@ -596,16 +590,12 @@ public sealed partial class FaxSystem : EntitySystem
 
         var printout = component.PrintingQueue.Dequeue();
 
-        var entityToSpawn = string.IsNullOrEmpty(printout.PrototypeId.Id) ? component.PrintPaperId : printout.PrototypeId;
-        var printed = SpawnAttachedTo(entityToSpawn, Transform(uid).Coordinates);
+        var entityToSpawn = printout.PrototypeId.Length == 0 ? component.PrintPaperId.ToString() : printout.PrototypeId;
+        var printed = Spawn(entityToSpawn, Transform(uid).Coordinates);
 
         if (TryComp<PaperComponent>(printed, out var paper))
         {
             _paperSystem.SetContent((printed, paper), printout.Content);
-            //RMC14
-            paper.Color = printout.PaperColor ?? Color.White;
-            paper.TextColor = printout.TextColor ?? Color.Black;
-            //RMC14
 
             // Apply stamps
             if (printout.StampState != null)

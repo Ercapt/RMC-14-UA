@@ -1,17 +1,14 @@
-using Content.Shared._RMC14.Projectiles;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Projectiles;
-using Content.Shared.Standing;
 using Content.Shared.Weapons.Ranged.Components;
-using Robust.Shared.Containers;
+using Content.Shared.Standing;
 using Robust.Shared.Physics.Events;
+using Robust.Shared.Containers;
 
 namespace Content.Shared.Damage.Components;
 
-public sealed partial class RequireProjectileTargetSystem : EntitySystem
+public sealed class RequireProjectileTargetSystem : EntitySystem
 {
-    [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
 
     public override void Initialize()
     {
@@ -42,7 +39,7 @@ public sealed partial class RequireProjectileTargetSystem : EntitySystem
             if (TerminatingOrDeleted(shooter.Value))
                 return;
 
-            if (!_container.IsEntityOrParentInContainer(shooter.Value) && !(HasComp<RMCIgnoreRequiredProjectileTargetComponent>(other) && !_mobState.IsDead(ent))) // RMC14
+            if (!_container.IsEntityOrParentInContainer(shooter.Value))
                args.Cancelled = true;
         }
     }

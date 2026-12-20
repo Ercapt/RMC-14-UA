@@ -2,7 +2,7 @@
   parent: CMSurvivor
   id: CMSurvivorEngineer
   name: cm-job-name-survivor-engineer
-  description: rmc-job-description-survivor-engineer
+  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorEngineer
   startingGear: RMCGearSurvivorEngineer
   icon: "RMCJobIconGenericColonistEngi"
@@ -85,5 +85,3 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorEngineer
-  - type: EquipEntityPreset
-    preset: RMCSurvivorPresetEngineer

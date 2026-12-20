@@ -1,4 +1,4 @@
-using Content.Shared.FixedPoint;
+﻿using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared._RMC14.Xenonids.Invisibility;
@@ -22,13 +22,6 @@ public sealed partial class XenoTurnInvisibleComponent : Component
     [DataField, AutoNetworkedField]
     public float Opacity = 0.1f;
 
-    /// <summary>
-    /// How dark the entity should become while invisible.
-    /// 0 = no change, 1 = every color becomes black
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float DarkFactor;
-
     [DataField, AutoNetworkedField]
     public float ManualRefundMultiplier = 0.9f;
 
@@ -37,13 +30,4 @@ public sealed partial class XenoTurnInvisibleComponent : Component
 
     [DataField, AutoNetworkedField]
     public FixedPoint2 SpeedMultiplier = FixedPoint2.New(1.15);
-
-    [DataField, AutoNetworkedField]
-    public Color BaseColor = Color.White;
-
-    [DataField, AutoNetworkedField]
-    public float? NightVisionTransparencyBase = null;
-
-    [DataField, AutoNetworkedField]
-    public float? NightVisionTransparencyInvisible = 0.4f;
 }

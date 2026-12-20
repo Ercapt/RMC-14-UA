@@ -6,9 +6,6 @@ namespace Content.Shared._RMC14.Dialog;
 [Access(typeof(DialogSystem))]
 public sealed partial class DialogComponent : Component
 {
-    [DataField]
-    public EntityUid EventTarget;
-
     [DataField, AutoNetworkedField]
     public DialogType DialogType;
 
@@ -44,7 +41,4 @@ public sealed partial class DialogComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool SmartCheck = false;
-
-    [DataField, AutoNetworkedField]
-    public bool EnableSearch = true;
 }

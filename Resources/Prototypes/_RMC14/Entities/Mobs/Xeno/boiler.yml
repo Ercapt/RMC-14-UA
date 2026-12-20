@@ -63,8 +63,6 @@
     tier: 3
     hudOffset: -0.15,0.05
     oldHudOffset: -0.2,0.35 # Mriya. Старі/наші версії спрайтів
-    #hudRankIconScale: 0.95 – Mriya
-    #hudRankIconOffset: 0,0.15 – Mriya
     unlockAt: 1200 # Mriya. 20 хвилин. 15 (900) в оригіналі
   - type: XenoHeavy
   - type: XenoDevolve
@@ -98,7 +96,7 @@
     acid: XenoAcidSprayStrong
     barricadeDamage:
       types:
-        Heat: 4
+        Heat: 5
   - type: MeleeWeapon
     damage:
       groups:
@@ -133,7 +131,6 @@
     radius: 1.8
     softness: 1
     autoRot: true
-    color: "#cbff60"
   - type: RMCSize
     size: Big
   - type: XenoDeathcloud
@@ -155,7 +152,7 @@
     prefix: boiler
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: boiler
   - type: Flammable
     damage: #per second, scales with number of fire 'stacks'
@@ -227,8 +224,6 @@
     name: rmc-xeno-trapper-name
     description: rmc-xeno-trapper-description
     popup: rmc-xeno-trapper-popup
-  - type: XenoDestrain
-    destrainTo: RMCXenoBoiler
   - type: XenoHidden
   - type: CMArmor
     xenoArmor: 0
@@ -253,8 +248,6 @@
     tailDamage:
       groups:
         Brute: 30
-  - type: PointLight
-    color: "#ffc357"
   - type: XenoAcidMine
   - type: XenoAcidShotgun
   - type: XenoDeployTraps

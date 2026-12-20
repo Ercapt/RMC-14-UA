@@ -27,7 +27,7 @@
     - Back
   - type: Gun
     cameraRecoilScalar: 0
-    fireRate: 0.286
+    fireRate: 0.333
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
@@ -60,7 +60,7 @@
     magState: mag
     steps: 1
     zeroVisible: true
-  - type: AttachableHolder
+  - type: AttachableHolder # TODO RMC14 barrel nozzle
     slots:
       rmc-aslot-rail:
         whitelist:
@@ -71,7 +71,6 @@
         whitelist:
           tags:
           - RMCAttachmentUnderbarrelExtinguisher
-          - RMCAttachmentFlamerNozzle
   - type: AttachableHolderVisuals
     offsets:
       rmc-aslot-rail: -0.032, 0.092
@@ -97,11 +96,6 @@
     - RMCWeaponIncineratorM34
   - type: RMCNameItemOnVend
     item: PrimaryGun
-  - type: FixedIdentity
-    name: cm-chatsan-replacement-flamethrower
-    whitelist:
-      components:
-      - Xeno
 
 - type: entity
   parent: RMCWeaponFlamer
@@ -130,25 +124,6 @@
         whitelist:
           components:
           - RMCFlamerTank
-
-- type: entity
-  parent: RMCWeaponFlamer
-  id: RMCWeaponFlamerExtinguisher
-  suffix: Extinguisher
-  components:
-  - type: AttachableHolder
-    slots:
-      rmc-aslot-rail:
-        whitelist:
-          tags:
-          - RMCAttachmentRailFlashlight
-          - RMCAttachmentMagneticHarness
-      rmc-aslot-underbarrel:
-        startingAttachable: RMCAttachmentUnderbarrelExtinguisher
-        whitelist:
-          tags:
-          - RMCAttachmentUnderbarrelExtinguisher
-          - RMCAttachmentFlamerNozzle
 
 - type: entity
   parent: BaseItem
@@ -214,17 +189,6 @@
 
 - type: entity
   parent: RMCTankFlamer
-  id: RMCTankFlamerEmpty
-  suffix: Empty
-  components:
-  - type: SolutionContainerManager
-    solutions:
-      rmc_flamer_tank:
-        maxVol: 100
-        reagents: [ ]
-
-- type: entity
-  parent: RMCTankFlamer
   id: RMCTankFlamerCustom
   name: М34 кастомний паливний бак
   description: Паливний бак для використання вогнеметом М34 та йому подібним.
@@ -280,8 +244,6 @@
   name: LZR-N flame tank
   description: A fuel tank for the LZR-N flame unit. Handle with care.
   components:
-  - type: RMCFlushableSolution
-    canFlush: false
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:
@@ -289,23 +251,9 @@
         reagents:
         - ReagentId: RMCNapalmUTTank
           Quantity: 150
-  - type: RMCSolutionTransferWhitelist
-    popup: rmc-solution-transfer-whitelist-failed-not-welding-tank
-    targetWhitelist:
-      tags:
-      - VehicleFlamerTankLZRN
-  - type: ReagentTank
-  - type: DrainableSolution
-    solution: rmc_flamer_tank
-  - type: Tag
-    tags:
-    - VehicleFlamerTankLZRN
 
 - type: Tag
   id: RMCTankFlamer
-
-- type: Tag
-  id: VehicleFlamerTankLZRN
 
 - type: entity
   parent: RMCGunCaseBase
@@ -332,3 +280,21 @@
     - id: RMCTankFlamerBGel
     # Mriya end
     - id: RMCAttachmentUnderbarrelExtinguisher
+
+- type: entity
+  parent: RMCWeaponFlamer
+  id: RMCWeaponFlamerExt
+  suffix: with extinguisher
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentUnderbarrelExtinguisher
+        whitelist:
+          tags:
+          - RMCAttachmentUnderbarrelExtinguisher

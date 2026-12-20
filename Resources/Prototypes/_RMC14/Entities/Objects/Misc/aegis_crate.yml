@@ -11,7 +11,7 @@
       radius: 20
       energy: 5.0
       color: "#FFE4CEFF"
-      lightMask: ConeDouble
+      mask: /Textures/Effects/LightMasks/double_cone.png
     - type: RotatingLight
       speed: 90
     - type: Sprite
@@ -23,10 +23,11 @@
       openSound: /Audio/_RMC14/Structures/secure_box_opening/secure_box_opening.ogg
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/Other/aegis.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
         state: aegiscrate
     - type: TacticalMapTracked
-      factions: [UNMC, RMCXeno]
+    - type: XenoMapTracked
+    - type: MarineMapTracked
     - type: InteractionOutline
     - type: Clickable
     - type: Physics

@@ -3,7 +3,6 @@ using System.Linq;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Movement;
-using Content.Shared._RMC14.Timing;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
@@ -25,22 +24,21 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Actions;
 
-public abstract partial class SharedActionsSystem : EntitySystem
+public abstract class SharedActionsSystem : EntitySystem
 {
-    [Dependency] protected IGameTiming GameTiming = default!;
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private ActionContainerSystem _actionContainer = default!;
-    [Dependency] private EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private RotateToFaceSystem _rotateToFace = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] protected readonly IGameTiming GameTiming = default!;
+    [Dependency] private   readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private   readonly ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private   readonly ActionContainerSystem _actionContainer = default!;
+    [Dependency] private   readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private   readonly RotateToFaceSystem _rotateToFace = default!;
+    [Dependency] private   readonly SharedAudioSystem _audio = default!;
+    [Dependency] private   readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private   readonly SharedTransformSystem _transform = default!;
 
     // RMC14
-    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
-    [Dependency] private RMCTimingSystem _rmcTiming = default!;
+    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
 
     private EntityQuery<ActionComponent> _actionQuery;
     private EntityQuery<ActionsComponent> _actionsQuery;
@@ -128,25 +126,10 @@ public abstract partial class SharedActionsSystem : EntitySystem
         return (ent, ent.Comp);
     }
 
-    public void SetCooldown(Entity<ActionComponent?>? action, TimeSpan start, TimeSpan end, bool applyModifications = false)
+    public void SetCooldown(Entity<ActionComponent?>? action, TimeSpan start, TimeSpan end)
     {
         if (GetAction(action) is not {} ent)
             return;
-
-        // RMC14 start
-        if (applyModifications)
-        {
-            var ev = new SettingCooldownEvent()
-            {
-                InitialDelay = end - start,
-                Start = start,
-                End = end
-            };
-            RaiseLocalEvent(ent, ref ev);
-            start = ev.Start;
-            end = ev.End;
-        }
-        // RMC14 end
 
         ent.Comp.Cooldown = new ActionCooldown
         {
@@ -168,10 +151,10 @@ public abstract partial class SharedActionsSystem : EntitySystem
     /// <summary>
     /// Starts a cooldown starting now, lasting for <c>cooldown</c> seconds.
     /// </summary>
-    public void SetCooldown(Entity<ActionComponent?>? action, TimeSpan cooldown, bool applyModifications = true)
+    public void SetCooldown(Entity<ActionComponent?>? action, TimeSpan cooldown)
     {
         var start = GameTiming.CurTime;
-        SetCooldown(action, start, start + cooldown, applyModifications);
+        SetCooldown(action, start, start + cooldown);
     }
 
     public void ClearCooldown(Entity<ActionComponent?>? action)
@@ -193,30 +176,13 @@ public abstract partial class SharedActionsSystem : EntitySystem
     /// <summary>
     ///     Sets the cooldown for this action only if it is bigger than the one it already has.
     /// </summary>
-    public void SetIfBiggerCooldown(Entity<ActionComponent?>? action, TimeSpan cooldown, bool applyModifications = true)
+    public void SetIfBiggerCooldown(Entity<ActionComponent?>? action, TimeSpan cooldown)
     {
         if (GetAction(action) is not {} ent || cooldown < TimeSpan.Zero)
             return;
 
         var start = GameTiming.CurTime;
         var end = start + cooldown;
-
-        // RMC14 start
-        if (applyModifications)
-        {
-            // We need to apply modifications before checking if it's bigger
-            var ev = new SettingCooldownEvent()
-            {
-                InitialDelay = end - start,
-                Start = start,
-                End = end
-            };
-            RaiseLocalEvent(ent, ref ev);
-            start = ev.Start;
-            end = ev.End;
-        }
-        // RMC14 end
-
         if (ent.Comp.Cooldown?.End > end)
             return;
 
@@ -232,7 +198,18 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (GetAction(action) is not {} ent || ent.Comp.UseDelay is not {} delay)
             return;
 
-        SetCooldown((ent, ent), delay);
+        // RMC14 start
+        var ev = new StartUseDelayEvent()
+        {
+            Delay = delay,
+            Start = GameTiming.CurTime,
+            End = GameTiming.CurTime + delay
+        };
+        RaiseLocalEvent(ent, ref ev);
+        SetCooldown((ent, ent), ev.Start, ev.End);
+        // RMC14 end
+
+        //SetCooldown((ent, ent), delay); // RMC14 replaced by above
     }
 
     public void SetUseDelay(Entity<ActionComponent?>? action, TimeSpan? delay)
@@ -912,8 +889,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (!comp.Enabled)
             return false;
 
-        var curTime = _rmcTiming.GetInSimulationTime(); // RMC14
-
+        var curTime = GameTiming.CurTime;
         if (comp.Cooldown.HasValue && comp.Cooldown.Value.End > curTime)
             return false;
 
@@ -1101,9 +1077,9 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
 // RMC14
 [ByRefEvent]
-public struct SettingCooldownEvent
+public struct StartUseDelayEvent
 {
-    public TimeSpan InitialDelay { get; init; }
+    public TimeSpan Delay;
     public TimeSpan Start;
     public TimeSpan End;
 }

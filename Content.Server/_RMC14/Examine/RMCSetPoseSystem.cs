@@ -6,10 +6,10 @@ using Robust.Shared.Player;
 
 namespace Content.Server._RMC14.Examine;
 
-public sealed partial class RMCSetPoseSystem : SharedRMCSetPoseSystem
+public sealed class RMCSetPoseSystem : SharedRMCSetPoseSystem
 {
-    [Dependency] private ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private QuickDialogSystem _quickDialog = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private readonly QuickDialogSystem _quickDialog = default!;
 
     protected override void SetPose(Entity<RMCSetPoseComponent> ent)
     {

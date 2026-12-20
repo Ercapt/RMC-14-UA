@@ -4,9 +4,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Loadout;
 
-public sealed partial class LoadoutComponentAddSystem : EntitySystem
+public sealed class LoadoutComponentAddSystem : EntitySystem
 {
-    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     public override void Initialize()
     {

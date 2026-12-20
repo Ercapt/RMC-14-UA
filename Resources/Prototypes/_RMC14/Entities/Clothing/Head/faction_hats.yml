@@ -15,7 +15,6 @@
   parent: CMHeadBeretRed
   id: RMCHeadBeretProvost
   name: берет провосту КМПОН
-  suffix: Standard
   description: Берет із знаками розрізнення ВСП КМПОН на ньому.
   components:
   - type: Sprite
@@ -25,9 +24,8 @@
 
 - type: entity
   parent: RMCHeadBeretProvost
-  id: RMCHeadBeretProvostGold
+  id: RMCHeadBeretProvostSenior
   name: берет старшого провосту КМПОН
-  suffix: Gold
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_black.rsi

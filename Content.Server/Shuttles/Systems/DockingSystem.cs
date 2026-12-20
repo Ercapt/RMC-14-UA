@@ -19,15 +19,16 @@ namespace Content.Server.Shuttles.Systems
 {
     public sealed partial class DockingSystem : SharedDockingSystem
     {
-        [Dependency] private SharedMapSystem _mapSystem = default!;
-        [Dependency] private DoorSystem _doorSystem = default!;
-        [Dependency] private EntityLookupSystem _lookup = default!;
-        [Dependency] private PathfindingSystem _pathfinding = default!;
-        [Dependency] private ShuttleConsoleSystem _console = default!;
-        [Dependency] private SharedJointSystem _jointSystem = default!;
-        [Dependency] private SharedPopupSystem _popup = default!;
-        [Dependency] private SharedTransformSystem _transform = default!;
-        [Dependency] private DropshipSystem _dropship = default!;
+        [Dependency] private readonly IMapManager _mapManager = default!;
+        [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+        [Dependency] private readonly DoorSystem _doorSystem = default!;
+        [Dependency] private readonly EntityLookupSystem _lookup = default!;
+        [Dependency] private readonly PathfindingSystem _pathfinding = default!;
+        [Dependency] private readonly ShuttleConsoleSystem _console = default!;
+        [Dependency] private readonly SharedJointSystem _jointSystem = default!;
+        [Dependency] private readonly SharedPopupSystem _popup = default!;
+        [Dependency] private readonly SharedTransformSystem _transform = default!;
+        [Dependency] private readonly DropshipSystem _dropship = default!;
 
         private const string DockingJoint = "docking";
 
@@ -48,7 +49,7 @@ namespace Content.Server.Shuttles.Systems
             SubscribeLocalEvent<DockingComponent, ComponentStartup>(OnStartup);
             SubscribeLocalEvent<DockingComponent, ComponentShutdown>(OnShutdown);
             SubscribeLocalEvent<DockingComponent, AnchorStateChangedEvent>(OnAnchorChange);
-            SubscribeLocalEvent<DockingComponent, MoveEvent>(OnDockingMove);
+            SubscribeLocalEvent<DockingComponent, ReAnchorEvent>(OnDockingReAnchor);
 
             SubscribeLocalEvent<DockingComponent, BeforeDoorAutoCloseEvent>(OnAutoClose);
 
@@ -94,7 +95,7 @@ namespace Content.Server.Shuttles.Systems
                 args.Cancel();
         }
 
-        private void OnShutdown(EntityUid uid, DockingComponent component, ref ComponentShutdown args)
+        private void OnShutdown(EntityUid uid, DockingComponent component, ComponentShutdown args)
         {
             if (component.DockedWith == null ||
                 Comp<MetaDataComponent>(uid).EntityLifeStage > EntityLifeStage.MapInitialized)
@@ -188,12 +189,12 @@ namespace Content.Server.Shuttles.Systems
             }
         }
 
-        private void OnDockingMove(Entity<DockingComponent> entity, ref MoveEvent args)
+        private void OnDockingReAnchor(Entity<DockingComponent> entity, ref ReAnchorEvent args)
         {
             var uid = entity.Owner;
             var component = entity.Comp;
 
-            if (!component.Docked || args.OnlyRotation)
+            if (!component.Docked)
                 return;
 
             var otherDock = component.DockedWith;

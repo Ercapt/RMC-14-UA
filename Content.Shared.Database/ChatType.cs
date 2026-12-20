@@ -1,6 +1,5 @@
 ﻿namespace Content.Shared.Database;
 
-// See RMCChatSystem.ServerIsChatBanned when adding more
 [Flags]
 public enum ChatType
 {

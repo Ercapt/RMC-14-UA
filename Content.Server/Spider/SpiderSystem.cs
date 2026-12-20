@@ -7,10 +7,10 @@ using Robust.Shared.Map;
 
 namespace Content.Server.Spider;
 
-public sealed partial class SpiderSystem : SharedSpiderSystem
+public sealed class SpiderSystem : SharedSpiderSystem
 {
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly TurfSystem _turf = default!;
 
     /// <summary>
     ///     A recycled hashset used to check turfs for spiderwebs.
@@ -44,7 +44,7 @@ public sealed partial class SpiderSystem : SharedSpiderSystem
         // Spawn web in center
         if (!IsTileBlockedByWeb(coords))
         {
-            SpawnAttachedTo(component.WebPrototype, coords);
+            Spawn(component.WebPrototype, coords);
             result = true;
         }
 
@@ -56,7 +56,7 @@ public sealed partial class SpiderSystem : SharedSpiderSystem
 
             if (!IsTileBlockedByWeb(coords))
             {
-                SpawnAttachedTo(component.WebPrototype, coords);
+                Spawn(component.WebPrototype, coords);
                 result = true;
             }
         }

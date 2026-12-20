@@ -11,7 +11,6 @@
     - AllowXenoConstruction
   # Mriya end
   - type: VehicleSmashable
-    minDestroyWeightClass: Light
   - type: Transform
     anchored: true
   - type: Physics
@@ -36,7 +35,7 @@
     energy: 2
     offset: "0, 0"
     color: "#ECFFFF"
-    lightMask: RMCQuadCone
+    mask: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
   - type: Destructible
     thresholds:
     - trigger:
@@ -124,7 +123,7 @@
     netsync: false
     offset: "0,0.5"
     color: "#ECFFFF"
-    lightMask: RMCQuadCone
+    mask: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
   - type: Destructible
     thresholds:
     - trigger:

@@ -2,7 +2,6 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Damage.ObstacleSlamming;
 using Content.Shared._RMC14.Movement;
-using Content.Shared._RMC14.Deferred;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Weapons.Melee;
@@ -23,30 +22,32 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Lunge;
 
-public sealed partial class XenoLungeSystem : EntitySystem
+public sealed class XenoLungeSystem : EntitySystem
 {
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private ThrowingSystem _throwing = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private PullingSystem _pulling = default!;
-    [Dependency] private StatusEffectsSystem _statusEffects = default!;
-    [Dependency] private SharedStunSystem _stun = default!;
-    [Dependency] private XenoSystem _xeno = default!;
-    [Dependency] private RMCPullingSystem _rmcPulling = default!;
-    [Dependency] private SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
-    [Dependency] private RMCObstacleSlammingSystem _rmcObstacleSlamming = default!;
-    [Dependency] private XenoLeapSystem _leap = default!;
-    [Dependency] private RMCSizeStunSystem _size = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly ThrowingSystem _throwing = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly ThrownItemSystem _thrownItem = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly PullingSystem _pulling = default!;
+    [Dependency] private readonly StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly XenoSystem _xeno = default!;
+    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private readonly SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
+    [Dependency] private readonly RMCObstacleSlammingSystem _rmcObstacleSlamming = default!;
+    [Dependency] private readonly XenoLeapSystem _leap = default!;
+    [Dependency] private readonly RMCSizeStunSystem _size = default!;
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
+    private EntityQuery<ThrownItemComponent> _thrownItemQuery;
 
     public override void Initialize()
     {
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
+        _thrownItemQuery = GetEntityQuery<ThrownItemComponent>();
 
         SubscribeAllEvent<XenoLungePredictedHitEvent>(OnPredictedHit);
 
@@ -181,8 +182,14 @@ public sealed partial class XenoLungeSystem : EntitySystem
         if (_mobState.IsDead(targetId))
             return false;
 
-        if (stopThrow && !_deferredPhysics.TryQueueLandAndStopThrow(xeno))
-            return true;
+        if (_physicsQuery.TryGetComponent(xeno, out var physics) &&
+            _thrownItemQuery.TryGetComponent(xeno, out var thrown))
+        {
+            _thrownItem.LandComponent(xeno, thrown, physics, true);
+
+            if (stopThrow)
+                _thrownItem.StopThrow(xeno, thrown);
+        }
 
         var ev = new XenoLungeHitAttempt(xeno);
         RaiseLocalEvent(targetId, ref ev);

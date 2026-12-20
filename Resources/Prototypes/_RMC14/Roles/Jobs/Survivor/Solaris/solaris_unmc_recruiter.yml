@@ -2,15 +2,10 @@
   parent: CMSurvivor
   id: CMSurvivorUNMCRecruiter
   name: rmc-job-name-survivor-unmc-recruiter
-  playTimeTracker: RMCJobSurvivorMilitary
+  description: cm-job-description-survivor
+  playTimeTracker: CMJobSurvivorUNMCRecruiter
   spawnMenuRoleName: UNMC Recruiter (Solaris Survivor)
-  icon: "RMCJobIconSurvivorRecruiter"
-  hasIcon: true
   ranks:
-    RMCRankStaffSergeant:
-    - !type:RoleTimeRequirement
-      role: CMJobSurvivor
-      time: 90000 # 25 hours
     RMCRankSergeant: []
   accessGroups:
   - Colonist
@@ -27,17 +22,9 @@
     - type: MotionDetectorTracked
     - type: NpcFactionMember
       factions:
-      - UNMC
       - Civilian
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
-    - type: TacticalMapIcon
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
-        state: recruiter
-      background:
-        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
-        state: background_shipside
   useLoadoutOfJob: CMSurvivor # for inheritance
 
 - type: startingGear
@@ -45,25 +32,17 @@
   id: RMCGearSurvivorUNMCRecruiter
   equipment:
     jumpsuit: CMJumpsuitBO
-    id: RMCDogtagUNMCRecruiter
     outerClothing: RMCCoatService
     belt: RMCM1984BeltFilled
     shoes: CMBootsBlackFilled
     head: RMCHeadCapPatrol
-    ears: RMCHeadsetMarineDistress
     gloves: CMHandsBlackMarine
     pocket2: RMCPouchGeneralMedium
-  storage:
-    back:
-    - CMSheetMetal20
-    pocket2:
-    - CMClipboard
-    - CMPenFountain
 
 - type: entity
   parent: CMSpawnPointJobBase
   id: RMCSpawnPointSurvivorUNMCRecruiter
-  name: survivor solaris unmc recruiter spawn point
+  name: survivor unmc recruiter spawn point
   components:
   - type: SpawnPoint
     job_id: CMSurvivorUNMCRecruiter
@@ -72,9 +51,6 @@
     - sprite: _RMC14/Markers/landmarks.rsi
       state: surv
 
-- type: jobIcon
-  parent: CMJobIconBase
-  id: RMCJobIconSurvivorRecruiter
-  icon:
-    sprite: _RMC14/Interface/job_icons/UNMC/other.rsi
-    state: hudsquad_recruiter
+- type: playTimeTracker
+  id: CMJobSurvivorUNMCRecruiter
+  isHumanoid: true

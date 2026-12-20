@@ -57,7 +57,7 @@ public sealed partial class PuddleSystem
             if (puddleSolution.Volume == FixedPoint2.Zero)
             {
                 // Spawn a *sparkle*
-                SpawnAttachedTo("PuddleSparkle", xformQuery.GetComponent(uid).Coordinates);
+                Spawn("PuddleSparkle", xformQuery.GetComponent(uid).Coordinates);
                 QueueDel(uid);
             }
 

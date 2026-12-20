@@ -4,10 +4,10 @@ using Content.Shared.Popups;
 
 namespace Content.Shared._RMC14.Light;
 
-public sealed partial class CMPoweredLightSystem : EntitySystem
+public sealed class CMPoweredLightSystem : EntitySystem
 {
-    [Dependency] private SharedPointLightSystem _pointLight = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {

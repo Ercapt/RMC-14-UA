@@ -56,32 +56,16 @@
     solution: pen
     reagents: {}
 
-# Autoinjector naming:
-# EZ = anyone can use
-# medic = requires med 2, can't use with no skill
-# single-dose = single inject
-# tag colors - based on inject amount and nothing else
-# 1u #FFFFFF
-# 5u #DD95FF
-# 10u #1EF6FF
-# 15u #21A0FF
-# 20u #171DFF
-# 25u #00FF07 - unused but just in case
-# 30u #E8FF00
-# 45u #FF9F00
-# 60u #FF0000
-
 - type: entity
   parent: CMAutoInjector
   id: CMEmergencyAutoInjector
-  name: однодозовий екстрений автоін'єктор (КРИТИЧНА ДОЗА - ОБЕРЕЖНО)
-  description: Автоін'єктор заповнений коктейлем спеціальних хімічних речовин, який може врятувати в ситуації коли ви вже попрощалися з життям. Не потребує жодної підготовки і знань для використання.
+  name: екстрений автоін'єктор (ОБЕРЕЖНО)
+  description: Автоінжетор заповнений коктейлем спеціальних хімічних речовин, який може врятувати в ситуації коли ви вже попрощалися з життям. Не потребує жодної підготовки і знань для використання.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Medical/ez_medic_auto_injector.rsi
+    sprite: _RMC14/Objects/Medical/emergency_auto_injector.rsi
     layers:
-    - state: empty_emergency
-      sprite: _RMC14/Objects/Medical/emergency_auto_injector.rsi
+    - state: autoinjector
     - state: autoinjector1
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
@@ -103,6 +87,7 @@
 #          Quantity: 19
   - type: SolutionContainerVisuals
     maxFillLevels: 1
+    changeColor: false
   - type: MedicallyUnskilledDoAfter
     min: 0
     doAfter: 0
@@ -131,7 +116,7 @@
 - type: entity
   parent: CMTricordrazineAutoInjector
   id: CMTricordrazineAutoInjectorNoSkill
-  name: однодозовий автоін'єктор першої допомоги
+  name: автоін'єктор першої допомоги
   description: Автоін'єктор з малою дозою ліків які мають покращити самопочуття пораненого бійця. Ви можете поповнити його в автоматах Ве-Я Мед Плюс та Наномедах.
   components:
   - type: Sprite
@@ -323,12 +308,10 @@
   - type: IconLabel
     labelTextLocId: rmc-dermaline-container-label-text
 
-# Canister Pouch autoinjectors
-
 - type: entity
   parent: RMCMedicAutoInjectorBase
   id: RMCMedicAutoInjector15
-  name: медичний (6х15 од) автоін'єктор (M-M)
+  name: медичний автоін'єктор (M-M)
   description: Кастомний професійний медичний автоін'єктор. Виглядає так, наче над ними працювала ціла наукова команда. Має такий самий замок, як на пляшках з пігулками та здатен містити у собі до шести доз препарату.
   components:
   - type: Sprite
@@ -339,7 +322,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      color: "#21A0FF"
+      color: "#FF9F00"
   - type: SolutionContainerManager
     solutions:
       pen:
@@ -354,88 +337,8 @@
 
 - type: entity
   parent: RMCMedicAutoInjector15
-  id: RMCMedicAutoInjector1
-  name: медичний (6х1 од) автоін'єктор (M-XXL)
-  components:
-  - type: Sprite
-    layers:
-    - state: autoinjector
-    - state: autoinjector1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-    - state: autoinjector_tag
-      color: "#FFFFFF"
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 6
-  - type: Hypospray
-    transferAmount: 1
-
-- type: entity
-  parent: RMCMedicAutoInjector15
-  id: RMCMedicAutoInjector5
-  name: Medic (6x5u) Autoinjector
-  components:
-  - type: Sprite
-    layers:
-    - state: autoinjector
-    - state: autoinjector1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-    - state: autoinjector_tag
-      color: "#DD95FF"
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 30
-  - type: Hypospray
-    transferAmount: 5
-
-- type: entity
-  parent: RMCMedicAutoInjector15
-  id: RMCMedicAutoInjector10
-  name: Medic (6x10u) Autoinjector
-  components:
-  - type: Sprite
-    layers:
-    - state: autoinjector
-    - state: autoinjector1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-    - state: autoinjector_tag
-      color: "#1EF6FF"
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 60
-  - type: Hypospray
-    transferAmount: 10
-
-- type: entity
-  parent: RMCMedicAutoInjector15
-  id: RMCMedicAutoInjector20
-  name: Medic (6x20u) Autoinjector
-  components:
-  - type: Sprite
-    layers:
-    - state: autoinjector
-    - state: autoinjector1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-    - state: autoinjector_tag
-      color: "#171DFF"
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 120
-  - type: Hypospray
-    transferAmount: 20
-
-- type: entity
-  parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector30
-  name: Medic (6x30u) Autoinjector
+  name: медичний автоін'єктор (M-XXL)
   components:
   - type: Sprite
     layers:
@@ -444,7 +347,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      color: "#E8FF00"
+      color: "#FF0000"
   - type: SolutionContainerManager
     solutions:
       pen:
@@ -452,12 +355,10 @@
   - type: Hypospray
     transferAmount: 30
 
-# Research EZ
-
 - type: entity
   parent: RMCMedicAutoInjectorBase
   id: RMCMedicAutoInjectorEZ1
-  name: ЕЗ (1 од) автоін'єктор (E-U)
+  name: автоін'єктор (E-U)
   description: Кастомний EZ автоін'єктор, схоже на його дизайн та створення сильно не витрачалися. Вводить весь запас рідини за один укол, але при цьому не вимагає ніяких навичок.
   components:
   - type: Sprite
@@ -468,7 +369,6 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      sprite: _RMC14/Objects/Medical/auto_injectors.rsi
       color: "#FFFFFF"
   - type: SolutionContainerManager
     solutions:
@@ -482,7 +382,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ5
-  name: ЕЗ (5 од) автоін'єктор (E-T)
+  name: автоін'єктор (E-T)
   components:
   - type: Sprite
     layers:
@@ -491,7 +391,6 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      sprite: _RMC14/Objects/Medical/auto_injectors.rsi
       color: "#DD95FF"
   - type: SolutionContainerManager
     solutions:
@@ -503,7 +402,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ10
-  name: ЕЗ (10 од) автоін'єктор (E-XXS)
+  name: автоін'єктор (E-XXS)
   components:
   - type: Sprite
     layers:
@@ -512,7 +411,6 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      sprite: _RMC14/Objects/Medical/auto_injectors.rsi
       color: "#1EF6FF"
   - type: SolutionContainerManager
     solutions:
@@ -524,7 +422,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ15
-  name: ЕЗ (15 од) автоін'єктор (E-XS)
+  name: автоін'єктор (E-XS)
   components:
   - type: Sprite
     layers:
@@ -533,7 +431,6 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      sprite: _RMC14/Objects/Medical/auto_injectors.rsi
       color: "#21A0FF"
   - type: SolutionContainerManager
     solutions:
@@ -545,7 +442,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ30
-  name: ЕЗ (30 од) автоін'єктор (E-S)
+  name: автоін'єктор (E-S)
   components:
   - type: Sprite
     layers:
@@ -554,8 +451,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      sprite: _RMC14/Objects/Medical/auto_injectors.rsi
-      color: "#E8FF00"
+      color: "#171DFF"
   - type: SolutionContainerManager
     solutions:
       pen:
@@ -566,7 +462,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ45
-  name: ЕЗ (45 од) автоін'єктор (E-M)
+  name: автоін'єктор (E-M)
   components:
   - type: Sprite
     layers:
@@ -575,8 +471,7 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      sprite: _RMC14/Objects/Medical/auto_injectors.rsi
-      color: "#FF9F00"
+      color: "#00FF07"
   - type: SolutionContainerManager
     solutions:
       pen:
@@ -587,7 +482,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ60
-  name: ЕЗ (60 од) автоін'єктор (E-L)
+  name: автоін'єктор (E-L)
   components:
   - type: Sprite
     layers:
@@ -596,16 +491,13 @@
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      sprite: _RMC14/Objects/Medical/auto_injectors.rsi
-      color: "#FF0000"
+      color: "#E8FF00"
   - type: SolutionContainerManager
     solutions:
       pen:
         maxVol: 60
   - type: Hypospray
     transferAmount: 60
-
-# Pouch injectors
 
 - type: entity
   parent: RMCMedicAutoInjector15
@@ -706,22 +598,20 @@
   - type: SolutionStorageFillable
     solution: pen
 
-# Normal customs
-
 - type: entity
   parent: RMCMedicAutoInjectorBase
   id: RMCMedicAutoInjectorCS5
-  name: кастомний (3х5 од) автоін'єктор (C-XS)
+  name: автоін'єктор (C-XS)
   description: Кастомний автоін'єктор. Ймовірно він з лабораторії.
   components:
   - type: Sprite
     layers:
-    - state: empty_research
+    - state: autoinjector
     - state: autoinjector1
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      color: "#DD95FF"
+      color: "#21A0FF"
   - type: SolutionContainerManager
     solutions:
       pen:
@@ -733,16 +623,16 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS15
-  name: кастомний (3х15 од) автоін'єктор (C-M)
+  name: автоін'єктор (C-M)
   components:
   - type: Sprite
     layers:
-    - state: empty_research
+    - state: autoinjector
     - state: autoinjector1
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      color: "#21A0FF"
+      color: "#00FF07"
   - type: SolutionContainerManager
     solutions:
       pen:
@@ -753,16 +643,16 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS30
-  name: кастомний (3х30 од) автоін'єктор (C-XL)
+  name: автоін'єктор (C-XL)
   components:
   - type: Sprite
     layers:
-    - state: empty_research
+    - state: autoinjector
     - state: autoinjector1
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false
     - state: autoinjector_tag
-      color: "#E8FF00"
+      color: "#FF9F00"
   - type: SolutionContainerManager
     solutions:
       pen:
@@ -773,11 +663,11 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS60
-  name: кастомний (3х60 од) автоін'єктор (C-XXL)
+  name: автоін'єктор (C-XXL)
   components:
   - type: Sprite
     layers:
-    - state: empty_research
+    - state: autoinjector
     - state: autoinjector1
       map: ["enum.SolutionContainerLayers.Fill"]
       visible: false

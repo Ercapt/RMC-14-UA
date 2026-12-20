@@ -54,10 +54,6 @@
       - CMEncryptionKeyCommon
   - type: GrantAreaInfo
   - type: GrantTacMapAlert
-  - type: GrantTacticalMap
-    factions: [UNMC]
-  - type: ReceiveAnnouncements
-    factions: [ UNMC ]
   - type: GrantSquadLeaderTracker # Mriya
     defaultMode: CommandingOfficer
     trackerModes:
@@ -320,7 +316,6 @@
     #- ProvostInspector – не використовується у нас
     - SeniorEnlistedAdvisor
     # Mriya end
-    - FireteamLeader
 
 - type: entity
   parent: CMHeadsetMPO
@@ -348,7 +343,6 @@
     # Mriya end
     - ChiefMilitaryPolice
     - MilitaryWarden
-    - FireteamLeader
 
 - type: entity
   parent: RMCHeadsetShip
@@ -389,7 +383,6 @@
     # Mriya end
     - MilitaryWarden
     #- ProvostInspector – Mriya
-    - FireteamLeader
 
 - type: entity
   parent: CMHeadsetCMP
@@ -409,7 +402,6 @@
     - Synthetic
     # Mriya end
     #- ProvostInspector – Mriya
-    - FireteamLeader
 
 - type: entity
   parent: RMCHeadsetShip
@@ -608,7 +600,6 @@
     cooldown: 60
   - type: RMCHeadset
     radioTextIncrease: 3
-  - type: GrantTacMapLiveUpdate
   - type: GrantSquadLeaderTracker
     defaultMode: CommandingOfficer
     trackerModes:
@@ -647,12 +638,12 @@
     radioTextIncrease: 3
     channels:
     - MarineSOF
-  - type: GrantTacMapLiveUpdate
   - type: GrantSquadLeaderTracker
     defaultMode: ProvostMarshal
     trackerModes:
     - ProvostMarshal
     - ProvostDeputyMarshal
+    - ProvostChiefInspector
     - ProvostInspector
 
 - type: entity

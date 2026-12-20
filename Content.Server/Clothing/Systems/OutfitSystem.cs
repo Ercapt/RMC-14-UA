@@ -15,17 +15,17 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Clothing.Systems;
 
-public sealed partial class OutfitSystem : EntitySystem
+public sealed class OutfitSystem : EntitySystem
 {
-    [Dependency] private IServerPreferencesManager _preferenceManager = default!;
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
-    [Dependency] private HandsSystem _handSystem = default!;
-    [Dependency] private InventorySystem _invSystem = default!;
-    [Dependency] private SharedStationSpawningSystem _spawningSystem = default!;
+    [Dependency] private readonly IServerPreferencesManager _preferenceManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly HandsSystem _handSystem = default!;
+    [Dependency] private readonly InventorySystem _invSystem = default!;
+    [Dependency] private readonly SharedStationSpawningSystem _spawningSystem = default!;
 
     public bool SetOutfit(EntityUid target, string gear, Action<EntityUid, EntityUid>? onEquipped = null)
     {
-        if (!TryComp(target, out InventoryComponent? inventoryComponent))
+        if (!EntityManager.TryGetComponent(target, out InventoryComponent? inventoryComponent))
             return false;
 
         if (!_prototypeManager.TryIndex<StartingGearPrototype>(gear, out var startingGear))
@@ -34,7 +34,7 @@ public sealed partial class OutfitSystem : EntitySystem
         HumanoidCharacterProfile? profile = null;
         ICommonSession? session = null;
         // Check if we are setting the outfit of a player to respect the preferences
-        if (TryComp(target, out ActorComponent? actorComponent))
+        if (EntityManager.TryGetComponent(target, out ActorComponent? actorComponent))
         {
             session = actorComponent.PlayerSession;
             var userId = actorComponent.PlayerSession.UserId;
@@ -51,12 +51,12 @@ public sealed partial class OutfitSystem : EntitySystem
                 if (gearStr == string.Empty)
                     continue;
 
-                var equipmentEntity = SpawnAttachedTo(gearStr, Comp<TransformComponent>(target).Coordinates);
+                var equipmentEntity = EntityManager.SpawnEntity(gearStr, EntityManager.GetComponent<TransformComponent>(target).Coordinates);
                 if (slot.Name == "id" &&
-                    TryComp(equipmentEntity, out PdaComponent? pdaComponent) &&
-                    TryComp<IdCardComponent>(pdaComponent.ContainedId, out var id))
+                    EntityManager.TryGetComponent(equipmentEntity, out PdaComponent? pdaComponent) &&
+                    EntityManager.TryGetComponent<IdCardComponent>(pdaComponent.ContainedId, out var id))
                 {
-                    id.FullName = Comp<MetaDataComponent>(target).EntityName;
+                    id.FullName = EntityManager.GetComponent<MetaDataComponent>(target).EntityName;
                 }
 
                 _invSystem.TryEquip(target, equipmentEntity, slot.Name, silent: true, force: true, inventory: inventoryComponent);
@@ -65,12 +65,12 @@ public sealed partial class OutfitSystem : EntitySystem
             }
         }
 
-        if (TryComp(target, out HandsComponent? handsComponent))
+        if (EntityManager.TryGetComponent(target, out HandsComponent? handsComponent))
         {
-            var coords = Comp<TransformComponent>(target).Coordinates;
+            var coords = EntityManager.GetComponent<TransformComponent>(target).Coordinates;
             foreach (var prototype in startingGear.Inhand)
             {
-                var inhandEntity = SpawnAttachedTo(prototype, coords);
+                var inhandEntity = EntityManager.SpawnEntity(prototype, coords);
                 _handSystem.TryPickup(target, inhandEntity, checkActionBlocker: false, handsComp: handsComponent);
             }
         }
@@ -87,7 +87,7 @@ public sealed partial class OutfitSystem : EntitySystem
                 break;
 
             // Don't require a player, so this works on Urists
-            profile ??= TryComp<HumanoidAppearanceComponent>(target, out var comp)
+            profile ??= EntityManager.TryGetComponent<HumanoidAppearanceComponent>(target, out var comp)
                 ? HumanoidCharacterProfile.DefaultWithSpecies(comp.Species)
                 : new HumanoidCharacterProfile();
             // Try to get the user's existing loadout for the role

@@ -3,26 +3,24 @@ using Content.Server.Database;
 using Content.Shared.Administration;
 using Content.Shared.Roles;
 using Robust.Shared.Network;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Toolshed;
 using Robust.Shared.Toolshed.Errors;
 using Robust.Shared.Toolshed.TypeParsers;
 
 namespace Content.Server._RMC14.PlayTimeTracking;
 
-[ToolshedCommand, AdminCommand(AdminFlags.Host)] // RMC14 Ban -> Host, we don't do exemptions
-public sealed partial class ExcludeRoleTimerCommand : ToolshedCommand
+[ToolshedCommand, AdminCommand(AdminFlags.Ban)]
+public sealed class ExcludeRoleTimerCommand : ToolshedCommand
 {
-    [Dependency] private IServerDbManager _db = default!;
-    [Dependency] private RMCPlayTimeManager _playTime = default!;
-    [Dependency] private IPlayerLocator _playerLocator = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly IServerDbManager _db = default!;
+    [Dependency] private readonly RMCPlayTimeManager _playTime = default!;
+    [Dependency] private readonly IPlayerLocator _playerLocator = default!;
 
     [CommandImplementation("add")]
     public async void Add(
         [CommandInvocationContext] IInvocationContext ctx,
         [CommandArgument] ToolshedPlayer player,
-        [CommandArgument] ProtoId<JobPrototype> tracker)
+        [CommandArgument] Prototype<JobPrototype> tracker)
     {
         try
         {
@@ -34,7 +32,7 @@ public sealed partial class ExcludeRoleTimerCommand : ToolshedCommand
             }
 
             var excluded = await _playTime.Exclude(found.UserId, tracker.Id);
-            var jobName = _prototypes.Index(tracker).LocalizedName;
+            var jobName = tracker.Value.LocalizedName;
             ctx.WriteLine(!excluded
                 ? $"Player {player} was already excluded from the playtime requirements for {jobName}"
                 : $"Excluded player {player} from playtime requirements for {jobName}");
@@ -74,7 +72,7 @@ public sealed partial class ExcludeRoleTimerCommand : ToolshedCommand
     public async void Remove(
         [CommandInvocationContext] IInvocationContext ctx,
         [CommandArgument] ToolshedPlayer player,
-        [CommandArgument] ProtoId<JobPrototype> tracker)
+        [CommandArgument] Prototype<JobPrototype> tracker)
     {
         try
         {
@@ -87,8 +85,8 @@ public sealed partial class ExcludeRoleTimerCommand : ToolshedCommand
 
             var removed = await _playTime.RemoveRoleTimerExclusion(found.UserId, tracker.Id);
             ctx.WriteLine(removed
-                ? $"Removed {player}'s playtime requirement exclusion for {_prototypes.Index(tracker).LocalizedName}"
-                : $"Player {player} had no playtime requirement exclusion for {_prototypes.Index(tracker).LocalizedName}");
+                ? $"Removed {player}'s playtime requirement exclusion for {tracker.Value.LocalizedName}"
+                : $"Player {player} had no playtime requirement exclusion for {tracker.Value.LocalizedName}");
         }
         catch (Exception e)
         {

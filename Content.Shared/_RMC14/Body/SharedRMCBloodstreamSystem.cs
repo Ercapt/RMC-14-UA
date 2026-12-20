@@ -8,10 +8,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Body;
 
-public abstract partial class SharedRMCBloodstreamSystem : EntitySystem
+public abstract class SharedRMCBloodstreamSystem : EntitySystem
 {
-    [Dependency] private RMCReagentSystem _rmcReagent = default!;
-    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
 
     private readonly List<ReagentId> _reagentsToRemove = new();
 

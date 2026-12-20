@@ -1,18 +1,12 @@
-﻿using Content.Shared._RMC14.Medical.Defibrillator;
-using Content.Shared._RMC14.Xenonids.Parasite;
-using Content.Shared.Atmos.Rotting;
-using Content.Shared.Mobs;
-using Content.Shared.Mobs.Systems;
+﻿using Content.Shared.Mobs;
 using Content.Shared.Traits.Assorted;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.Unrevivable;
 
-public sealed partial class RMCUnrevivableSystem : EntitySystem
+public sealed class RMCUnrevivableSystem : EntitySystem
 {
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private SharedRottingSystem _rot = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -84,18 +78,6 @@ public sealed partial class RMCUnrevivableSystem : EntitySystem
 
         var progress = (now - start) / (end - start);
         return (int)(maxStages * progress);
-    }
-
-    public bool IsPermaDead(EntityUid ent)
-    {
-        // Is blud ever coming back check
-        return _mobState.IsDead(ent) &&
-               (
-                   HasComp<VictimBurstComponent>(ent) ||
-                   _rot.IsRotten(ent) ||
-                   IsUnrevivable(ent) ||
-                   HasComp<RMCDefibrillatorBlockedComponent>(ent)
-               );
     }
 
     public override void Update(float frameTime)

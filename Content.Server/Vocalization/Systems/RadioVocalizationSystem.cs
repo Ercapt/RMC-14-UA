@@ -14,10 +14,10 @@ namespace Content.Server.Vocalization.Systems;
 /// </summary>
 public sealed partial class RadioVocalizationSystem : EntitySystem
 {
-    [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
 
     public override void Initialize()
     {
@@ -44,7 +44,7 @@ public sealed partial class RadioVocalizationSystem : EntitySystem
     /// </summary>
     private bool TryPickRandomRadioChannel(EntityUid entity, out string channel)
     {
-        HashSet<ProtoId<RadioChannelPrototype>> potentialChannels = [];
+        HashSet<string> potentialChannels = [];
 
         // we don't have to check if this entity has an inventory. GetHandOrInventoryEntities will not yield anything
         // if an entity has no inventory or inventory slots

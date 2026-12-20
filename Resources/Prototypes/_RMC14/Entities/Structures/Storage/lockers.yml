@@ -6,8 +6,6 @@
   description: It's an immobile card-locked storage unit.
   components:
   - type: VehicleSmashable
-    minDestroyWeightClass: Light
-    minContinueWeightClass: Medium
   - type: Sprite
     sprite: _RMC14/Structures/Storage/Lockers/standard.rsi
     layers:
@@ -36,6 +34,18 @@
   - type: Lock
   - type: XenoCrusherChargable
     instantDestroy: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.48,0.25,0.48"
+        density: 75
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+        - BulletImpassable
 
 - type: entity
   parent: CMLockerBase
@@ -103,16 +113,6 @@
     sprite: _RMC14/Structures/Storage/Lockers/safe.rsi
   - type: AccessReader
     access: [["RMCAccessWeYa"]]
-
-- type: entity
-  parent: RMCLockerSecureSafeLiaison
-  id: RMCLockerSecureSafeCO
-  suffix: Commanding Officer
-  components:
-  - type: Sprite
-    sprite: _RMC14/Structures/Storage/Lockers/safe.rsi
-  - type: AccessReader
-    access: [["CMAccessCO"]]
 
 - type: entity
   parent: CMLockerBase
@@ -268,35 +268,6 @@
 
 - type: entity
   parent: CMLockerBase
-  id: RMCLethalInjectionLocker
-  name: Lethal Injection Locker
-  components:
-  - type: AccessReader
-    access: [["CMAccessArmory"], ["CMAccessCMP"], ["RMCAccessSeniorCommand"], ["CMAccessHighCommand"]] # Warden, CMP, XO/CO, (Admins provost marshals)
-  - type: StorageFill
-    contents:
-      - id: RMCSyringeLethalPrefilled
-      - id: RMCSyringeLethalPrefilled
-      - id: RMCSyringeLethalPrefilled
-      - id: RMCSyringeLethalPrefilled
-      - id: RMCSyringeLethalPrefilled
-
-- type: entity
-  parent: CMLockerBase
-  id: RMCExecutionFirearmsLocker
-  name: Execution Firearms Locker
-  components:
-  - type: AccessReader
-    access: [["CMAccessArmory"], ["CMAccessCMP"], ["RMCAccessSeniorCommand"], ["CMAccessHighCommand"]] # Warden, CMP, XO/CO, Admins (provost marshals)
-  - type: StorageFill
-    contents:
-      - id: WeaponRifleM4SPR
-      - id: WeaponRifleM4SPR
-      - id: WeaponRifleM4SPR
-      - id: RMCBoxMagazineRifleM4SPR
-
-- type: entity
-  parent: CMLockerBase
   id: CMLockerMedical
   name: medical doctor's locker
   components:
@@ -413,15 +384,6 @@
   - type: AccessReader
     access: [["RMCAccessFieldDoctor"]]
 
-- type: entity
-  parent: CMLockerBase
-  id: RMCLockerSynthetic
-  name: synthetic equipment locker
-  suffix: Locked
-  components:
-  - type: AccessReader
-    access: [["RMCAccessSynth"]]
-
 # Engineering
 - type: entity
   parent: CMLockerBase
@@ -472,16 +434,6 @@
     sprite: _RMC14/Structures/Storage/Lockers/engineer_generic.rsi
   - type: AccessReader
     access: [["CMAccessEngineering"]]
-
-- type: entity
-  parent: CMLockerBase
-  id: RMCLockerEngineerAtmos
-  name: technician's locker
-  components:
-  - type: Sprite
-    sprite: _RMC14/Structures/Storage/Lockers/engineer_atmo.rsi
-  - type: AccessReader
-    access: [["CMAccessEngineering"], ["CMAccessColonyEngineering"]]
 
 # Squads
 - type: entity

@@ -1,14 +1,7 @@
-using Content.Shared._RMC14.CCVar;
-using Content.Shared._RMC14.Marines.Squads;
-using Content.Shared._RMC14.Weapons.Melee;
-using Content.Shared._RMC14.Weapons.Ranged;
-using Content.Shared.Damage;
+﻿using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
-using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Prototypes;
-using Robust.Shared.Configuration;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Timing;
@@ -16,26 +9,17 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Marines;
 
-public abstract partial class SharedMarineSystem : EntitySystem
+public abstract class SharedMarineSystem : EntitySystem
 {
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private INetConfigurationManager _netConfig = default!;
-    [Dependency] private ISerializationManager _serialization = default!;
-    [Dependency] private IGameTiming _timing = default!;
-
-    private EntityQuery<DamageableComponent> _damageableQuery;
-    private EntityQuery<MobStateComponent> _mobStateQuery;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly ISerializationManager _serialization = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        _damageableQuery = GetEntityQuery<DamageableComponent>();
-        _mobStateQuery = GetEntityQuery<MobStateComponent>();
-
         SubscribeLocalEvent<MarineComponent, GetMarineIconEvent>(OnMarineGetIcon);
-        SubscribeLocalEvent<MarineComponent, CheckMeleeTargetEvent>(OnMarineCheckMeleeTarget);
-        SubscribeLocalEvent<MarineComponent, CheckGunTargetEvent>(OnMarineCheckGunTarget);
 
         SubscribeLocalEvent<GrantMarineIconsComponent, GotEquippedEvent>(OnGotEquipped);
         SubscribeLocalEvent<GrantMarineIconsComponent, GotUnequippedEvent>(OnGotUnequipped);
@@ -68,52 +52,6 @@ public abstract partial class SharedMarineSystem : EntitySystem
     {
         if (marine.Comp.Icon is { } icon)
             args.Icon = icon;
-    }
-
-    private void OnMarineCheckMeleeTarget(Entity<MarineComponent> marine, ref CheckMeleeTargetEvent args)
-    {
-        if (args.Skip)
-            return;
-
-        // If you're trying to attack yourself, allow it if you have damage yourself enabled, otherwise don't allow it at all.
-        if (marine.Owner == args.Target)
-        {
-            if (args.Disarm
-                || !TryComp<ActorComponent>(marine, out var actor)
-                || !_netConfig.GetClientCVar(actor.PlayerSession.Channel, RMCCVars.RMCDamageYourself))
-            {
-                args.Skip = true;
-            }
-
-            return;
-        }
-
-        // Marines can only attack damageable things
-        if (!args.Disarm && !_damageableQuery.HasComp(args.Target))
-        {
-            args.Skip = true;
-            return;
-        }
-
-        // Marines can only disarm mobs
-        if (args.Disarm && !_mobStateQuery.HasComp(args.Target))
-        {
-            args.Skip = true;
-            return;
-        }
-    }
-
-    private void OnMarineCheckGunTarget(Entity<MarineComponent> marine, ref CheckGunTargetEvent args)
-    {
-        if (args.Skip)
-            return;
-
-        // If you're trying to shoot yourself, allow it if you have damage yourself enabled, otherwise don't allow it at all.
-        if (marine.Owner == args.Target
-            && !(TryComp<ActorComponent>(marine, out var actor) && _netConfig.GetClientCVar(actor.PlayerSession.Channel, RMCCVars.RMCDamageYourself)))
-        {
-            args.Skip = true;
-        }
     }
 
     public GetMarineIconEvent GetMarineIcon(EntityUid uid)

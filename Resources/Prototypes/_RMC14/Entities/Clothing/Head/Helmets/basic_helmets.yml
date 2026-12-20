@@ -23,10 +23,14 @@
         components:
         - RMCFlask
         - CMScalpel
-        - ExpendableLight
+        - CassettePlayer
+        - CassetteTape
         tags:
-        - RMCUsesFunctionalHelmetSlot
+        #       - TODO RMC14 cards
+        - Slice
+        #       - TODO RMC14 glasses (eyewear)
         - Pen
+        - Crayon
         - RMCHandful
         - Flashlight
         - Brutepack
@@ -34,7 +38,6 @@
         - CMAutoInjector
         - PillPacket
         - Syringe
-        - Dropper
         - Pill
   - type: ContainerContainer
     containers:
@@ -75,14 +78,10 @@
       - HelmetAccessory
       - CassettePlayer
       - CassetteTape
-      - PlayingCard
-      - PlayingCardHand
-      - PlayingCardDeck
       tags:
-      - RMCUsesFunctionalHelmetSlot
-      - RMCUsesCosmeticHelmetSlot
       - CigPack
       - Cigarette
+      #      - TODO RMC14 cards
       - Slice
       #      - TODO RMC14 glasses (eyewear)
       - Pen
@@ -168,14 +167,13 @@
   - type: PointLight
     enabled: false
     radius: 5
-    # Keep inside the 0.35 radius or shadow-casting lights get culled in walls.
-    offset: 0,-0.25
+    offset: 0,-0.85
     rotation: 90
     softness: 5
     autoRot: true
     netsync: false
     color: "#FFFFFF"
-    lightMask: RMCWideEllipse
+    mask: /Textures/_RMC14/Effects/LightMasks/wide_ellipsis.png
   - type: PointLightRotation
     rotation: 90
   - type: HandheldLight

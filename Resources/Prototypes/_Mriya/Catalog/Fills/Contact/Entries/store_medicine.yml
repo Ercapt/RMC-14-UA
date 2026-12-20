@@ -11,15 +11,15 @@
   price: 1
 
 - type: contactStoreEntry
-  id: MRContactStoreUpgradedBurnKit10
-  proto: CMUpgradedBurnKit10
+  id: MRContactStoreTraumaKit
+  proto: CMTraumaKit10
   category: MRContactStoreMedicine
   price: 2
   quick: true
 
 - type: contactStoreEntry
-  id: MRContactStorepgradedTraumaKit10
-  proto: CMUpgradedTraumaKit10
+  id: MRContactStoreBurnKit
+  proto: CMBurnKit10
   category: MRContactStoreMedicine
   price: 2
   quick: true
@@ -37,20 +37,8 @@
   price: 20
 
 - type: contactStoreEntry
-  id: MRContactStoreSurgicalLine
-  proto: CMSurgicalLine
-  category: MRContactStoreMedicine
-  price: 20
-
-- type: contactStoreEntry
   id: MRContactStorePillCanisterMeralyneBicaridineNoSkill
   proto: RMCPillCanisterMeralyneBicaridineNoSkill
-  category: MRContactStoreMedicine
-  price: 20
-
-- type: contactStoreEntry
-  id: MRContactStorePillCanisterImidazolineNoSkill
-  proto: RMCPillCanisterImidazolineNoSkill
   category: MRContactStoreMedicine
   price: 20
 
@@ -113,21 +101,15 @@
 
 - type: contactStoreEntry
   id: MRContactStoreDefibrillatorCompact
-  proto: MRDefibrillatorCompactContact
+  proto: RMCDefibrillatorCompact
   category: MRContactStoreMedicine
-  price: 100
+  price: 20
 
 - type: contactStoreEntry
   id: MRContactStorePamphletAdminMedical1
   proto: RMCPamphletAdminMedical2
   category: MRContactStoreMedicine
   price: 100
-
-- type: contactStoreEntry
-  id: MRContactPamphletAdminMedical4
-  proto: RMCPamphletAdminMedical4
-  category: MRContactStoreMedicine
-  price: 500
 
 - type: contactStoreEntry
   id: MRContactStoreGauze10

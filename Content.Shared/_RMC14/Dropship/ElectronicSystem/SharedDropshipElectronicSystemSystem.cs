@@ -6,13 +6,14 @@ using Robust.Shared.Containers;
 
 namespace Content.Shared._RMC14.Dropship.ElectronicSystem;
 
-public abstract partial class SharedDropshipElectronicSystemSystem : EntitySystem
+public abstract class SharedDropshipElectronicSystemSystem : EntitySystem
 {
-    [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private SharedDropshipSystem _dropship = default!;
-    [Dependency] private SharedRMCCameraSystem _rmcCamera = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly SharedDropshipSystem _dropship = default!;
+    [Dependency] private readonly SharedRMCCameraSystem _rmcCamera = default!;
 
     private const int MinSpread = 0;
+    private const int MinBulletSpread = 1;
     private const float MinTravelTime = 1;
 
     public override void Initialize()
@@ -37,6 +38,7 @@ public abstract partial class SharedDropshipElectronicSystemSystem : EntitySyste
                     continue;
 
                 args.Spread = Math.Max(MinSpread, args.Spread + targeting.SpreadModifier);
+                args.BulletSpread = Math.Max(MinBulletSpread, args.BulletSpread + targeting.BulletSpreadModifier);
                 args.TravelTime = TimeSpan.FromSeconds(Math.Max(MinTravelTime, args.TravelTime.TotalSeconds + targeting.TravelingTimeModifier.TotalSeconds));
                 return;
             }

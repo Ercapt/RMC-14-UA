@@ -4,10 +4,10 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Projectile.Bone;
 
-public sealed partial class XenoBoneChipsSystem : EntitySystem
+public sealed class XenoBoneChipsSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
 
     public override void Initialize()
     {

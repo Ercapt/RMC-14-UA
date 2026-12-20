@@ -1,12 +1,11 @@
-﻿using Content.Shared._RMC14.Announce;
-using Content.Shared.Radio;
+﻿using Content.Shared.Radio;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.AlertLevel;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(RMCAlertLevelSystem))]
 public sealed partial class RMCAlertLevelComponent : Component
 {
@@ -52,16 +51,4 @@ public sealed partial class RMCAlertLevelComponent : Component
 
     [DataField, AutoNetworkedField]
     public ProtoId<RadioChannelPrototype> RadioChannel = "MarineCommon";
-
-    [DataField]
-    public EntProtoId<RMCAnnouncementPresetComponent> GreenOverlay = "RMCAnnouncementAlertGreen";
-
-    [DataField]
-    public EntProtoId<RMCAnnouncementPresetComponent> BlueOverlay = "RMCAnnouncementAlertBlue";
-
-    [DataField]
-    public EntProtoId<RMCAnnouncementPresetComponent> RedOverlay = "RMCAnnouncementAlertRed";
-
-    [DataField]
-    public EntProtoId<RMCAnnouncementPresetComponent> DeltaOverlay = "RMCAnnouncementAlertDelta";
 }

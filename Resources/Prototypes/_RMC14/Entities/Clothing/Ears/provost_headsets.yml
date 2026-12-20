@@ -15,20 +15,19 @@
     - MarineDelta
     - MarineEcho
     - MarineFoxtrot
-    - MarineIntel
+    - MarineRequisition
     - MarineJTAC
   - type: RMCHeadset
     radioTextIncrease: 3
   - type: GrantSquadLeaderTracker
-    defaultMode: ChiefMilitaryPolice
+    defaultMode: ProvostTeamLeader
     trackerModes:
     - ProvostMarshal
     - ProvostDeputyMarshal
+    - ProvostChiefInspector
     - ProvostInspector
     - ProvostTeamLeader
     - ProvostAdvisor
-    - CommandingOfficer
-    - ExecutiveOfficer
     - ChiefMilitaryPolice
     - MilitaryWarden
 
@@ -39,3 +38,14 @@
   components:
   - type: GrantSquadLeaderTracker
     defaultMode: ProvostTeamLeader
+    trackerModes:
+    - ProvostMarshal
+    - ProvostDeputyMarshal
+    - ProvostChiefInspector
+    - ProvostInspector
+    - ProvostTeamLeader
+    - ProvostAdvisor
+    - CommandingOfficer
+    - ExecutiveOfficer
+    - ChiefMilitaryPolice
+    - MilitaryWarden

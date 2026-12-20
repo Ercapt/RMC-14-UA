@@ -35,6 +35,7 @@ namespace Content.IntegrationTests.Tests.Body
             AppearanceComponent appearance = null;
 
             var entityManager = server.ResolveDependency<IEntityManager>();
+            var mapManager = server.ResolveDependency<IMapManager>();
             var appearanceSystem = entityManager.System<SharedAppearanceSystem>();
             var xformSystem = entityManager.System<SharedTransformSystem>();
 
@@ -44,7 +45,7 @@ namespace Content.IntegrationTests.Tests.Body
             {
                 BodyComponent body = null;
 
-                human = entityManager.Spawn("HumanBodyAndAppearanceDummy",
+                human = entityManager.SpawnEntity("HumanBodyAndAppearanceDummy",
                     new MapCoordinates(Vector2.Zero, map.MapId));
 
                 Assert.Multiple(() =>

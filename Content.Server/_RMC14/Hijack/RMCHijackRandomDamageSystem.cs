@@ -20,16 +20,16 @@ namespace Content.Server._RMC14.Hijack;
 ///     Applies shipwide randomized structural damage after a hijacked dropship lands.
 ///     Percentages are calculated from the currently existing targets on the landing map.
 /// </summary>
-public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
+public sealed class RMCHijackRandomDamageSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private SharedRMCExplosionSystem _rmcExplosion = default!;
-    [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly SharedRMCExplosionSystem _rmcExplosion = default!;
+    [Dependency] private readonly SharedRMCFlammableSystem _rmcFlammable = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     private static readonly EntProtoId BrokenPipe = "GasPipeBroken";
     private static readonly EntProtoId PipeFire = "RMCHijackPipeFire";
@@ -52,8 +52,6 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
     private const float PipeExplosionSlope = 25f;
     private const float PipeExplosionMax = 20f;
     private const int PipeFireRange = 1; // Mriya. 2 в оригіналі
-
-    private const int MaxPipeBurstsPerTick = 1;
 
     private TimeSpan _hijackCrashStunTime;
 
@@ -135,9 +133,6 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
 
     private void OnPipeRemove<T>(Entity<RMCHijackActivePipeComponent> ent, ref T args)
     {
-        QueueDel(ent.Comp.Warning);
-        ent.Comp.Warning = null;
-
         if (TerminatingOrDeleted(ent.Comp.Map))
             return;
 
@@ -230,9 +225,7 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
         var count = GetRandomCount(map.Comp.Pipes.Count, minPercent, maxPercent);
         if (count == 0)
         {
-            if (map.Comp.Explode.Count == 0 && map.Comp.ExplodeAt == null)
-                RemCompDeferred<RMCHijackActiveMapComponent>(map);
-
+            RemCompDeferred<RMCHijackActiveMapComponent>(map);
             return;
         }
 
@@ -259,11 +252,8 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
             return;
         }
 
-        var warning = SpawnAttachedTo(PipeExplosionWarning, _transform.GetMoverCoordinates(pipe, xform));
+        Spawn(PipeExplosionWarning, _transform.GetMoverCoordinates(pipe, xform));
         _audio.PlayPvs(map.Comp.PipeHiss, pipe);
-
-        if (TryComp(pipe, out RMCHijackActivePipeComponent? active))
-            active.Warning = warning;
 
         map.Comp.Explode.Add(pipe);
         map.Comp.ExplodeAt = _timing.CurTime + map.Comp.ExplodeDelay;
@@ -274,12 +264,6 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
     /// </summary>
     private void BurstPipe(EntityUid pipe)
     {
-        if (TryComp(pipe, out RMCHijackActivePipeComponent? active))
-        {
-            QueueDel(active.Warning);
-            active.Warning = null;
-        }
-
         if (Deleted(pipe) ||
             !TryComp(pipe, out TransformComponent? xform) ||
             xform.MapUid == null ||
@@ -304,7 +288,7 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
         _rmcFlammable.SpawnFireDiamond(PipeFire, coordinates, PipeFireRange);
 
         Del(pipe);
-        var brokenPipe = SpawnAttachedTo(BrokenPipe, coordinates);
+        var brokenPipe = Spawn(BrokenPipe, coordinates);
         _transform.SetLocalRotation(brokenPipe, rotation);
     }
 
@@ -317,7 +301,7 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
             return 0;
 
         var percent = _random.NextFloat(minPercent, maxPercent);
-        return Math.Clamp((int)MathF.Round(poolCount * percent), 1, poolCount);
+        return Math.Clamp((int) MathF.Round(poolCount * percent), 1, poolCount);
     }
 
     public override void Update(float frameTime)
@@ -326,7 +310,22 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
         var query = EntityQueryEnumerator<RMCHijackActiveMapComponent>();
         while (query.MoveNext(out var uid, out var active))
         {
-            TryBurstQueuedPipes(uid, active, time);
+            if (active.ExplodeAt != null && time >= active.ExplodeAt.Value)
+            {
+                active.ExplodeAt = null;
+
+                try
+                {
+                    foreach (var explode in active.Explode)
+                    {
+                        BurstPipe(explode);
+                    }
+                }
+                finally
+                {
+                    active.Explode.Clear();
+                }
+            }
 
             if (time < active.Next)
                 continue;
@@ -340,36 +339,5 @@ public sealed partial class RMCHijackRandomDamageSystem : EntitySystem
 
             DoPipeBarrage((uid, active));
         }
-    }
-
-    private void TryBurstQueuedPipes(EntityUid uid, RMCHijackActiveMapComponent active, TimeSpan time)
-    {
-        if (active.ExplodeAt is not { } explodeAt || time < explodeAt)
-            return;
-
-        try
-        {
-            BurstQueuedPipes(active);
-        }
-        catch (Exception e)
-        {
-            Log.Error($"Error while bursting hijack pipes on {ToPrettyString(uid)}:\n{e}");
-        }
-    }
-
-    private void BurstQueuedPipes(RMCHijackActiveMapComponent active)
-    {
-        var burst = 0;
-        while (burst < MaxPipeBurstsPerTick && active.Explode.Count > 0)
-        {
-            var last = active.Explode.Count - 1;
-            var pipe = active.Explode[last];
-            active.Explode.RemoveAt(last);
-            BurstPipe(pipe);
-            burst++;
-        }
-
-        if (active.Explode.Count == 0)
-            active.ExplodeAt = null;
     }
 }

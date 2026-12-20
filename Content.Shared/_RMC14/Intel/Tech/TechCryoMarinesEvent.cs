@@ -4,4 +4,4 @@ namespace Content.Shared._RMC14.Intel.Tech;
 
 [DataRecord]
 [Serializable, NetSerializable]
-public sealed partial record TechCryoMarinesEvent();
+public sealed record TechCryoMarinesEvent();

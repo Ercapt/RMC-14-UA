@@ -6,9 +6,9 @@ using Robust.Shared.Console;
 namespace Content.Server._RMC14.Admin;
 
 [AdminCommand(AdminFlags.Admin)]
-public sealed partial class RMCAdminUICommand : LocalizedCommands
+public sealed class RMCAdminUICommand : LocalizedCommands
 {
-    [Dependency] private EuiManager _eui = default!;
+    [Dependency] private readonly EuiManager _eui = default!;
 
     public override string Command => "rmcadminui";
 

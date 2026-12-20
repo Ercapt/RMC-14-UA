@@ -14,7 +14,7 @@ namespace Content.Server.NPC.HTN.PrimitiveTasks.Operators;
 /// </summary>
 public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdown
 {
-    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private readonly IEntityManager _entManager = default!;
     private NPCSteeringSystem _steering = default!;
     private PathfindingSystem _pathfind = default!;
     private SharedTransformSystem _transform = default!;
@@ -139,11 +139,7 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
 
         // Need to remove the planning value for execution.
         blackboard.Remove<EntityCoordinates>(NPCBlackboard.OwnerCoordinates);
-
-        // Mriya start. Не запускає рух, якщо координати цілі вже відсутні.
-        if (!blackboard.TryGetValue<EntityCoordinates>(TargetKey, out var targetCoordinates, _entManager))
-            return;
-        // Mriya end
+        var targetCoordinates = blackboard.GetValue<EntityCoordinates>(TargetKey);
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
 
         // Re-use the path we may have if applicable.
@@ -169,10 +165,6 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
     {
-        // Mriya start. Завершує задачу помилкою, якщо ключ цілі зник під час руху.
-        if (!blackboard.ContainsKey(TargetKey))
-            return HTNOperatorStatus.Failed;
-        // Mriya end
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
 
         if (!_entManager.TryGetComponent<NPCSteeringComponent>(owner, out var steering))

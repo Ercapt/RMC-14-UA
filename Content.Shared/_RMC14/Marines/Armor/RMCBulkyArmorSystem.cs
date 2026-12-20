@@ -3,9 +3,9 @@ using Content.Shared.Popups;
 
 namespace Content.Shared._RMC14.Marines.Armor;
 
-public sealed partial class RMCBulkyArmorSystem : EntitySystem
+public sealed class RMCBulkyArmorSystem : EntitySystem
 {
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {

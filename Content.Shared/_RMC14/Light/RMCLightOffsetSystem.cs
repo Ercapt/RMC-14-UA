@@ -4,10 +4,10 @@ using Robust.Shared.Network;
 
 namespace Content.Shared._RMC14.Light;
 
-public sealed partial class RMCLightOffsetSystem : EntitySystem
+public sealed class RMCLightOffsetSystem : EntitySystem
 {
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedRMCSpriteSystem _sprite = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedRMCSpriteSystem _sprite = default!;
 
     private readonly HashSet<EntityUid> ToUpdate = new();
 

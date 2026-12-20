@@ -2,11 +2,10 @@
   parent: RMCSurvivorShivasResearcher
   id: RMCSurvivorShivasPanicRoomResearcher
   name: rmc-job-name-survivor-shivas-researcher
-  description: rmc-job-description-survivor-shivas-panic-room
   playTimeTracker: CMJobSurvivorScientist
   startingGear: RMCGearSurvivorShivasResearcher
   spawnMenuRoleName: Researcher (Shivas Special Survivor)
-  greeting: rmc-job-greeting-shivas-panic-room-colonist
+  greeting: rmc-job-greeting-shivas-panic-room-researcher
 
 - type: entity
   parent: RMCSpawnPointSurvivorShivasResearcher

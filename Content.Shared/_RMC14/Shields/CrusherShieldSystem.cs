@@ -1,10 +1,10 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Armor;
+using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.Actions;
 using Content.Shared.Coordinates;
 using Content.Shared.Explosion;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -14,23 +14,22 @@ namespace Content.Shared._RMC14.Shields;
 
 public sealed partial class CrusherShieldSystem : EntitySystem
 {
-    [Dependency] private SharedActionsSystem _actions = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private XenoShieldSystem _shield = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly XenoShieldSystem _shield = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<CrusherShieldComponent, XenoShieldHitEvent>(OnDamage);
+        SubscribeLocalEvent<CrusherShieldComponent, DamageModifyAfterResistEvent>(OnDamage, before: [typeof(XenoShieldSystem)]);
         SubscribeLocalEvent<CrusherShieldComponent, GetExplosionResistanceEvent>(OnGetExplosionResistance);
         SubscribeLocalEvent<CrusherShieldComponent, RemovedShieldEvent>(OnShieldRemove);
         SubscribeLocalEvent<CrusherShieldComponent, XenoDefensiveShieldActionEvent>(OnXenoDefensiveShieldAction);
-        SubscribeLocalEvent<CrusherShieldComponent, CMGetArmorEvent>(OnXenoDefensiveShieldGetArmor);
     }
 
     private void OnXenoDefensiveShieldAction(Entity<CrusherShieldComponent> xeno, ref XenoDefensiveShieldActionEvent args)
@@ -44,24 +43,14 @@ public sealed partial class CrusherShieldSystem : EntitySystem
         args.Handled = true;
 
         EnsureComp<XenoShieldComponent>(xeno);
-        _shield.ApplyShield(xeno, XenoShieldSystem.ShieldType.Crusher, xeno.Comp.Amount, visualState: xeno.Comp.ShieldEffect);
+        _shield.ApplyShield(xeno, XenoShieldSystem.ShieldType.Crusher, xeno.Comp.Amount);
         ApplyEffects(xeno);
 
         if (_net.IsClient)
             return;
 
-        var selfMessage = Loc.GetString("rmc-xeno-defensive-shield-activate-self");
-        _popup.PopupEntity(selfMessage, xeno, xeno, PopupType.Medium);
-
-        var others = Filter.PvsExcept(xeno).Recipients;
-        foreach (var other in others)
-        {
-            if (other.AttachedEntity is not { } otherEnt)
-                continue;
-
-            var otherMessage = Loc.GetString("rmc-xeno-defensive-shield-activate", ("user", Identity.Name(xeno, EntityManager, otherEnt)));
-            _popup.PopupEntity(otherMessage, xeno, otherEnt, PopupType.MediumCaution);
-        }
+        _popup.PopupEntity(Loc.GetString("rmc-xeno-defensive-shield-activate", ("user", xeno)), xeno, Filter.PvsExcept(xeno), true, PopupType.MediumCaution);
+        _popup.PopupEntity(Loc.GetString("rmc-xeno-defensive-shield-activate-self", ("user", xeno)), xeno, xeno, PopupType.Medium);
         SpawnAttachedTo(xeno.Comp.Effect, xeno.Owner.ToCoordinates());
         foreach (var action in _rmcActions.GetActionsWithEvent<XenoDefensiveShieldActionEvent>(xeno))
         {
@@ -70,20 +59,18 @@ public sealed partial class CrusherShieldSystem : EntitySystem
     }
 
 
-    private void ApplyEffects(Entity<CrusherShieldComponent> ent)
+    public void ApplyEffects(Entity<CrusherShieldComponent> ent)
     {
         if (!TryComp<CMArmorComponent>(ent, out var armor))
             return;
 
-        if (ent.Comp.ExplosionResistanceDuration > TimeSpan.Zero)
-        {
-            ent.Comp.ExplosionOffAt = _timing.CurTime + ent.Comp.ExplosionResistanceDuration;
-            ent.Comp.ExplosionResistApplying = true;
-        }
+        ent.Comp.ExplosionOffAt = _timing.CurTime + ent.Comp.ExplosionResistanceDuration;
         ent.Comp.ShieldOffAt = _timing.CurTime + ent.Comp.ShieldDuration;
+        ent.Comp.ExplosionResistApplying = true;
+
     }
 
-    private void OnShieldRemove(Entity<CrusherShieldComponent> ent, ref RemovedShieldEvent args)
+    public void OnShieldRemove(Entity<CrusherShieldComponent> ent, ref RemovedShieldEvent args)
     {
         if (args.Type == XenoShieldSystem.ShieldType.Crusher)
         {
@@ -111,44 +98,39 @@ public sealed partial class CrusherShieldSystem : EntitySystem
                 _popup.PopupEntity(Loc.GetString("rmc-xeno-defensive-shield-resist-end"), uid, uid, PopupType.SmallCaution);
             }
 
-            if (_shield.TryGetShield((uid, shield), XenoShieldSystem.ShieldType.Crusher, out _) && crushShield.ShieldOffAt <= time)
+            if (shield.Active && shield.Shield == XenoShieldSystem.ShieldType.Crusher && crushShield.ShieldOffAt <= time)
                 _shield.RemoveShield(uid, XenoShieldSystem.ShieldType.Crusher);
         }
     }
 
-    public void OnDamage(Entity<CrusherShieldComponent> ent, ref XenoShieldHitEvent args)
+    public void OnDamage(Entity<CrusherShieldComponent> ent, ref DamageModifyAfterResistEvent args)
     {
-        if (args.Shield.Shield != XenoShieldSystem.ShieldType.Crusher)
+        if (!TryComp<XenoShieldComponent>(ent, out var shield))
             return;
 
-        foreach (var type in args.Event.Damage.DamageDict)
+        if (!shield.Active || shield.Shield != XenoShieldSystem.ShieldType.Crusher)
+            return;
+
+        foreach (var type in args.Damage.DamageDict)
         {
-            if (args.Event.Damage.DamageDict[type.Key] <= 0)
+            if (args.Damage.DamageDict[type.Key] <= 0)
                 continue;
 
-            args.Event.Damage.DamageDict[type.Key] -= ent.Comp.DamageReduction;
+            args.Damage.DamageDict[type.Key] -= ent.Comp.DamageReduction;
 
-            if (args.Event.Damage.DamageDict[type.Key] < 0)
-                args.Event.Damage.DamageDict[type.Key] = 0;
+            if (args.Damage.DamageDict[type.Key] < 0)
+                args.Damage.DamageDict[type.Key] = 0;
         }
     }
 
-    private void OnGetExplosionResistance(Entity<CrusherShieldComponent> ent, ref GetExplosionResistanceEvent args)
+    public void OnGetExplosionResistance(Entity<CrusherShieldComponent> ent, ref GetExplosionResistanceEvent args)
     {
         if (!ent.Comp.ExplosionResistApplying)
             return;
 
         var explosionResist = ent.Comp.ExplosionResistance;
 
-        var resist = (float) Math.Pow(1.1, explosionResist / 10.0); // From armor calcualtion
+        var resist = (float) Math.Pow(1.1, explosionResist / 5.0); // From armor calcualtion
         args.DamageCoefficient /= resist;
-    }
-
-    private void OnXenoDefensiveShieldGetArmor(Entity<CrusherShieldComponent> ent, ref CMGetArmorEvent args)
-    {
-        if (!ent.Comp.ExplosionResistApplying)
-            return;
-
-        args.ExplosionArmor += ent.Comp.ExplosionResistance;
     }
 }

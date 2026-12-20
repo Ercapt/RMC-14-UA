@@ -1,7 +1,6 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Numerics;
 using System.Text;
-using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Explosion;
@@ -34,35 +33,32 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Evacuation;
 
-public abstract partial class SharedEvacuationSystem : EntitySystem
+public abstract class SharedEvacuationSystem : EntitySystem
 {
-    [Dependency] private SharedAmbientSoundSystem _ambientSound = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private AreaSystem _area = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private SharedDoorSystem _door = default!;
-    [Dependency] private SharedHyperSleepChamberSystem _hyperSleep = default!;
-    [Dependency] private MapLoaderSystem _mapLoader = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedRMCExplosionSystem _rmcExplosion = default!;
-    [Dependency] private SharedRMCPowerSystem _rmcPower = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
-
-    private static readonly EntProtoId<RMCAnnouncementPresetComponent> EvacuationOverlay = "RMCAnnouncementAlertLevel";
+    [Dependency] private readonly SharedAmbientSoundSystem _ambientSound = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly AreaSystem _area = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly SharedDoorSystem _door = default!;
+    [Dependency] private readonly SharedHyperSleepChamberSystem _hyperSleep = default!;
+    [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
+    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedRMCExplosionSystem _rmcExplosion = default!;
+    [Dependency] private readonly SharedRMCPowerSystem _rmcPower = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
 
     private EntityQuery<AreaComponent> _areaQuery;
     private EntityQuery<DoorComponent> _doorQuery;
@@ -180,16 +176,13 @@ public abstract partial class SharedEvacuationSystem : EntitySystem
 
     private void OnGridSpawnerMapInit(Entity<GridSpawnerComponent> ent, ref MapInitEvent args)
     {
-        if (!ent.Comp.SpawnOnMapInit)
-            return;
-
         if (ent.Comp.Spawn is not { } spawn)
             return;
 
         if (_net.IsClient)
             return;
 
-        if (!ent.Comp.IgnoreGridFill && !_config.GetCVar(CCVars.GridFill))
+        if (!_config.GetCVar(CCVars.GridFill))
             return;
 
         if (_map == null)
@@ -220,9 +213,6 @@ public abstract partial class SharedEvacuationSystem : EntitySystem
             _physics.SetBodyStatus(grid, physics, BodyStatus.OnGround);
             _physics.SetFixedRotation(grid, true, manager: fixtures, body: physics);
         }
-
-        var ev = new SpawnedGridEvent(result.Value);
-        RaiseLocalEvent(ent, ref ev);
     }
 
     private void OnEvacuationDoorBeforeOpened(Entity<EvacuationDoorComponent> ent, ref BeforeDoorOpenedEvent args)
@@ -509,12 +499,10 @@ public abstract partial class SharedEvacuationSystem : EntitySystem
 
         if (progress.Enabled)
         {
-            var startText = Loc.GetString("rmc-evacuation-started");
             _marineAnnounce.AnnounceARESStaging(
                 null,
-                startText,
-                startSound,
-                overlay: new RMCAnnouncementOverlay(EvacuationOverlay, startText)
+                Loc.GetString("rmc-evacuation-started"),
+                startSound
             );
             var ev = new EvacuationEnabledEvent();
             RaiseLocalEvent(map.Value, ref ev, true);
@@ -589,7 +577,7 @@ public abstract partial class SharedEvacuationSystem : EntitySystem
         {
             //Only start fueling once the dropship has crashed into the Almayer
             if (!progress.DropShipCrashed)
-                continue;
+                return;
 
             if (!progress.StartAnnounced)
             {

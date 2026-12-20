@@ -2,6 +2,7 @@
   parent: CMSurvivorSecurity
   id: CMSurvivorGoon
   name: rmc-job-name-pmc-corporate-goon
+  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorGoon
   spawnMenuRoleName: We-Ya Goon (Survivor)
   icon: "RMCJobIconPMCGoonStandard"
@@ -24,10 +25,10 @@
     - type: RMCAllowSuitStorage
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
         state: goon_standard
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
         state: background_goon
 
 - type: startingGear
@@ -40,9 +41,9 @@
     gloves: RMCHandsVeteran
     head: ArmorHelmetPMCCorporate
     shoes: RMCBootsPMCFilled
-    back: RMCSatchelLightpackWeYa
+    back: RMCSatchelLightpack
     belt: RMCM77BeltPMCFilled
-    suitstorage: RMCWeaponRifleM54CWhiteNoLock
+    suitstorage: RMCWeaponRifleM54CWhite
     pocket1: RMCPouchSurvivalBlackFilled
     pocket2: RMCPouchFirstAidPMCFill
   storage:

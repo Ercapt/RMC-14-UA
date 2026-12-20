@@ -87,7 +87,7 @@ public sealed partial class CMDistressSignalRuleComponent : Component
     public TimeSpan? ScuttleNextHeatPulseAt;
 
     [DataField]
-    public TimeSpan ScuttleUnlockDelay = TimeSpan.FromSeconds(8);
+    public TimeSpan ScuttleUnlockDelay = TimeSpan.FromSeconds(15);
 
     [DataField]
     public TimeSpan ScuttleMinDuration = TimeSpan.FromMinutes(5);
@@ -308,7 +308,10 @@ public sealed partial class CMDistressSignalRuleComponent : Component
     public bool AresPreflightDone;
 
     [DataField]
-    public int AresAnnouncementIndex;
+    public TimeSpan AresMapDelay = TimeSpan.FromSeconds(20);
+
+    [DataField]
+    public bool AresMapDone;
 
     [DataField]
     public TimeSpan? StartTime;
@@ -366,7 +369,7 @@ public sealed partial class CMDistressSignalRuleComponent : Component
     public bool DoJobSlotScaling = true;
 
     [DataField]
-    public bool AutoEnd = true; // True by default, turned off in RMCExtended
+    public bool AutoEnd = true;
 
     [DataField]
     public bool StartARESAnnouncements = true;

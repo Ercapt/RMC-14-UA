@@ -63,8 +63,6 @@
         reagents:
         - ReagentId: CMBicaridine
           Quantity: 15
-  - type: Pill
-    pillType: 2
   - type: Sprite
     layers:
     - state: pill3
@@ -83,8 +81,6 @@
         reagents:
         - ReagentId: CMDexalin
           Quantity: 15
-  - type: Pill
-    pillType: 15
   - type: Sprite
     layers:
     - state: pill16
@@ -103,8 +99,6 @@
         reagents:
         - ReagentId: CMDylovene
           Quantity: 15
-  - type: Pill
-    pillType: 12
   - type: Sprite
     layers:
     - state: pill13
@@ -123,8 +117,6 @@
         reagents:
         - ReagentId: CMInaprovaline
           Quantity: 15
-  - type: Pill
-    pillType: 0
   - type: Sprite
     layers:
     - state: pill1
@@ -143,8 +135,6 @@
         reagents:
         - ReagentId: CMKelotane
           Quantity: 15
-  - type: Pill
-    pillType: 4
   - type: Sprite
     layers:
     - state: pill5
@@ -163,8 +153,6 @@
         reagents:
         - ReagentId: CMTricordrazine
           Quantity: 15
-  - type: Pill
-    pillType: 4
   - type: Sprite
     layers:
     - state: pill5
@@ -185,8 +173,6 @@
         reagents:
         - ReagentId: RMCUltrazine
           Quantity: 5
-  - type: Pill
-    pillType: 5
   - type: Sprite
     layers:
     - state: pill6
@@ -205,8 +191,6 @@
         reagents:
         - ReagentId: RMCRussianRed
           Quantity: 10
-  - type: Pill
-    pillType: 11
   - type: Sprite
     layers:
     - state: pill12
@@ -228,8 +212,6 @@
           Quantity: 7.5
         - ReagentId: CMMeralyne
           Quantity: 7.5
-  - type: Pill
-    pillType: 3
   - type: Sprite
     layers:
     - state: pill4
@@ -251,8 +233,6 @@
           Quantity: 7.5
         - ReagentId: CMDermaline
           Quantity: 7.5
-  - type: Pill
-    pillType: 6
   - type: Sprite
     layers:
     - state: pill7
@@ -271,8 +251,6 @@
         reagents:
         - ReagentId: CMImidazoline
           Quantity: 1
-  - type: Pill
-    pillType: 2
   - type: Sprite
     layers:
     - state: pill3
@@ -294,8 +272,6 @@
         reagents:
         - ReagentId: RMCAntiZed
           Quantity: 15
-  - type: Pill
-    pillType: 15
   - type: Sprite
     layers:
     - state: pill16
@@ -315,8 +291,6 @@
         reagents:
         - ReagentId: RMCCyanide
           Quantity: 50
-  - type: Pill
-    pillType: 15
   - type: Sprite
     layers:
     - state: pill16
@@ -339,8 +313,6 @@
         reagents:
         - ReagentId: CMDexalinPlus
           Quantity: 10
-  - type: Pill
-    pillType: 15
   - type: Sprite
     layers:
     - state: pill16
@@ -361,8 +333,6 @@
           Quantity: 10
         - ReagentId: Nutriment
           Quantity: 10 # Mriya. 5 в оригіналі
-  - type: Pill
-    pillType: 13
   - type: Sprite
     layers:
     - state: pill14

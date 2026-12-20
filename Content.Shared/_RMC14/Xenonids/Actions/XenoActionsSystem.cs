@@ -1,16 +1,14 @@
-using Content.Shared._RMC14.Actions;
-using Content.Shared.Actions.Events;
+﻿using Content.Shared.Actions.Events;
 
 namespace Content.Shared._RMC14.Xenonids.Actions;
 
-public sealed partial class XenoActionsSystem : EntitySystem
+public sealed class XenoActionsSystem : EntitySystem
 {
-    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private readonly XenoSystem _xeno = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoOffensiveActionComponent, ActionValidateEvent>(OnValidateActionEntityTarget);
-        SubscribeLocalEvent<XenoOffensiveActionComponent, CheckActionTargetEvent>(OnOffensiveActionCheckActionTarget);
     }
 
     private void OnValidateActionEntityTarget(Entity<XenoOffensiveActionComponent> ent, ref ActionValidateEvent args)
@@ -21,16 +19,7 @@ public sealed partial class XenoActionsSystem : EntitySystem
         if (GetEntity(args.Input.EntityTarget) is not { } target)
             return;
 
-        if (!_xeno.CanAbilityAttackTarget(args.User, target, ent.Comp.CanHitBarricades, ent.Comp.CanHitWindows))
+        if (!_xeno.CanAbilityAttackTarget(args.User, target, false, true))
             args.Invalid = true;
-    }
-
-    private void OnOffensiveActionCheckActionTarget(Entity<XenoOffensiveActionComponent> ent, ref CheckActionTargetEvent args)
-    {
-        if (args.Skip)
-            return;
-
-        if (!_xeno.CanAbilityAttackTarget(args.User, args.Target, ent.Comp.CanHitBarricades, ent.Comp.CanHitWindows))
-            args.Skip = true;
     }
 }

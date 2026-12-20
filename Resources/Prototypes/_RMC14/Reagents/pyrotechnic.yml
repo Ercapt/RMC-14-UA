@@ -201,9 +201,9 @@
       metabolismRate: 0.1
       effects:
       - !type:Corrosive
-        level: 6
+        potency: 6
       - !type:Toxic
-        level: 6
+        potency: 6
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -225,4 +225,4 @@
       metabolismRate: 0.1
       effects:
       - !type:Toxic
-        level: 2
+        potency: 2

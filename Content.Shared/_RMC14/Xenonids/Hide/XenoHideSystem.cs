@@ -3,11 +3,11 @@ using Content.Shared.Actions;
 
 namespace Content.Shared._RMC14.Xenonids.Hide;
 
-public sealed partial class XenoHideSystem : EntitySystem
+public sealed class XenoHideSystem : EntitySystem
 {
-    [Dependency] private SharedActionsSystem _actions = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
 
     public override void Initialize()
     {

@@ -9,10 +9,10 @@ namespace Content.Server._RMC14.Spawners;
 /// <summary>
 /// Dedicated system for managing AEGIS spawner activation and persistence
 /// </summary>
-public sealed partial class AegisSpawnerSystem : EntitySystem
+public sealed class AegisSpawnerSystem : EntitySystem
 {
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
     /// <summary>
     /// Global flag that determines if AEGIS spawners should be activated this round
@@ -59,7 +59,7 @@ public sealed partial class AegisSpawnerSystem : EntitySystem
             {
                 var selectedSpawner = _random.Pick(aegisSpawners);
                 var coordinates = _transform.GetMoverCoordinates(selectedSpawner.Uid);
-                SpawnAttachedTo(selectedSpawner.Component.Spawn, coordinates);
+                Spawn(selectedSpawner.Component.Spawn, coordinates);
 
                 if (selectedSpawner.Component.DeleteAfterSpawn)
                     QueueDel(selectedSpawner.Uid);

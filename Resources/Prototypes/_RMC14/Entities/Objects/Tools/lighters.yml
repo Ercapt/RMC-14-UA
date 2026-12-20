@@ -35,7 +35,7 @@
   id: RMCZippo
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Tools/Lighters/zippo.rsi
+    sprite:  _RMC14/Objects/Tools/Lighters/zippo.rsi
     layers:
     - state: closed
       map: ["base"]
@@ -52,6 +52,11 @@
   - type: Item
     size: Tiny
     sprite: _RMC14/Objects/Tools/Lighters/zippo.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - suitstorage
+  - type: RMCLighter
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/HelmetGarb/Smoking/Zippos/zippo.rsi
@@ -60,10 +65,10 @@
     spriteLayer: lighter_flame
     inhandVisuals:
       left:
-      - state: zippoon-inhand-left
+      - state: inhand-left-flame
         shader: unshaded
       right:
-      - state: zippoon-inhand-right
+      - state: inhand-right-flame
         shader: unshaded
 
 - type: entity
@@ -72,51 +77,25 @@
   parent: RMCZippo
   id: RMCZippoExec
   components:
-  - type: Item
-    size: Tiny
-    sprite: _RMC14/Objects/Tools/Lighters/execzippo.rsi
-    heldPrefix: execzippo
   - type: Sprite
-    sprite: _RMC14/Objects/Tools/Lighters/execzippo.rsi
+    sprite:  _RMC14/Objects/Tools/Lighters/execzippo.rsi
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/HelmetGarb/Smoking/Zippos/execzippo.rsi
       state: helmet
-  - type: ToggleableVisuals
-    spriteLayer: lighter_flame
-    inhandVisuals:
-      left:
-      - state: execzippoon-inhand-left
-        shader: unshaded
-      right:
-      - state: execzippoon-inhand-right
-        shader: unshaded
 
 - type: entity
-  name: Golden Zippo Lighter
+  name: golden zippo lighter
   description: A gold-anodized Zippo lighter. Ostentatious, but it certainly stands out.
   parent: RMCZippo
   id: RMCZippoGold
   components:
-  - type: Item
-    size: Tiny
-    sprite: _RMC14/Objects/Tools/Lighters/goldzippo.rsi
-    heldPrefix: goldzippo
   - type: Sprite
-    sprite: _RMC14/Objects/Tools/Lighters/goldzippo.rsi
+    sprite:  _RMC14/Objects/Tools/Lighters/goldzippo.rsi
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/HelmetGarb/Smoking/Zippos/goldzippo.rsi
       state: helmet
-  - type: ToggleableVisuals
-    spriteLayer: lighter_flame
-    inhandVisuals:
-      left:
-      - state: goldzippoon-inhand-left
-        shader: unshaded
-      right:
-      - state: goldzippoon-inhand-right
-        shader: unshaded
 
 - type: entity
   name: дешева запальничка
@@ -125,7 +104,7 @@
   id: RMCLighter
   components:
   - type: Item
-    heldPrefix: lighter_c #TODO: Make the in-hand visual update with randomized sprite
+    heldPrefix: null
   - type: ItemToggle
     predictable: false
     soundActivate:
@@ -133,7 +112,7 @@
     soundDeactivate:
       collection: lighterOffSounds
   - type: Sprite
-    sprite: _RMC14/Objects/Tools/Lighters/basic.rsi
+    sprite:  _RMC14/Objects/Tools/Lighters/basic.rsi
     layers:
     - state: lighter_c
       map: ["base"]
@@ -147,14 +126,15 @@
       map: ["flame"]
       visible: false
       shader: unshaded
+
   - type: ToggleableVisuals
     spriteLayer: lighter_flame
     inhandVisuals:
       left:
-      - state: lighter_flame_on-inhand-left
+      - state: inhand-left-flame
         shader: unshaded
       right:
-      - state: lighter_flame_on-inhand-right
+      - state: inhand-right-flame
         shader: unshaded
   - type: RandomSprite
     available:
@@ -192,44 +172,3 @@
     rsi:
       sprite: _RMC14/Objects/Clothing/HelmetGarb/Smoking/cheap_lighter.rsi
       state: helmet
-
-#SPP Lighter
-
-- type: entity
-  name: spp lighter
-  description: A dirty steel industrial lighter in an industrial style, akin to a zippo lighter.
-  parent: RMCLighterBase
-  id: RMCLighterSPP
-  components:
-  - type: Sprite
-    sprite:  _RMC14/Objects/Tools/Lighters/spplighter.rsi
-    layers:
-    - state: closed
-      map: ["base"]
-    - state: open
-      map: ["top"]
-      visible: false
-    - state: open
-      map: ["open"]
-      visible: false
-    - state: lighter_flame
-      map: ["flame"]
-      visible: false
-      shader: unshaded
-  - type: Item
-    size: Tiny
-    sprite: _RMC14/Objects/Tools/Lighters/spplighter.rsi
-  - type: Clothing
-    quickEquip: false
-    slots:
-    - suitstorage
-  - type: RMCLighter
-  - type: ToggleableVisuals
-    spriteLayer: lighter_flame
-    inhandVisuals:
-      left:
-      - state: inhand-left-flame
-        shader: unshaded
-      right:
-      - state: inhand-right-flame
-        shader: unshaded

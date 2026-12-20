@@ -8,10 +8,10 @@ using Content.Shared._RMC14.CCVar;
 
 namespace Content.Server._RMC14.Xenonids.Acid;
 
-public sealed partial class XenoAcidSystem : SharedXenoAcidSystem
+public sealed class XenoAcidSystem : SharedXenoAcidSystem
 {
-	[Dependency] private IGameTiming _timing = default!;
-	[Dependency] private IConfigurationManager _config = default!;
+	[Dependency] private readonly IGameTiming _timing = default!;
+	[Dependency] private readonly IConfigurationManager _config = default!;
 
 	private int CorrosiveAcidDamageTimeSeconds;
 	public override void Initialize()

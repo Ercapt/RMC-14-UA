@@ -25,8 +25,7 @@
 - type: radioChannel
   id: SPPMed
   name: chat-radio-spp-med
-  keycode: "m"
-  radioPrefix: "#"
+  keycode: "i"
   frequency: 1254
   color: "#9b0612"
   longRange: true
@@ -115,11 +114,6 @@
   parent: RMCHeadsetIconsSPP
   id: RMCHeadsetSPPAbstract
   components:
-  - type: ReceiveAnnouncements
-    factions: [ SPP ]
-  - type: GrantTacticalMap
-    grantMap: true
-    factions: []
   - type: GrantSquadLeaderTracker
     defaultMode: LeaderSpp
     trackerModes:
@@ -183,8 +177,6 @@
   id: RMCHeadsetDistressSPP
   name: SPP colony headset
   components:
-  - type: ReceiveAnnouncements
-    factions: [ SPP ]
   - type: ContainerFill
     containers:
       key_slots:
@@ -215,31 +207,3 @@
       key_slots:
       - CMEncryptionKeyColony
       - RMCEncryptionKeyHalcyon
-
-# PVE
-
-- type: entity
-  parent: RMCHeadsetSPP
-  id: RMCHeadsetSPPPVE
-  name: SPP headset
-  suffix: PVE
-  description: This headset is used by the members of the SPP's Naval Infantry
-  components:
-  - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Ears/headset_onmob.rsi
-  - type: GrantSquadLeaderTracker
-    defaultMode: SectionSergeantSPP
-    trackerModes:
-    - PlatoonCommanderSPP
-    - SectionSergeantSPP
-    - SquadLeaderSPP
-    - PrimaryLandingZone
-  - type: GrantAreaInfo
-
-- type: entity
-  parent: RMCHeadsetSPPPVE
-  id: RMCHeadsetSPPLeaderPVE
-  suffix: PVE, Leader
-  components:
-  - type: RMCHeadset
-    radioTextIncrease: 3

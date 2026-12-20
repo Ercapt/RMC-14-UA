@@ -12,11 +12,11 @@ namespace Content.Shared.Revenant.EntitySystems;
 /// Additionally applies a few visual effects.
 /// Used for status effect.
 /// </summary>
-public abstract partial class SharedCorporealSystem : EntitySystem
+public abstract class SharedCorporealSystem : EntitySystem
 {
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private MovementSpeedModifierSystem _movement = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
 
     public override void Initialize()
     {
@@ -46,7 +46,7 @@ public abstract partial class SharedCorporealSystem : EntitySystem
         _movement.RefreshMovementSpeedModifiers(uid);
     }
 
-    public virtual void OnShutdown(EntityUid uid, CorporealComponent component, ref ComponentShutdown args)
+    public virtual void OnShutdown(EntityUid uid, CorporealComponent component, ComponentShutdown args)
     {
         _appearance.SetData(uid, RevenantVisuals.Corporeal, false);
 

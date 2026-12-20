@@ -5,9 +5,9 @@ using Robust.Shared.Console;
 namespace Content.Server._RMC14.Mentor;
 
 [AnyCommand]
-public sealed partial class MentorWhoCommand : LocalizedCommands
+public sealed class MentorWhoCommand : LocalizedCommands
 {
-    [Dependency] private MentorManager _mentor = default!;
+    [Dependency] private readonly MentorManager _mentor = default!;
 
     public override string Command => "mentorwho";
 

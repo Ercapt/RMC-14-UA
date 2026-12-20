@@ -4,9 +4,9 @@ using Robust.Shared.Console;
 namespace Content.Server.GameTicking.Commands
 {
     [AnyCommand]
-    sealed partial class ToggleReadyCommand : IConsoleCommand
+    sealed class ToggleReadyCommand : IConsoleCommand
     {
-        [Dependency] private IEntityManager _e = default!;
+        [Dependency] private readonly IEntityManager _e = default!;
 
         public string Command => "toggleready";
         public string Description => "";

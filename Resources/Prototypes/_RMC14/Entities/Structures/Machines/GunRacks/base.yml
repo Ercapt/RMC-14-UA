@@ -46,7 +46,6 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
-  - type: ContainerContainer
   - type: ItemSlots
   - type: CMItemSlots
   - type: Appearance

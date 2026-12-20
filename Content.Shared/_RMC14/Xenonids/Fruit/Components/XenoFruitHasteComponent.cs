@@ -1,5 +1,6 @@
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Xenonids.Fruit.Components;
 
@@ -32,4 +33,12 @@ public sealed partial class XenoFruitEffectHasteComponent : Component
 
     [DataField, AutoNetworkedField]
     public FixedPoint2 ReductionCurrent = default!;
+
+    // Effect end time
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan? EndAt;
+
+    // Duration of effect
+    [DataField]
+    public TimeSpan Duration = TimeSpan.FromSeconds(0);
 }

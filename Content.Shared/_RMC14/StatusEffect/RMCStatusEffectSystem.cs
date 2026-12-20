@@ -1,20 +1,18 @@
 using Content.Shared._RMC14.Marines.Skills;
-using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.StatusEffect;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.StatusEffect;
 
-public sealed partial class RMCStatusEffectSystem : EntitySystem
+public sealed class RMCStatusEffectSystem : EntitySystem
 {
-    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private readonly SkillsSystem _skills = default!;
 
     private static readonly EntProtoId<SkillDefinitionComponent> EnduranceSkill = "RMCSkillEndurance";
     private static readonly ProtoId<StatusEffectPrototype> Knockdown = "KnockedDown";
     private static readonly ProtoId<StatusEffectPrototype> Stun = "Stun";
     private static readonly ProtoId<StatusEffectPrototype> Unconscious = "Unconscious";
-    private static readonly EntProtoId Dazed = RMCDazedSystem.StatusEffectDazed;
 
     public override void Initialize()
     {
@@ -27,7 +25,7 @@ public sealed partial class RMCStatusEffectSystem : EntitySystem
 
     private void OnSkillsStatusEffectTime(Entity<SkillsComponent> ent, ref RMCStatusEffectTimeEvent args)
     {
-        if (args.Key != Knockdown && args.Key != Stun && args.Key != Unconscious && args.Key != Dazed)
+        if (args.Key != Knockdown && args.Key != Stun && args.Key != Unconscious)
             return;
 
         var endurance = _skills.GetSkill((ent, ent), EnduranceSkill);
@@ -41,7 +39,7 @@ public sealed partial class RMCStatusEffectSystem : EntitySystem
 
     private void OnXenoStatusEffectTime(Entity<XenoComponent> ent, ref RMCStatusEffectTimeEvent args)
     {
-        if (args.Key != Knockdown && args.Key != Stun && args.Key != Unconscious && args.Key != Dazed)
+        if (args.Key != Knockdown && args.Key != Stun && args.Key != Unconscious)
             return;
 
         args.Duration *= 0.667;

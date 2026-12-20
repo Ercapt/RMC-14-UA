@@ -6,7 +6,7 @@ using Robust.Shared.Console;
 
 namespace Content.Server._RMC14.Xenonids;
 
-[AdminCommand(AdminFlags.Fun)]
+[AdminCommand(AdminFlags.Moderator)]
 public sealed class XenoAnnounceCommand : IConsoleCommand
 {
     public string Command => "xenoannounce";

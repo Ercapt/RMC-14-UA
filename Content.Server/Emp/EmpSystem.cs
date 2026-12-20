@@ -9,10 +9,10 @@ using Robust.Shared.Map;
 
 namespace Content.Server.Emp;
 
-public sealed partial class EmpSystem : SharedEmpSystem
+public sealed class EmpSystem : SharedEmpSystem
 {
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly TransformSystem _transform = default!;
 
     public const string EmpPulseEffectPrototype = "EffectEmpPulse";
 
@@ -57,7 +57,7 @@ public sealed partial class EmpSystem : SharedEmpSystem
         {
             TryEmpEffects(uid, energyConsumption, duration);
         }
-        SpawnAttachedTo(EmpPulseEffectPrototype, coordinates);
+        Spawn(EmpPulseEffectPrototype, coordinates);
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ public sealed partial class EmpSystem : SharedEmpSystem
         RaiseLocalEvent(uid, ref ev);
         if (ev.Affected)
         {
-            SpawnAttachedTo(EmpDisabledEffectPrototype, Transform(uid).Coordinates);
+            Spawn(EmpDisabledEffectPrototype, Transform(uid).Coordinates);
         }
         if (ev.Disabled)
         {

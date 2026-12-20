@@ -1,39 +1,39 @@
 # Solaris
 
 - type: weather
-  id: RMCSolarisDust
+  id: RMCBigRedDust
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: solaris_dust
+    state: bigred_dust
   sound:
-    path: /Audio/_RMC14/Ambience/strata_snow.ogg
+    path: /Audio/Effects/Weather/snowstorm_weak.ogg
     params:
       loop: true
       volume: -6
 
 - type: weather
-  id: RMCSolarisSand
+  id: RMCBigRedSand
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: solaris_sand
+    state: bigred_sand
   sound:
-    path: /Audio/_RMC14/Ambience/strata_snowstorm.ogg
+    path: /Audio/Effects/Weather/snowstorm_weak.ogg
     params:
       loop: true
       volume: -6
 
 - type: weather
-  id: RMCSolarisRocks
+  id: RMCBigRedRocks
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: solaris_rocks
+    state: bigred_rocks
   sound:
-    path: /Audio/_RMC14/Ambience/strata_blizzard.ogg
+    path: /Audio/Effects/Weather/snowstorm.ogg
     params:
       loop: true
       volume: -6
 
-# Strata snow / clear sky
+# Strata
 
 - type: weather
   id: RMCStrataClearsky
@@ -68,15 +68,13 @@
       loop: true
       volume: -6
 
-# Strata rain, default CM rainforest ambience
-
 - type: weather
   id: RMCStrataStorm
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: strata_storm
   sound:
-    path: /Audio/_RMC14/Ambience/rainforest.ogg
+    collection: Rain
     params:
       loop: true
       volume: -6
@@ -87,7 +85,7 @@
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: strata_storm_light
   sound:
-    path: /Audio/_RMC14/Ambience/rainforest.ogg
+    collection: Rain
     params:
       loop: true
       volume: -6
@@ -98,88 +96,7 @@
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: strata_storm_very_light
   sound:
-    path: /Audio/_RMC14/Ambience/rainforest.ogg
-    params:
-      loop: true
-      volume: -6
-
-- type: weather
-  id: RMCStrataStormTropical
-  sprite:
-    sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: strata_storm_tropical
-  sound:
-    path: /Audio/_RMC14/Ambience/rainforest.ogg
-    params:
-      loop: true
-      volume: -6
-
-# Sorokyne / Hybrisa rain-and-thunder ambience
-
-- type: weather
-  id: RMCStrataStormRainAndThunder
-  sprite:
-    sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: strata_storm
-  sound:
-    path: /Audio/_RMC14/Ambience/rainandthunderlong.ogg
-    params:
-      loop: true
-      volume: -6
-
-- type: weather
-  id: RMCStrataStormLightRainAndThunder
-  sprite:
-    sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: strata_storm_light
-  sound:
-    path: /Audio/_RMC14/Ambience/rainandthunderlong.ogg
-    params:
-      loop: true
-      volume: -6
-
-- type: weather
-  id: RMCStrataStormVeryLightRainAndThunder
-  sprite:
-    sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: strata_storm_sorokyne_light
-  sound:
-    path: /Audio/_RMC14/Ambience/rainandthunderlong.ogg
-    params:
-      loop: true
-      volume: -6
-
-# Varadero monsoon ambience
-
-- type: weather
-  id: RMCStrataStormVaradero
-  sprite:
-    sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: strata_storm_monsoon
-  sound:
-    path: /Audio/_RMC14/Ambience/varadero_storm.ogg
-    params:
-      loop: true
-      volume: -6
-
-- type: weather
-  id: RMCStrataStormLightVaradero
-  sprite:
-    sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: strata_storm_light
-  sound:
-    path: /Audio/_RMC14/Ambience/varadero_storm.ogg
-    params:
-      loop: true
-      volume: -6
-
-- type: weather
-  id: RMCStrataStormVeryLightVaradero
-  sprite:
-    sprite: /Textures/_RMC14/Effects/weather.rsi
-    state: strata_storm_very_light
-  sound:
-    path: /Audio/_RMC14/Ambience/varadero_storm.ogg
+    collection: Rain
     params:
       loop: true
       volume: -6
@@ -192,7 +109,7 @@
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: hybrisa_rain
   sound:
-    path: /Audio/_RMC14/Ambience/rainandthunderlong.ogg
+    collection: Rain
     params:
       loop: true
       volume: -6
@@ -203,31 +120,31 @@
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: hybrisa_rain_light
   sound:
-    path: /Audio/_RMC14/Ambience/rainandthunderlong.ogg
+    collection: Rain
     params:
       loop: true
       volume: -6
-
+      
 - type: weather
   id: RMCHybrisaRainVeryLight
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: hybrisa_rain_very_light
   sound:
-    path: /Audio/_RMC14/Ambience/rainandthunderlong.ogg
+    collection: Rain
     params:
       loop: true
       volume: -6
 
 # Trijent
-
 - type: weather
   id: RMCTrijentRainLight
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: trijent_rain_light
   sound:
-    path: /Audio/_RMC14/Ambience/rainforest.ogg
+    collection: Rain
     params:
       loop: true
       volume: -6
+

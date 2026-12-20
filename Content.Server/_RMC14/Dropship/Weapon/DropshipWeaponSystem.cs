@@ -4,9 +4,9 @@ using Robust.Shared.Player;
 
 namespace Content.Server._RMC14.Dropship.Weapon;
 
-public sealed partial class DropshipWeaponSystem : SharedDropshipWeaponSystem
+public sealed class DropshipWeaponSystem : SharedDropshipWeaponSystem
 {
-    [Dependency] private ViewSubscriberSystem _viewSubscriber = default!;
+    [Dependency] private readonly ViewSubscriberSystem _viewSubscriber = default!;
 
     protected override void AddPvs(Entity<DropshipTerminalWeaponsComponent> terminal, Entity<ActorComponent?> actor)
     {

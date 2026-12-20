@@ -6,9 +6,9 @@ namespace Content.Server.GameTicking.Commands
 {
     [AdminCommand(AdminFlags.RMCMaintainer)] //RMC14
     [AdminCommand(AdminFlags.Round)]
-    sealed partial class DelayStartCommand : IConsoleCommand
+    sealed class DelayStartCommand : IConsoleCommand
     {
-        [Dependency] private IEntityManager _e = default!;
+        [Dependency] private readonly IEntityManager _e = default!;
 
         public string Command => "delaystart";
         public string Description => "Delays the round start.";

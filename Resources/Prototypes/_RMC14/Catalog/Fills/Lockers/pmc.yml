@@ -2,9 +2,9 @@
   id: RMCClosetPMCGearFill
   table: !type:AllSelector
     children:
-    - id: RMCBootsPMCFilled
+    - id: CMBootsBlackFilled
     - id: RMCJumpsuitVeteranPMCNoWebbing
-    - id: RMCHeadsetPMCPVE
+    - id: RMCHeadsetDistressPMCPVE
 
 - type: entityTable
   id: RMCClosetPMCSLFill

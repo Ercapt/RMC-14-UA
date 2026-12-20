@@ -6,16 +6,13 @@ using Robust.Shared.GameObjects.Components.Localization;
 
 namespace Content.Shared._RMC14.Localizations;
 
-public sealed partial class RMCLocalizationManager
+public sealed class RMCLocalizationManager
 {
-    [Dependency] private IEntityManager _entity = default!;
-    [Dependency] private ILocalizationManager _loc = default!;
-    [Dependency] private ILogManager _log = default!;
+    [Dependency] private readonly IEntityManager _entity = default!;
+    [Dependency] private readonly ILocalizationManager _loc = default!;
 
     public void Initialize(CultureInfo culture)
     {
-        _log.GetSawmill("loc").Level = LogLevel.Error;
-
         // This fixes identity popups breaking with grammar functions
         // Apparently no one has ever thought of doing this before which is awesome
         _loc.AddFunction(culture, "GENDER", FuncGender);

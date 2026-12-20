@@ -18,17 +18,17 @@ using Robust.Shared.Containers;
 
 namespace Content.Shared._RMC14.Vehicle;
 
-public sealed partial class VehiclePortGunSystem : EntitySystem
+public sealed class VehiclePortGunSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedEyeSystem _eye = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SkillsSystem _skills = default!;
-    [Dependency] private VehicleSystem _vehicle = default!;
-    [Dependency] private VehicleViewToggleSystem _viewToggle = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedEyeSystem _eye = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private readonly VehicleSystem _vehicle = default!;
+    [Dependency] private readonly VehicleViewToggleSystem _viewToggle = default!;
 
     public override void Initialize()
     {
@@ -103,10 +103,6 @@ public sealed partial class VehiclePortGunSystem : EntitySystem
         operatorComp.Vehicle = vehicle;
         operatorComp.Controller = ent.Owner;
         Dirty(args.User, operatorComp);
-
-        var watching = EnsureComp<VehicleWatchingComponent>(args.User);
-        watching.Watching = vehicle;
-        Dirty(args.User, watching);
 
         if (HasComp<VehicleEnterComponent>(vehicle))
         {
@@ -315,7 +311,6 @@ public sealed partial class VehiclePortGunSystem : EntitySystem
 
         var vehicle = operatorComp.Vehicle;
         RemCompDeferred<VehiclePortGunOperatorComponent>(user);
-        RemCompDeferred<VehicleWatchingComponent>(user);
 
         if (operatorComp.Controller != null)
             _viewToggle.DisableViewToggle(user, operatorComp.Controller.Value);

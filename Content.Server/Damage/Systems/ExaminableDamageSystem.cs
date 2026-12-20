@@ -10,9 +10,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Damage.Systems;
 
-public sealed partial class ExaminableDamageSystem : EntitySystem
+public sealed class ExaminableDamageSystem : EntitySystem
 {
-    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     public override void Initialize()
     {
@@ -23,9 +23,9 @@ public sealed partial class ExaminableDamageSystem : EntitySystem
 
     private void OnInit(EntityUid uid, ExaminableDamageComponent component, ComponentInit args)
     {
-        if (component.MessagesProtoId is not { } messagesId)
+        if (component.MessagesProtoId == null)
             return;
-        component.MessagesProto = _prototype.Index(messagesId);
+        component.MessagesProto = _prototype.Index<ExaminableDamagePrototype>(component.MessagesProtoId);
     }
 
     private void OnExamine(EntityUid uid, ExaminableDamageComponent component, ExaminedEvent args)

@@ -5,11 +5,8 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Atmos;
 
-/// <summary>
-///     Duration-based tile fire; weather can shorten the remaining duration while flammable owns normal fire behavior.
-/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(SharedRMCFlammableSystem), typeof(Content.Shared._RMC14.Weather.RMCWeatherSystem))]
+[Access(typeof(SharedRMCFlammableSystem))]
 public sealed partial class TileFireComponent : Component
 {
     [DataField(required: true), AutoNetworkedField]
@@ -32,8 +29,6 @@ public sealed partial class TileFireComponent : Component
 
     [DataField, AutoNetworkedField]
     public TimeSpan BigFireDuration = TimeSpan.FromSeconds(0.5);
-
-    public TileFireVisuals? LastVisualStage;
 }
 
 [Serializable, NetSerializable]

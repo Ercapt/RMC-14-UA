@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Xenonids.Destrain;
 using Content.Shared.Actions.Components;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
@@ -9,7 +8,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._RMC14.Xenonids.Evolution;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
-[Access(typeof(XenoEvolutionSystem), typeof(XenoDestrainSystem))]
+[Access(typeof(XenoEvolutionSystem))]
 public sealed partial class XenoEvolutionComponent : Component
 {
     [DataField, AutoNetworkedField]
@@ -61,15 +60,8 @@ public sealed partial class XenoEvolutionComponent : Component
     public SoundSpecifier EvolutionReadySound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/xeno_evolveready.ogg", AudioParams.Default.WithVolume(-6));
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier RaffleWonSound = new SoundPathSpecifier("/Audio/Effects/newplayerping.ogg");
-
-    [DataField, AutoNetworkedField]
     public bool GotPopup;
 
     [DataField, AutoNetworkedField]
     public TimeSpan EvolutionJitterDuration = TimeSpan.FromSeconds(10);
-
-    /// When this xeno last reset its strain into this caste. Passed on to the next strain it picks.
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
-    public TimeSpan? LastDestrainAt;
 }

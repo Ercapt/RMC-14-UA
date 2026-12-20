@@ -32,11 +32,6 @@
   - type: RMCLoreExaminable
     content: rmc-lore-examniable-orbital-cannon
   - type: RMCMesonsNonviewable
-  - type: FixedIdentity
-    name: cm-chatsan-replacement-orbital-cannon
-    whitelist:
-      components:
-      - Xeno
 
 - type: entity
   parent: RMCOrbitalCannonDerelict
@@ -59,25 +54,14 @@
     mode: SnapgridCenter
   components:
   - type: Transform
-  - type: CollisionWake
+    anchored: true
   - type: Physics
-    bodyType: Dynamic
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.45,-0.45,0.45,0.45"
-        density: 100000
-        mask:
-        - ItemMask
-  - type: TileFrictionModifier
-    modifier: 10000
+    bodyType: Static
+    canCollide: false
   - type: Sprite
     sprite: _RMC14/Structures/almayer_props.rsi
     state: ob_fuel
     drawdepth: SmallObjects
-    noRot: true
   - type: Clickable
   - type: InteractionOutline
   - type: PowerLoaderGrabbable
@@ -85,11 +69,6 @@
     virtualLeft: RMCVirtualFuelLeft
   - type: Item
   - type: OrbitalCannonFuel
-  - type: FixedIdentity
-    name: cm-chatsan-replacement-orbital-cannon-fuel
-    whitelist:
-      components:
-      - Xeno
 
 - type: entity
   abstract: true
@@ -99,25 +78,14 @@
     mode: SnapgridCenter
   components:
   - type: Transform
-  - type: CollisionWake
+    anchored: true
   - type: Physics
-    bodyType: Dynamic
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.45,-0.45,0.45,0.45"
-        density: 100000
-        mask:
-        - ItemMask
-  - type: TileFrictionModifier
-    modifier: 10000
+    bodyType: Static
+    canCollide: false
   - type: Sprite
     sprite: _RMC14/Structures/almayer_props.rsi
     state: ob_warhead1
     drawdepth: SmallObjects
-    noRot: true
   - type: OrbitalCannonWarhead
   - type: Clickable
   - type: InteractionOutline
@@ -125,11 +93,6 @@
     virtualRight: RMCVirtualWarheadRight
     virtualLeft: RMCVirtualWarheadLeft
   - type: Item
-  - type: FixedIdentity
-    name: cm-chatsan-replacement-orbital-cannon-shell
-    whitelist:
-      components:
-      - Xeno
 
 - type: entity
   parent: RMCOrbitalCannonWarheadBase
@@ -139,7 +102,6 @@
   components:
   - type: Sprite
     state: ob_warhead_1
-    noRot: true
   - type: OrbitalCannonWarhead
     explosion: RMCOrbitalCannonExplosionExplosive
 
@@ -151,7 +113,6 @@
   components:
   - type: Sprite
     state: ob_warhead_2
-    noRot: true
   - type: OrbitalCannonWarhead
     explosion: RMCOrbitalCannonExplosionIncendiary
 
@@ -163,7 +124,6 @@
   components:
   - type: Sprite
     state: ob_warhead_3
-    noRot: true
   - type: OrbitalCannonWarhead
     explosion: RMCOrbitalCannonExplosionCluster
 
@@ -176,14 +136,14 @@
   - type: WarpPoint
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/Other/aegis.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: aegisob
   - type: TacticalMapTracked
-    factions: [UNMC, RMCXeno]
+  - type: XenoMapTracked
+  - type: MarineMapTracked
   - type: Sprite
     sprite: _RMC14/Structures/ob_warhead_aegis.rsi
     state: ob_warhead_aegis
-    noRot: true
   - type: OrbitalCannonWarhead
     explosion: RMCOrbitalCannonExplosionAegis
     isAegis: true
@@ -223,19 +183,19 @@
   - type: OrbitalCannonExplosion
     steps:
     - type: RMCOBXenoTunnel
-      total: 2578
-      slope: 42.50
-      max: 120
-      delay: 0
+      total: 5000
+      slope: 1500
+      max: 200
+      delay: 1
     - type: RMCOBXenoTunnel
-      total: 26280
-      slope: 2.92
-      max: 60
+      total: 50000
+      slope: 10
+      max: 90
       delay: 0.3
     - type: RMCOBXenoTunnel
-      total: 26280
-      slope: 2.92
-      max: 60
+      total: 50000
+      slope: 10
+      max: 90
       delay: 0.6
       explosionEffect: RMCExplosionEffectClusterOB
   - type: WarpPoint
@@ -302,9 +262,9 @@
   - type: OrbitalCannonExplosion
     steps:
     - type: RMCOBXenoTunnel
-      total: 579
-      slope: 16.20
-      max: 32
+      total: 6500
+      slope: 100
+      max: 350
       delay: 1
       times: 75
       timesPer: 3

@@ -5,9 +5,9 @@ using Content.Server.Speech;
 
 namespace Content.Server._RMC14.Speech.EntitySystems;
 
-public sealed partial class VulpkaninAccentSystem : EntitySystem
+public sealed class VulpkaninAccentSystem : EntitySystem
 {
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
     public override void Initialize()
     {

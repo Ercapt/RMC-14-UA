@@ -2,6 +2,7 @@ using Content.Shared.Database;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.EntityEffects.Effects;
 
@@ -23,8 +24,8 @@ public sealed partial class AreaReactionEffect : EventEntityEffect<AreaReactionE
     /// <summary>
     /// The entity prototype that will be spawned as the effect.
     /// </summary>
-    [DataField("prototypeId", required: true)]
-    public EntProtoId PrototypeId = default!;
+    [DataField("prototypeId", required: true, customTypeSerializer:typeof(PrototypeIdSerializer<EntityPrototype>))]
+    public string PrototypeId = default!;
 
     /// <summary>
     /// Sound that will get played when this reaction effect occurs.

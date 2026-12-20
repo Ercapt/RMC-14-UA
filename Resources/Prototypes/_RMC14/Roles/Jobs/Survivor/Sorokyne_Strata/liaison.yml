@@ -1,27 +1,13 @@
 - type: job
   parent: [ RMCJobRibbonBase, CMSurvivorCorporate ] # Halcyon CL shouldn't spawn with WY badges
-  id: CMJobSurvivorHalcyonDynamicsLiaison # todo RMC14 forever cursed with a name typo without a database migration
-  name: rmc-job-name-survivor-halcyon-liaison
-  description: rmc-job-description-survivor-corporate # Due to role inheritance
-  startingGear: RMCGearSurvivorHalcyonLiaison
+  id: CMJobSurvivorHalcyonDynamicsLiaison
+  name: rmc-job-name-survivor-halcyon-dynamics-liaison
+  description: cm-job-description-survivor
+  startingGear: RMCGearSurvivorHalcyonDynamicsLiaison
   accessGroups:
   - ColonistCorporate
-  spawnMenuRoleName: Halcyon Liaison (Sorokyne Survivor)
+  spawnMenuRoleName: Halcyon Dynamics Liaison (Sorokyne Survivor)
   icon: "RMCJobIconHalcyonExec"
-  ranks:
-    RMCRankHalcyonExecutiveSpecialist:
-    - !type:RoleTimeRequirement
-      role: CMJobSurvivorCorporate
-      time: 630000 # 175 hours
-    RMCRankHalcyonSeniorExecutive:
-    - !type:RoleTimeRequirement
-      role: CMJobSurvivorCorporate
-      time: 252000 # 70 hours
-    RMCRankHalcyonExecutive:
-    - !type:RoleTimeRequirement
-      role: CMJobSurvivorCorporate
-      time: 90000 # 25 hours
-    RMCRankHalcyonJuniorExecutive: []
   special:
   - !type:AddComponentSpecial
     components:
@@ -39,7 +25,7 @@
     - type: Skills
       preset: RMCSkillPresetSurvivor
     - type: EquipSurvivorPreset
-      preset: RMCGearSurvivorPresetHalcyonLiaison
+      preset: RMCGearSurvivorPresetHalcyonDynamicsLiaison
     - type: RMCSurvivor
     - type: MotionDetectorTracked
     - type: NpcFactionMember
@@ -52,7 +38,7 @@
 
 - type: startingGear
   parent: RMCGearSurvivorBase
-  id: RMCGearSurvivorHalcyonLiaison
+  id: RMCGearSurvivorHalcyonDynamicsLiaison
   equipment:
     id: RMCIDCardHalcyon
     jumpsuit: RMCJumpsuitLiaisonBrownTie
@@ -65,12 +51,11 @@
     back:
     - CMSheetMetal20
     - RMCMaskGasSPP
-    - RMCBusinessCardHolderFilled
 
 - type: entity
   parent: CMSpawnPointJobBase
-  id: RMCSpawnPointSurvivorHalcyonLiaison
-  name: halcyon liaison spawn point
+  id: RMCSpawnPointSurvivorHalcyonDynamicsLiaison
+  name: halcyon dynamics liaison spawn point
   components:
   - type: SpawnPoint
     job_id: CMSurvivor
@@ -81,8 +66,8 @@
 
 - type: entity
   parent: RMCSurvivorPresetCivilian
-  id: RMCGearSurvivorPresetHalcyonLiaison
-  name: halcyon liaison preset
+  id: RMCGearSurvivorPresetHalcyonDynamicsLiaison
+  name: halcyon dynamics liaison preset
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityPreset

@@ -74,6 +74,3 @@ rmc-flare-gun-examine = Останній вистрілений сигнальн
 
 expendable-light-starshell-ash-empty-name = перегорівший попіл зіркового снаряду
 expendable-light-starshell-ash-empty-desc = Вигорівші залишки зіркового снаряду.
-rmc-heavy-revolver-buildup = Нам важко втриматися на ногах!
-rmc-heavy-revolver-knockdown = Сильний удар вибиває нас з балансу!
-

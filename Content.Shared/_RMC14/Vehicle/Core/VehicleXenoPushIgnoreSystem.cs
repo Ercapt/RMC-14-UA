@@ -4,9 +4,9 @@ using Robust.Shared.Physics.Events;
 
 namespace Content.Shared._RMC14.Vehicle;
 
-public sealed partial class VehicleXenoPushIgnoreSystem : EntitySystem
+public sealed class VehicleXenoPushIgnoreSystem : EntitySystem
 {
-    [Dependency] private INetManager _net = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     public override void Initialize()
     {

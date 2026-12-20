@@ -2,8 +2,7 @@
 rmc-rangefinder-header = [bold]СПРОЩЕНІ КООРДИНАТИ ЦІЛІ[/bold]
 rmc-rangefinder-longitude = [font size=28]ДОВГОТА : {$x},[/font]
 rmc-rangefinder-latitude = [font size=28]ШИРОТА : {$y}[/font]
-rmc-rangefinder-copy-coordinates = Скопіювати координати
-rmc-rangefinder-examine = {CAPITALIZE($item)} має останні координати: ДОВГОТА {$x}, ШИРОТА {$y}
+rmc-rangefinder-examine = {$item} має останні координати: ДОВГОТА {$x}, ШИРОТА {$y}
 rmc-rangefinder-orbital-bombardment = Орбітальне Бомбардування
 
 rmc-laser-designator-out-of-range = Ви не можете бачити так далеко!

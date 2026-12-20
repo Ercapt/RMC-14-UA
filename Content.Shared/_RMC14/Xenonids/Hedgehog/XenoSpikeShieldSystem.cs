@@ -1,4 +1,6 @@
+using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Shields;
+using Content.Shared._RMC14.Xenonids.Energy;
 using Content.Shared._RMC14.Xenonids.Projectile;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
@@ -11,18 +13,18 @@ using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Hedgehog;
 
-public sealed partial class XenoSpikeShieldSystem : EntitySystem
+public sealed class XenoSpikeShieldSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private XenoShieldSystem _shield = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly XenoShieldSystem _shield = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<XenoSpikeShieldComponent, XenoShieldHitEvent>(OnHedgehogShieldDamage);
+        SubscribeLocalEvent<XenoSpikeShieldComponent, DamageModifyAfterResistEvent>(OnHedgehogShieldDamage, before: [typeof(XenoShieldSystem)]);
     }
 
     public override void Update(float frameTime)
@@ -41,13 +43,13 @@ public sealed partial class XenoSpikeShieldSystem : EntitySystem
         }
     }
 
-    private void OnHedgehogShieldDamage(Entity<XenoSpikeShieldComponent> ent, ref XenoShieldHitEvent args)
+    private void OnHedgehogShieldDamage(Entity<XenoSpikeShieldComponent> ent, ref DamageModifyAfterResistEvent args)
     {
-        if (args.Shield.Shield != XenoShieldSystem.ShieldType.Hedgehog)
+        if (!TryComp<XenoShieldComponent>(ent, out var shield) || !shield.Active || shield.Shield != XenoShieldSystem.ShieldType.Hedgehog)
             return;
 
         // Fire hedgehog spikes when shield is hit by projectiles
-        if (HasComp<ProjectileComponent>(args.Event.Tool))
+        if (HasComp<ProjectileComponent>(args.Tool))
         {
             _xenoProjectile.TryShoot(
                     ent.Owner,

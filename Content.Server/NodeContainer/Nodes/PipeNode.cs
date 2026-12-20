@@ -180,12 +180,10 @@ namespace Content.Server.NodeContainer.Nodes
                 }
             }
 
-            if (!xform.Anchored || grid == null || xform.GridUid is not { } gridUid)
+            if (!xform.Anchored || grid == null)
                 yield break;
 
-            var mapSystem = entMan.System<SharedMapSystem>();
-            var gridEnt = new Entity<MapGridComponent>(gridUid, grid);
-            var pos = mapSystem.TileIndicesFor(gridEnt, xform.Coordinates);
+            var pos = grid.TileIndicesFor(xform.Coordinates);
 
             for (var i = 0; i < PipeDirectionHelpers.PipeDirections; i++)
             {
@@ -194,7 +192,7 @@ namespace Content.Server.NodeContainer.Nodes
                 if (!CurrentPipeDirection.HasDirection(pipeDir))
                     continue;
 
-                foreach (var pipe in LinkableNodesInDirection(pos, pipeDir, gridEnt, nodeQuery, mapSystem))
+                foreach (var pipe in LinkableNodesInDirection(pos, pipeDir, grid, nodeQuery))
                 {
                     yield return pipe;
                 }
@@ -204,10 +202,10 @@ namespace Content.Server.NodeContainer.Nodes
         /// <summary>
         ///     Gets the pipes that can connect to us from entities on the tile or adjacent in a direction.
         /// </summary>
-        private IEnumerable<PipeNode> LinkableNodesInDirection(Vector2i pos, PipeDirection pipeDir, Entity<MapGridComponent> grid,
-            EntityQuery<NodeContainerComponent> nodeQuery, SharedMapSystem mapSystem)
+        private IEnumerable<PipeNode> LinkableNodesInDirection(Vector2i pos, PipeDirection pipeDir, MapGridComponent grid,
+            EntityQuery<NodeContainerComponent> nodeQuery)
         {
-            foreach (var pipe in PipesInDirection(pos, pipeDir, grid, nodeQuery, mapSystem))
+            foreach (var pipe in PipesInDirection(pos, pipeDir, grid, nodeQuery))
             {
                 if (pipe.NodeGroupID == NodeGroupID
                     && pipe.CurrentPipeLayer == CurrentPipeLayer
@@ -221,12 +219,12 @@ namespace Content.Server.NodeContainer.Nodes
         /// <summary>
         ///     Gets the pipes from entities on the tile adjacent in a direction.
         /// </summary>
-        protected IEnumerable<PipeNode> PipesInDirection(Vector2i pos, PipeDirection pipeDir, Entity<MapGridComponent> grid,
-            EntityQuery<NodeContainerComponent> nodeQuery, SharedMapSystem mapSystem)
+        protected IEnumerable<PipeNode> PipesInDirection(Vector2i pos, PipeDirection pipeDir, MapGridComponent grid,
+            EntityQuery<NodeContainerComponent> nodeQuery)
         {
             var offsetPos = pos.Offset(pipeDir.ToDirection());
 
-            foreach (var entity in mapSystem.GetAnchoredEntities(grid, offsetPos))
+            foreach (var entity in grid.GetAnchoredEntities(offsetPos))
             {
                 if (!nodeQuery.TryGetComponent(entity, out var container))
                     continue;

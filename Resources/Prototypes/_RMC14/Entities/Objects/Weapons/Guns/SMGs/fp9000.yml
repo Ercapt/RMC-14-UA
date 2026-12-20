@@ -73,9 +73,6 @@
           - RMCAttachmentExtendedBarrel
           - RMCAttachmentExtendedCompensator
           - RMCAttachmentRecoilCompensator
-        random:
-        - RMCAttachmentExtendedBarrel
-        - RMCAttachmentRecoilCompensator
       rmc-aslot-rail:
         locked: true
         startingAttachable: RMCAttachmentFP9000Scope
@@ -86,8 +83,6 @@
         whitelist:
           tags:
           - RMCAttachmentLaserSight
-        random:
-        - RMCAttachmentLaserSight
   - type: AttachableHolderVisuals
     offsets:
       rmc-aslot-rail: 0.06, .15
@@ -230,7 +225,7 @@
   - type: Tag
     tags:
     - Cartridge
-    - RMCCartridge57x28mmFP9000
+    - RMCBullet57x28mmFP9000
   - type: CartridgeAmmo
     proto: RMCBullet57x28mmFP9000
 
@@ -251,3 +246,6 @@
 
 - type: Tag
   id: RMCCartridge57x28mmFP9000
+
+- type: Tag
+  id: RMCBullet57x28mmFP9000

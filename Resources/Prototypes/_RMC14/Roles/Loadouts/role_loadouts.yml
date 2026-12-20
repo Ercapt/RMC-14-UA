@@ -54,7 +54,6 @@
   points: 10 # Mriya. 7 в оригіналі
   groups:
   - MarineLeatherBackpack
-  - FlightCrewPilotRMC
   - HeadwearRMC
   - EyewearRMC
   - MasksRMC
@@ -80,7 +79,6 @@
   points: 10 # Mriya. 7 в оригіналі
   groups:
   - MarineLeatherBackpack
-  - FlightCrewPilotRMC
   - HeadwearRMC
   - EyewearRMC
   - MasksRMC
@@ -155,7 +153,7 @@
   points: 15 # Mriya. 7 в оригіналі
   groups:
   - MRCOVisor # Mriya
-  - MarineSecureBackpack
+  - MarineLeatherBackpack
   - CommandingOfficerIDRMC
   - CommandingOfficerWeaponRMC
   - CommandingOfficerRoleSpecificRMC
@@ -612,14 +610,12 @@
   groups:
   - ProvostSecurityBackpack
   - ProvostRoleSpecificOuterwearRMC
-  - ProvostWeaponRMC
-  - ProvostRoleSpecificHeadRMC
   - HeadwearRMC
   - EyewearRMC
   - MasksRMC
   - HelmetGarbsRMC
   - AccessoriesRMC
-  - WatchesCommandingOfficerRMC
+  - WatchesBasicRMC
   - PaperworkRMC
   - RecreationalRMC
   - PlushiesRMC
@@ -792,7 +788,6 @@
   points: 15 # Mriya. 7 в оригіналі
   groups:
   - ExecutiveSecurityGuardBackpack
-  - BodyguardRoleSpecificRMC
   - HeadwearRMC
   - EyewearRMC
   - MasksRMC
@@ -869,15 +864,16 @@
   points: 15 # Mriya. 7 в оригіналі
   groups:
   - SynthGenRMC
-  - SynthUniformRMC
-  - SynthUniformAccessoriesRMC
-  - SynthOuterwearRMC
   - SynthBackpackRMC
-  - HeadwearRMC
-  - MasksRMC
+  - SynthHeadwearRMC
+  - SynthGlassesRMC
+  - SynthMasksRMC
   - HelmetGarbsRMC
   - AccessoriesRMC
   - WatchesSynthRMC
+  - SynthUniformRMC
+  - SynthUniformAccessoriesRMC
+  - SynthSuitsRMC
   - PaperworkRMC
   - RecreationalRMC
   - PlushiesRMC
@@ -962,7 +958,6 @@
   id: JobRMCSyntheticColony
   points: 15 # Mriya. 7 в оригіналі
   groups:
-  - SynthGenRMC
   - EyewearRMC
   - MasksRMC
   - PaperworkRMC
@@ -1103,7 +1098,6 @@
   - MasksRMCPVE
   - HelmetGarbsRMCPVE
   - AccessoriesRMCPVE
-  - WatchesBasicRMC
   - PlushiesRMC
   - WeaponsRMC
   - RMCLoadoutGroupPins
@@ -1118,7 +1112,6 @@
   - MasksRMCPVE
   - HelmetGarbsRMCPVE
   - AccessoriesRMCPVE
-  - WatchesBasicRMC
   - PlushiesRMC
   - WeaponsRMC
   - RMCLoadoutGroupPins
@@ -1133,7 +1126,6 @@
   - MasksRMCPVE
   - HelmetGarbsRMCPVE
   - AccessoriesRMCPVE
-  - WatchesBasicRMC
   - PlushiesRMC
   - WeaponsRMC
   - RMCLoadoutGroupPins
@@ -1148,7 +1140,6 @@
   - MasksRMCPVE
   - HelmetGarbsRMCPVE
   - AccessoriesRMCPVE
-  - WatchesBasicRMC
   - PlushiesRMC
   - WeaponsRMC
   - RMCLoadoutGroupPins
@@ -1163,7 +1154,6 @@
   - MasksRMCPVE
   - HelmetGarbsRMCPVE
   - AccessoriesRMCPVE
-  - WatchesBasicRMC
   - PlushiesRMC
   - WeaponsRMC
   - RMCLoadoutGroupPins
@@ -1177,7 +1167,6 @@
   - MasksRMCPVE
   - HelmetGarbsRMCPVE
   - AccessoriesRMCPVE
-  - WatchesBasicRMC
   - PlushiesRMC
   - WeaponsRMC
   - RMCLoadoutGroupPins

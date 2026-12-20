@@ -15,15 +15,6 @@
     buckledAlertType: null
     buckleOffset: "0,0.48"
   - type: WeaponMount
-    placementRestrictions:
-    - radius: 0
-      blacklist:
-        components:
-        - RMCDeployableEquipment
-    - radius: 5
-      blacklist:
-        components:
-        - WeaponMount
   - type: Fixtures
     fixtures:
       mount:
@@ -86,8 +77,6 @@
     bodyType: Dynamic
   - type: RMCHealthExaminable
     speciesType: Mechanical
-  - type: RMCNightVisionVisible
-    priority: 1
 
 - type: entity
   parent: RMCBaseWeaponMount
@@ -103,7 +92,7 @@
   - type: RMCLungeProtection
   - type: DirectionalAttackBlocker
   - type: RMCLeapProtection
-    inherentStunDuration: 4
+    inherentStunDuration: 3
     fullProtection: true
   - type: WeaponMount
     fixedWeaponPrototype: "RMCSmartGunMountedStatic"
@@ -286,12 +275,6 @@
     canRotateWithoutTool: true
     mountOnDeploy: true
     mountExclusionAreaSize: 0
-    placementRestrictions:
-    - radius: 0
-      blacklist:
-        components:
-        - RMCDeployableEquipment
-        - WeaponMount
     barricadeExclusionAreaSize: 2
     assembleDelay: 2.5 # Mriya. 0.5 в оригіналі
     disassembleDelay: 5 # Mriya. 1.5 в оригіналі
@@ -305,13 +288,6 @@
     isLocked: true
   - type: Corrodible
     isCorrodible: true
-  - type: RMCRepairable
-    fuelUsed: 2
-  - type: FixedIdentity
-    name: cm-chatsan-word-replacement-m2c
-    whitelist:
-      components:
-      - Xeno
 
 - type: Tag
   id: ML66DMount

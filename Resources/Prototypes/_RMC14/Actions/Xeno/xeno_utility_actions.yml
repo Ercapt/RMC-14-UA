@@ -13,11 +13,6 @@
     range: 2
   - type: EntityTargetAction
     event: !type:XenoTransferPlasmaActionEvent
-    priorityWhitelist:
-      components:
-      - Xeno
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   parent: CMGuidebookActionXenoBase
@@ -43,11 +38,6 @@
   - type: EntityTargetAction
     event: !type:XenoTransferPlasmaActionEvent
       amount: 100
-    priorityWhitelist:
-      components:
-      - Xeno
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   id: ActionXenoTransferPlasmaHivelord
@@ -65,11 +55,6 @@
   - type: EntityTargetAction
     event: !type:XenoTransferPlasmaActionEvent
       amount: 200
-    priorityWhitelist:
-      components:
-      - Xeno
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   id: ActionXenoResinSurge
@@ -95,8 +80,6 @@
   - type: WorldTargetAction
     event: !type:XenoResinSurgeActionEvent
   - type: XenoResinSurgeAction
-  - type: ActionTargetNonHiveAlly
-    skip: true
 
 - type: entity
   parent: ActionXenoBase
@@ -113,9 +96,6 @@
     range: 7
   - type: EntityTargetAction
     event: !type:XenoRetrieveActionEvent
-    priorityWhitelist:
-      components:
-      - Xeno
   - type: XenoActionPlasma
     cost: 180
   - type: XenoActionEnergy
@@ -123,8 +103,6 @@
   - type: ActionCooldown
     cooldown: 10
   - type: ActionBlockIfResting
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   parent: CMGuidebookActionXenoBase
@@ -150,9 +128,6 @@
     range: 1.5
   - type: EntityTargetAction
     event: !type:XenoAidActionEvent
-    priorityWhitelist:
-      components:
-      - Xeno
   - type: XenoActionPlasma
     cost: 100
   - type: ActionBlockIfResting
@@ -162,8 +137,6 @@
     - ActionXenoAidRejuvenate
     cooldown: 10
   - type: RMCDazeableAction
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   parent: ActionXenoBase
@@ -182,9 +155,6 @@
   - type: EntityTargetAction
     event: !type:XenoAidActionEvent
       aidType: Ailments
-    priorityWhitelist:
-      components:
-      - Xeno
   - type: XenoActionPlasma
     cost: 100
   - type: ActionBlockIfResting
@@ -193,8 +163,6 @@
     ids:
     - ActionXenoAidHeal
     cooldown: 10
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 #- type: entity
 #  parent: ActionXenoBase
@@ -229,22 +197,6 @@
     useDelay: 1
   - type: InstantAction
     event: !type:HiveLeaderSquadActionEvent
-  - type: RMCInContainerAction
-
-- type: entity
-  parent: ActionXenoBase
-  id: ActionXenoHiveTeamMemberView
-  name: View My Fireteam
-  description: Opens a panel showing your fireteam leader and members.
-  components:
-  - type: Action
-    itemIconStyle: NoItem
-    icon:
-      sprite: _RMC14/Actions/xeno_actions.rsi
-      state: xeno_lead
-    useDelay: 1
-  - type: InstantAction
-    event: !type:HiveTeamMemberViewActionEvent
 
 - type: entity
   parent: ActionXenoBase
@@ -261,7 +213,6 @@
     useDelay: 3
   - type: InstantAction
     event: !type:HiveLeaderActionEvent
-  - type: RMCInContainerAction
 
 - type: entity
   parent: CMGuidebookActionXenoBase
@@ -311,11 +262,6 @@
       amount: 0
       targetPercentage: 0.75
       range: null
-    priorityWhitelist:
-      components:
-      - Xeno
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   parent: ActionXenoBase
@@ -333,12 +279,8 @@
     range: 2
   - type: EntityTargetAction
     event: !type:XenoApplySalveActionEvent
-    priorityWhitelist:
-      components:
-      - Xeno
+  - type: RMCDazeableAction
 #  - type: ActionBlockIfResting – Mriya. Можна під час відпочинку
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   parent: ActionXenoBase
@@ -359,11 +301,6 @@
       - type: RMCSlowdown
       - type: RMCSuperSlowdown
       - type: RMCRooted
-    priorityWhitelist:
-      components:
-      - Xeno
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   parent: ActionXenoBase
@@ -381,9 +318,6 @@
     range: 2
   - type: EntityTargetAction
     event: !type:XenoTailFountainActionEvent
-    priorityWhitelist:
-      components:
-      - MobState
 
 - type: entity
   parent: CMGuidebookActionXenoBase
@@ -410,11 +344,6 @@
     range: 8
   - type: EntityTargetAction
     event: !type:XenoTantrumActionEvent
-    priorityWhitelist:
-      components:
-      - Xeno
-  - type: ActionTargetNonHiveAlly
-    defer: true
 
 - type: entity
   parent: CMGuidebookActionXenoBase
@@ -442,7 +371,6 @@
     cost: 75
   - type: XenoActionPlasma
     cost: 300
-  - type: RMCDazeableAction
 
 - type: entity
   parent: CMGuidebookActionXenoBase
@@ -483,7 +411,6 @@
     event: !type:ActionXenoSpikeShieldEvent
   - type: ActionBlockIfResting
   - type: RMCDazeableAction
-  - type: RMCInContainerAction
 
 - type: entity
   parent: ActionXenoBase
@@ -499,13 +426,12 @@
     useDelay: 60
   - type: InstantAction
     event: !type:XenoBulwarkOfTheHiveActionEvent
-  - type: RMCDazeableAction
 
 - type: entity
   parent: ActionXenoBase
   id: ActionXenoDoom
   name: Рев Смерті (50)
-  description: Вимикає світло навколо вас на 10 секунд, а також уповільнює та послаблює ворогів, знищуючи всі лікувальні хімікати в них.
+  description: Вимикає світло навколо вас на 10 секунд, а також уповільнює та послаблює ворогів.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -517,29 +443,3 @@
     event: !type:XenoDoomActionEvent
   - type: XenoActionPlasma
     cost: 50
-
-- type: entity
-  parent: ActionXenoDoom
-  id: ActionXenoDoomBloodQueen
-  name: Doom (250)
-  components:
-  - type: XenoActionPlasma
-    cost: 250
-
-- type: entity
-  id: ActionXenoBloodDrain
-  parent: ActionXenoBase
-  name: Blood Drain (50)
-  description: Drain blood from a pulled host, giving the hive evolution points and healing you slightly.
-  components:
-  - type: Action
-    itemIconStyle: NoItem
-    icon:
-      sprite: _RMC14/Actions/xeno_actions.rsi
-      state: headbite
-  - type: TargetAction
-    range: 2
-  - type: EntityTargetAction
-    event: !type:XenoBloodDrainActionEvent
-  - type: ActionBlockIfResting
-  - type: XenoOffensiveAction

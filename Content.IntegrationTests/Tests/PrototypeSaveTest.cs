@@ -74,7 +74,7 @@ public sealed class PrototypeSaveTest
             prototypes.Add(prototype);
         }
 
-        var context = new TestEntityUidContext(seriMan);
+        var context = new TestEntityUidContext();
 
         await server.WaitAssertion(() =>
         {
@@ -86,7 +86,7 @@ public sealed class PrototypeSaveTest
                 //Iterate list of prototypes to spawn
                 foreach (var prototype in prototypes)
                 {
-                    uid = entityMan.SpawnAttachedTo(prototype.ID, testLocation);
+                    uid = entityMan.SpawnEntity(prototype.ID, testLocation);
                     context.Prototype = prototype;
 
                     // get default prototype data
@@ -186,9 +186,9 @@ public sealed class PrototypeSaveTest
         public string WritingComponent = string.Empty;
         public EntityPrototype? Prototype;
 
-        public TestEntityUidContext(ISerializationManager ser)
+        public TestEntityUidContext()
         {
-            SerializerProvider = new(ser);
+            SerializerProvider = new();
             SerializerProvider.RegisterSerializer(this);
         }
 

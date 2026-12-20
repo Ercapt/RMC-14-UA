@@ -5,7 +5,7 @@ namespace Content.Shared._RMC14.Intel.Tech;
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly partial record struct TechOption(
+public readonly record struct TechOption(
     string Name,
     string Description,
     int Cost,
@@ -16,6 +16,5 @@ public readonly partial record struct TechOption(
     List<object> Events,
     SpriteSpecifier.Rsi Icon,
     TimeSpan TimeLock,
-    bool Disabled = false,
-    Color? LinesColor = null
+    bool Disabled = false
 );

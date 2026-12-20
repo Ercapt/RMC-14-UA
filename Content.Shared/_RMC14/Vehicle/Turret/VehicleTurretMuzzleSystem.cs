@@ -8,10 +8,10 @@ using Robust.Shared.Maths;
 
 namespace Content.Shared._RMC14.Vehicle;
 
-public sealed partial class VehicleTurretMuzzleSystem : EntitySystem
+public sealed class VehicleTurretMuzzleSystem : EntitySystem
 {
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private VehicleTurretSystem _vehicleTurret = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly VehicleTurretSystem _vehicleTurret = default!;
 
     public override void Initialize()
     {

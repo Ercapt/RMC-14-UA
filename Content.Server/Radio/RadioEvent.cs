@@ -17,10 +17,8 @@ public readonly record struct RadioReceiveEvent(
     RadioChannelPrototype Channel,
     EntityUid RadioSource,
     MsgChatMessage ChatMsg,
-    ProtoId<LanguagePrototype> Language)
-{
-    public List<EntityUid>? SpeakerRelays { get; init; }
-}
+    ProtoId<LanguagePrototype> Language
+);
 // RMC14
 
 /// <summary>

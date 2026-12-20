@@ -3,9 +3,9 @@ using Content.Shared._RMC14.Hands;
 
 namespace Content.Shared._RMC14.Sprite;
 
-public abstract partial class SharedRMCSpriteSystem : EntitySystem
+public abstract class SharedRMCSpriteSystem : EntitySystem
 {
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {

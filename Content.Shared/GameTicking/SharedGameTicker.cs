@@ -10,15 +10,15 @@ using Robust.Shared.Audio;
 
 namespace Content.Shared.GameTicking
 {
-    public abstract partial class SharedGameTicker : EntitySystem
+    public abstract class SharedGameTicker : EntitySystem
     {
-        [Dependency] private IReplayRecordingManager _replay = default!;
-        [Dependency] private IGameTiming _gameTiming = default!;
+        [Dependency] private readonly IReplayRecordingManager _replay = default!;
+        [Dependency] private readonly IGameTiming _gameTiming = default!;
 
         // See ideally these would be pulled from the job definition or something.
         // But this is easier, and at least it isn't hardcoded.
         //TODO: Move these, they really belong in StationJobsSystem or a cvar.
-
+        [ValidatePrototypeId<JobPrototype>]
         public static readonly ProtoId<JobPrototype> FallbackOverflowJob = "CMRifleman";
 
         public const string FallbackOverflowJobName = "cm-job-name-rifleman";
@@ -268,8 +268,6 @@ namespace Content.Shared.GameTicking
         public RoundEndMessageEvent.RoundEndPlayerInfo[] Players { get; }
 
         public List<RoundEndMessageEvent.RoundEndAwardInfo> Awards { get; } = new();
-
-        public ResolvedSoundSpecifier? SoundOverride { get; set; } // Mriya Зомбі апдейт: дозволяє кастомні звуки
 
         public RoundEndAwardsEvent(RoundEndMessageEvent.RoundEndPlayerInfo[] players)
         {

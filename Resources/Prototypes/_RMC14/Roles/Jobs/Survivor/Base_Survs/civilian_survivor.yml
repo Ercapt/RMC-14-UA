@@ -2,7 +2,7 @@
   parent: RMCJobRibbonBase
   id: CMSurvivor
   name: cm-job-name-survivor
-  description: rmc-job-description-survivor-civilian
+  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivor
   requirements:
   - !type:DepartmentTimeRequirement
@@ -23,7 +23,6 @@
   supervisors: cm-job-supervisors-nobody
   accessGroups:
   - Colonist
-  roleWeight: 1
   special:
   - !type:AddComponentSpecial
     components:
@@ -271,5 +270,3 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivor
-  - type: EquipEntityPreset
-    preset: RMCSurvivorPresetCivilianOutfits

@@ -20,7 +20,7 @@
     - id: RMCPVEArmorCaseRoyalLight
 
 - type: entityTable
-  id: RMCClosetRCMSGOFill
+  id: RMCClosetRCMGPMGFill
   table: !type:AllSelector
     children:
     - id: RMCSmartGunRCMPVE

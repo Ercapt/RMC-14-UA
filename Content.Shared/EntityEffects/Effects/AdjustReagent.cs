@@ -3,6 +3,7 @@ using Content.Shared.Body.Prototypes;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.EntityEffects.Effects
 {
@@ -11,16 +12,16 @@ namespace Content.Shared.EntityEffects.Effects
         /// <summary>
         ///     The reagent ID to remove. Only one of this and <see cref="Group"/> should be active.
         /// </summary>
-        [DataField]
-        public ProtoId<ReagentPrototype>? Reagent = null;
+        [DataField(customTypeSerializer: typeof(PrototypeIdSerializer<ReagentPrototype>))]
+        public string? Reagent = null;
         // TODO use ReagentId
 
         /// <summary>
         ///     The metabolism group to remove, if the reagent satisfies any.
         ///     Only one of this and <see cref="Reagent"/> should be active.
         /// </summary>
-        [DataField]
-        public ProtoId<MetabolismGroupPrototype>? Group = null;
+        [DataField(customTypeSerializer: typeof(PrototypeIdSerializer<MetabolismGroupPrototype>))]
+        public string? Group = null;
 
         [DataField(required: true)]
         public FixedPoint2 Amount = default!;
@@ -35,20 +36,20 @@ namespace Content.Shared.EntityEffects.Effects
                 var amount = Amount;
                 amount *= reagentArgs.Scale;
 
-                if (Reagent is { } reagent)
+                if (Reagent != null)
                 {
-                    if (amount < 0 && reagentArgs.Source.ContainsPrototype(reagent))
-                        reagentArgs.Source.RemoveReagent(reagent, -amount);
+                    if (amount < 0 && reagentArgs.Source.ContainsPrototype(Reagent))
+                        reagentArgs.Source.RemoveReagent(Reagent, -amount);
                     if (amount > 0)
-                        reagentArgs.Source.AddReagent(reagent, amount);
+                        reagentArgs.Source.AddReagent(Reagent, amount);
                 }
-                else if (Group is { } group)
+                else if (Group != null)
                 {
                     var prototypeMan = IoCManager.Resolve<IPrototypeManager>();
                     foreach (var quant in reagentArgs.Source.Contents.ToArray())
                     {
                         var proto = prototypeMan.IndexReagent<ReagentPrototype>(quant.Reagent.Prototype);
-                        if (proto.Metabolisms != null && proto.Metabolisms.ContainsKey(group))
+                        if (proto.Metabolisms != null && proto.Metabolisms.ContainsKey(Group))
                         {
                             if (amount < 0)
                                 reagentArgs.Source.RemoveReagent(quant.Reagent, amount);
@@ -66,8 +67,7 @@ namespace Content.Shared.EntityEffects.Effects
 
         protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
         {
-            var reagentSystem = entSys.GetEntitySystem<RMCReagentSystem>();
-            if (Reagent is { } reagent && reagentSystem.TryIndex(reagent, out var reagentProto))
+            if (Reagent is not null && prototype.TryIndexReagent(Reagent, out ReagentPrototype? reagentProto))
             {
                 return Loc.GetString("reagent-effect-guidebook-adjust-reagent-reagent",
                     ("chance", Probability),
@@ -75,7 +75,7 @@ namespace Content.Shared.EntityEffects.Effects
                     ("reagent", reagentProto.LocalizedName),
                     ("amount", MathF.Abs(Amount.Float())));
             }
-            else if (Group is { } group && prototype.TryIndex(group, out MetabolismGroupPrototype? groupProto))
+            else if (Group is not null && prototype.TryIndex(Group, out MetabolismGroupPrototype? groupProto))
             {
                 return Loc.GetString("reagent-effect-guidebook-adjust-reagent-group",
                     ("chance", Probability),

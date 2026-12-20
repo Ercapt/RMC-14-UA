@@ -21,11 +21,11 @@
     soundsId: MRMothBodyEmotes
   - type: TypingIndicator
     proto: moth
-  - type: Vocal # Mriya
+  - type: Vocal
     sounds:
-      Male: MRMaleMoth
-      Female: MRFemaleMoth
-      Unsexed: MRMaleMoth
+      Male: RMCMaleMoth
+      Female: RMCFemaleMoth
+      Unsexed: RMCMaleMoth
   - type: DamageVisuals
     damageOverlayGroups:
       Brute:
@@ -99,9 +99,6 @@
     - map: [ "hooked" ]
       sprite: "_RMC14/Effects/xeno_spray_acid.rsi"
       state: hooked
-      visible: false
-    - map: [ "enum.ParatoxinVisualLayers.Base" ]
-      sprite: "_RMC14/Effects/paratoxin_effect.rsi"
       visible: false
     - map: [ "enum.NewPlayerLayers.Layer" ]
       visible: false

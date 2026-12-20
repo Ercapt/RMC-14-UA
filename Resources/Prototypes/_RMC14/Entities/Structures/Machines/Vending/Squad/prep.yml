@@ -2,7 +2,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechGuns
-  name: КолМорТех стійка зброї та боєприпасів КМПОН
+  name: КолМорТех стійка для зброї та боєприпасів КМПОН
   description: Автоматизована стійка з видачі зброї та боєприпасів для морських піхотинців КМПОН.
   components:
   - type: AccessReader
@@ -32,7 +32,7 @@
       - id: RMCWeaponRifleM54C
         amount: 30
         recommended: true
-    - name: Набої для Основної Зброї
+    - name: Набої Для Основної Зброї
       entries:
       - id: RMCBoxShotgunFlechette
         amount: 4
@@ -46,7 +46,7 @@
         amount: 25
       - id: CMMagazineRifleM54C
         amount: 25
-    - name: Друга Зброя
+    - name: Пістолети
       entries:
       - id: RMCWeaponPistolM77Empty
         amount: 25
@@ -58,7 +58,7 @@
         amount: 25
       - id: RMCWeaponPistolM82FEmpty
         amount: 10
-    - name: Набої для Другої Зброї
+    - name: Набої Для Пістолетів
       entries:
       - id: CMMagazinePistolM77AP
         amount: 25
@@ -68,7 +68,7 @@
         amount: 25
       - id: RMCMagazinePistolM13
         amount: 25
-    - name: Оснащення для Зброї
+    - name: Оснащення Для Зброї
       entries:
       - id: RMCAttachmentM63StockCollapsible
         amount: 10
@@ -89,7 +89,7 @@
       - id: CMPackFlare
         amount: 10
         recommended: true
-    - name: Коробки з Магазинами
+    - name: Magazine Boxes
       hasBoxes: true
       jobs:
       - CMQuartermaster
@@ -118,7 +118,7 @@
         box: CMMagazinePistolM1984
       - id: RMCBoxMagazinePistolM13
         box: RMCMagazinePistolM13
-    - name: Коробки з Набоями
+    - name: Ammunition Boxes
       hasBoxes: true
       jobs:
       - CMQuartermaster
@@ -148,14 +148,14 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechSurplus
-  name: КолМорТех стійка додаткового спорядження КМПОН
+  name: КолМорТех стійка для додаткового спорядження КМПОН
   description: Автоматизована стійка з видачі додаткового спорядження для морських піхотинців КМПОН.
   components:
   - type: AccessReader
     access:
     - [ "CMAccessMarinePrep" ]
   - type: Sprite
-    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/clothing_surplus.rsi
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/clothing.rsi
   - type: CMAutomatedVendor
     canManualRestock: true
     access:
@@ -341,7 +341,7 @@
       - id: RMCGlassesMarineRpgOld
         amount: 10
       - id: RMCHelmetGarbGasmask
-        name: інтегрований протигаз М5
+        name: інтегрований противогаз М5
         amount: 10
       - id: RMCHelmetGarbNetting
         name: бойова сітка
@@ -349,11 +349,9 @@
       - id: RMCHelmetGarbRainCover
         name: чохол від дощу
         amount: 10
-      # Mriya start. Повернення пончо
       - id: RMCPoncho
-        name: пончо КМПОН
+        name: UNMC poncho
         amount: 10
-      # Mriya end
       - id: RMCHelmetGarbGunOil
         name: масло для зброї
         amount: 15
@@ -391,8 +389,8 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechMunitions
-  name: КолМорТех стійка особливої амуніції КМПОН
-  description: Автоматизована стійка для особливої та додаткової амуніції.
+  name: КолМорТех стійка для особливої додаткової амуніції КМПОН
+  description: Автоматизована стійка для особливої та додаткової амунції.
   components:
   - type: AccessReader
     access:
@@ -407,7 +405,7 @@
     - "CMAccessRequisitions"
     hackable: true
     sections:
-    - name: Бронебійна Амуніція
+    - name: Бронебійні Набої
       entries:
       - id: CMMagazineRifleM4SPRAP
         amount: 4
@@ -425,17 +423,17 @@
         amount: 2
       - id: RMCMagazinePistolM13Ext
         amount: 4
-    - name: Спеціальна Амуніція
+    - name: Спеціальні Набої
       entries:
       - id: RMCMagazineSmartGun
         amount: 1
-      - id: RMCSpeedLoader44Heavy
-        amount: 2
+      #- id: CMSpeedLoaderM44Heavy
+      #  amount: 2
       - id: RMCSpeedLoader44Marksman
         amount: 2
       - id: RMCMagazinePistolM1984AP
         amount: 2
-    - name: Додаткова Амуніція
+    - name: Додадкові Набої
       entries:
       - id: CMMagazinePistolMK80
         amount: 6
@@ -459,7 +457,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechUtilities
-  name: КолМорТех стійка додаткового обладнання КМПОН
+  name: КолМорТех стійка для додаткового обладнання КМПОН
   description: Автоматизована стійка для додаткового обладнання. Доступна кожному морпіху.
   components:
   - type: AccessReader
@@ -525,8 +523,6 @@
         name: чохол для мачете (Повний)
         amount: 5
       - id: RMCBinoculars
-        amount: 1
-      - id: RMCOverwatchCameraTripod
         amount: 1
       - id: CMFoldingBarricadesMB6x3
         amount: 2
@@ -608,8 +604,8 @@
         amount: 2
       - id: RMCAttachmentMiniFlamethrower
         amount: 2
-      - id: RMCAttachmentXMVESG1FlamerNozzle
-        amount: 2
+#      - id: CMAttachmentXMVESG1FlamerNozzle
+#        amount: 2
       - id: RMCAttachmentU7UnderbarrelShotgun
         amount: 2
       - id: RMCAttachmentUnderbarrelExtinguisher

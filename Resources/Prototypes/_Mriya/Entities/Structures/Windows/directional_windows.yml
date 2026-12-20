@@ -4,5 +4,6 @@
   id: MMCWindowUltraDirectionalUnmeltable
   suffix: Мрія. Неплавибильне
   components:
-  - type: Corrodible
-    isCorrodible: false
+  - type: RemoveComponents
+    components:
+    - type: Corrodible

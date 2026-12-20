@@ -13,32 +13,32 @@ namespace Content.Shared.Roles;
 public sealed partial class JobPrototype : IInheritingPrototype, ICMSpecific
 {
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<JobPrototype>))]
-    public string[]? Parents { get; private set; }
+    public string[]? Parents { get; }
 
     [NeverPushInheritance]
     [AbstractDataField]
-    public bool Abstract { get; private set; }
+    public bool Abstract { get; }
 
     [DataField]
-    public bool IsCM { get; private set; }
+    public bool IsCM { get; }
 
     [DataField]
-    public bool HasSquad;
+    public readonly bool HasSquad;
 
     [DataField]
-    public bool HasIcon = true;
+    public readonly bool HasIcon = true;
 
     [DataField]
-    public bool Hidden;
+    public readonly bool Hidden;
 
     [DataField]
-    public int? OverwatchSortPriority;
+    public readonly int? OverwatchSortPriority;
 
     [DataField]
-    public bool OverwatchShowName;
+    public readonly bool OverwatchShowName;
 
     [DataField]
-    public LocId? OverwatchRoleName { get; private set; }
+    public readonly string? OverwatchRoleName;
 
     /// <summary>
     /// Should this job have rank preferences appear in the preferences menu?
@@ -47,19 +47,16 @@ public sealed partial class JobPrototype : IInheritingPrototype, ICMSpecific
     public bool SetRankPreference { get; private set; } = false;
 
     [DataField]
-    public string? SpawnMenuRoleName;
-
-    [ViewVariables(VVAccess.ReadOnly)]
-    public string? SpawnMenuRoleNameLocalized => SpawnMenuRoleName is { } ? Loc.GetString(SpawnMenuRoleName) : null;
+    public readonly string? SpawnMenuRoleName;
 
     [DataField]
-    public string? NewToJobInfo;
+    public readonly string? NewToJobInfo;
 
     [DataField]
-    public Dictionary<ProtoId<RankPrototype>, HashSet<JobRequirement>?>? Ranks;
+    public readonly Dictionary<ProtoId<RankPrototype>, HashSet<JobRequirement>?>? Ranks;
 
     [DataField]
-    public Dictionary<RMCPlaytimeMedalType, EntProtoId>? Medals;
+    public readonly Dictionary<RMCPlaytimeMedalType, EntProtoId>? Medals;
 
     [DataField]
     public float RoleWeight;
@@ -97,8 +94,5 @@ public sealed partial class JobPrototype : IInheritingPrototype, ICMSpecific
     /// Starting gear that is given when the map has a certain camoflage enabled.
     /// </summary>
     [DataField]
-    public Dictionary<CamouflageType, ProtoId<StartingGearPrototype>>? CamouflageStartingGear;
-
-    [DataField]
-    public LocId? FirstDeploymentAssignment;
+    public readonly Dictionary<CamouflageType, ProtoId<StartingGearPrototype>>? CamouflageStartingGear;
 }

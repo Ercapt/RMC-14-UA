@@ -3,9 +3,9 @@ using Content.Shared._RMC14.Xenonids.Parasite;
 
 namespace Content.Shared._RMC14.Xenonids;
 
-public sealed partial class VictimInfectedEmoteSystem : EntitySystem
+public sealed class VictimInfectedEmoteSystem : EntitySystem
 {
-    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private readonly ChatSystem _chat = default!;
 
     public override void Initialize()
     {

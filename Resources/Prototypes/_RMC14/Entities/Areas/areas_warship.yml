@@ -1495,7 +1495,6 @@
   - type: Area
     noTunnel: true
     unweedable: true
-    excludeFromTacticalMap: true
   - type: Sprite
     color: "#FF0000"
 

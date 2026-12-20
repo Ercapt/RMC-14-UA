@@ -5,9 +5,9 @@ using Robust.Shared.Map;
 
 namespace Content.Server._RMC14.Fluids;
 
-public sealed partial class RMCSpraySystem : SharedRMCSpraySystem
+public sealed class RMCSpraySystem : SharedRMCSpraySystem
 {
-    [Dependency] private SpraySystem _spray = default!;
+    [Dependency] private readonly SpraySystem _spray = default!;
 
     public override void Spray(EntityUid entity, EntityUid user, MapCoordinates mapcoord, bool hitUser = false)
     {

@@ -4,9 +4,9 @@ using Robust.Shared.Map;
 
 namespace Content.Server._RMC14.Hands;
 
-public sealed partial class ServerRMCHandsSystem : RMCHandsSystem
+public sealed class ServerRMCHandsSystem : RMCHandsSystem
 {
-    [Dependency] private HandsSystem _hands = default!;
+    [Dependency] private readonly HandsSystem _hands = default!;
 
     public override void ThrowHeldItem(EntityUid player, EntityCoordinates coordinates, float minDistance = 0.1f)
     {

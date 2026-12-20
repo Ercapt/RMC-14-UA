@@ -162,13 +162,10 @@ public partial class SharedBodySystem
             UpdateMovementSpeed(bodyEnt);
             Dirty(bodyEnt, bodyEnt.Comp);
 
-            // RMC14
-            // Don't knock a mob down when it leaves the client's PVS and its legs unload.
-            if (!_timing.ApplyingState && !bodyEnt.Comp.LegEntities.Any())
+            if (!bodyEnt.Comp.LegEntities.Any())
             {
                 Standing.Down(bodyEnt);
             }
-            // RMC14
         }
     }
 

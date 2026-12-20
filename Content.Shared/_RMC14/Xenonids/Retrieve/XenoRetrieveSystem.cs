@@ -8,7 +8,6 @@ using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Coordinates;
 using Content.Shared.DoAfter;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
@@ -17,28 +16,27 @@ using Content.Shared.Standing;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Retrieve;
 
-public sealed partial class XenoRetrieveSystem : EntitySystem
+public sealed class XenoRetrieveSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
-    [Dependency] private SharedXenoHiveSystem _hive = default!;
-    [Dependency] private LineSystem _line = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private SharedRMCEmoteSystem _rmcEmote = default!;
-    [Dependency] private RMCSizeStunSystem _rmcSize = default!;
-    [Dependency] private StandingStateSystem _standing = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
+    [Dependency] private readonly LineSystem _line = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private readonly RMCSizeStunSystem _rmcSize = default!;
+    [Dependency] private readonly StandingStateSystem _standing = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
 
     public override void Initialize()
     {
@@ -81,8 +79,7 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
             size > xeno.Comp.SizeLimit &&
             _mobState.IsAlive(target) &&
             !HasComp<XenoRestingComponent>(target) &&
-            !_standing.IsDown(target) &&
-            !HasComp<XenoRestingComponent>(target))
+            !_standing.IsDown(target))
         {
             var msg = Loc.GetString("rmc-xeno-retrieve-too-big", ("target", target));
             _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
@@ -107,6 +104,10 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
 
         if (_doAfter.TryStartDoAfter(doAfter))
         {
+            var selfMsg = Loc.GetString("rmc-xeno-retrieve-start-self", ("target", target));
+            var othersMsg = Loc.GetString("rmc-xeno-retrieve-start-others", ("user", xeno), ("target", target));
+            _popup.PopupPredicted(selfMsg, othersMsg, xeno, xeno);
+
             foreach (var visual in xeno.Comp.Visuals)
             {
                 QueueDel(visual);
@@ -177,26 +178,9 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
         _physics.ApplyLinearImpulse(target, impulse, body: physics);
         _physics.SetBodyStatus(target, physics, BodyStatus.InAir);
 
-        var selfMessage = Loc.GetString("rmc-xeno-retrieve-finish-self", ("target", target));
-        _popup.PopupClient(selfMessage, xeno, xeno);
-
-        var others = Filter.PvsExcept(xeno).Recipients;
-        foreach (var other in others)
-        {
-            if (other.AttachedEntity is not { } otherEnt)
-                continue;
-
-            if (otherEnt == target)
-            {
-                var targetMessage = Loc.GetString("rmc-xeno-retrieve-finish-target", ("user", xeno));
-                _popup.PopupEntity(targetMessage, xeno, otherEnt);
-            }
-            else
-            {
-                var otherMessage = Loc.GetString("rmc-xeno-retrieve-finish-others", ("user", Identity.Name(xeno, EntityManager, otherEnt)), ("target", Identity.Name(target, EntityManager, otherEnt)));
-                _popup.PopupEntity(otherMessage, xeno, otherEnt);
-            }
-        }
+        var selfMsg = Loc.GetString("rmc-xeno-retrieve-finish-user", ("target", target));
+        var othersMsg = Loc.GetString("rmc-xeno-retrieve-finish-others", ("user", xeno), ("target", target));
+        _popup.PopupPredicted(selfMsg, othersMsg, xeno, xeno);
         _audio.PlayPredicted(xeno.Comp.Sound, xeno, xeno);
     }
 

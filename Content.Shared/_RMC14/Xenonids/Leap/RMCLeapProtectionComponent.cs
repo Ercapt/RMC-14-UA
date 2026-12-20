@@ -8,12 +8,10 @@ namespace Content.Shared._RMC14.Xenonids.Leap;
 public sealed partial class RMCLeapProtectionComponent : Component
 {
     /// <summary>
-    ///     NOT actual duration
-    ///     This value = CM's apply_effect(value) x 2
-    ///     This value typically scaled further by RMCStatusEffectSystem.
+    ///     How long the leaping entity should be stunned for when blocked.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan StunDuration = TimeSpan.FromSeconds(2);
+    public TimeSpan StunDuration = TimeSpan.FromSeconds(3);
 
     /// <summary>
     ///     The sound to make when a leap is blocked.
@@ -25,9 +23,7 @@ public sealed partial class RMCLeapProtectionComponent : Component
     };
 
     /// <summary>
-    ///     NOT actual duration
-    ///     This value = CM's apply_effect(value) x 2
-    ///     This value typically scaled further by RMCStatusEffectSystem.
+    ///     How long the leaping entity should be stunned for when blocked.
     ///     Only set this if the entity has inherent leap protection.
     /// </summary>
     [DataField, AutoNetworkedField]

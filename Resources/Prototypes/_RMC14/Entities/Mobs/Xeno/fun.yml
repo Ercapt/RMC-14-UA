@@ -86,10 +86,8 @@
     - ActionXenoRetrieveEgg
     - ActionXenoParasiteReserve
     tier: 0
-    hudOffset: -0.45,-0.03
+    hudOffset: -0.15,-0.03
     oldHudOffset: -0.2,-0.03 # Mriya. Старі/наші версії спрайтів
-    hudRankIconScale: 0.85
-    hudRankIconOffset: 0.06,0.15
     contributesToVictory: false
     countedInSlots: false
     unlockAt: 0
@@ -117,13 +115,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      200: Dead
-  - type: RMCGibOnDeath
-    gibChance: 0.5 # Mriya. 1 в оригіналі
-  - type: RMCSpawnEntitiesOnGib
-    entities:
-    - RMCDecalSpawnerGibsLesserDrone
-    - RMCGibEffectXenoLesserDrone
+      200: Dead # TODO RMC14 gib on death
   - type: XenoConstruction
   - type: XenoNurturing
   - type: XenoParasiteThrower
@@ -155,7 +147,7 @@
     prefix: lesser
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: lesser_carrier
   - type: Evasion
     evasion: 10
@@ -191,6 +183,12 @@
   - type: FixedIdentity
     name: rmc-lesser-carrier
   # Mriya start. Більше не адмеме, наші фікси
+  - type: RMCGibOnDeath
+    gibChance: 0.5
+  - type: RMCSpawnEntitiesOnGib
+    entities:
+    - RMCDecalSpawnerGibsLesserDrone
+    - RMCGibEffectXenoLesserDrone
   - type: Butcherable
     spawned:
     - id: MRFoodMeatXeno
@@ -208,7 +206,6 @@
   - type: RemoveComponents
     components:
     - type: CanBeLarvaQueued
-    - type: SSDIndicator
   - type: FiremanCarriable
     canThrow: true
     carrierWhitelist:
@@ -217,7 +214,4 @@
   - type: MriyaOldSprite # Старі/наші версії спрайтів
     normalSprite: _RMC14/Mobs/Xenonids/Extras/lesser_carrier.rsi
     oldSprite: _Mriya/Mobs/OldXenonids/LesserDrone/lesser_carrier.rsi
-  - type: RMCSpeciesSlowdownModifier # Сповільнення від крику квіни
-    slowModifier: 3.5 # Сповільнення на ~55% (там піздець, а не формула під капотом)
-    durationMultiplier: 0.625 # 8 в базі, 5 в результаті
   # Mriya end

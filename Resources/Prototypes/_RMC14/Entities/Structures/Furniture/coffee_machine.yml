@@ -1,8 +1,8 @@
 - type: entity
   parent: BaseStructureDynamic
   id: RMCCoffeeMachine
-  name: кавомашина
-  description: Сучасний електричний пристрій для повністю автоматичного заварювання будь-якої кави, яку ви тільки можете забажати! На жаль, панель вибору схоже не працює та воно постійно готує американо без молока... Смачного! # Mriya
+  name: coffee machine
+  description: A coffee machine
   components:
   - type: RMCCoffeeMachine
     reagent: RMCCoffee
@@ -11,11 +11,10 @@
   - type: ItemSlots
     slots:
       coffee_machine_slot:
-        name: Кавомашина # Mriya. Переклад
+        name: Coffee Machine
         whitelist:
           tags:
           - DrinkGlass
-          - DrinkCup
   - type: ContainerContainer
     containers:
       coffee_machine_slot: !type:ContainerSlot {}
@@ -37,11 +36,13 @@
     fixtures:
       fix1:
         shape:
-          !type:PhysShapeAabb
-          bounds: "-0.10,-0.10,0.10,0.10"
-        density: 500
+          !type:PhysShapeCircle
+          radius: 0.03
+        density: 155
         mask:
-        - TabletopMachineMask
+        - MachineMask
+        layer:
+        - MobMask
   - type: Damageable
     damageContainer: StructuralMarine
     damageModifierSet: StructuralMarine

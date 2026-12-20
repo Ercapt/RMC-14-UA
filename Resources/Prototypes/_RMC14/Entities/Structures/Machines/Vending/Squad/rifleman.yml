@@ -3,7 +3,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechEquipment
-  name: КолМорТех автоматизована стійка спорядження Стрільця
+  name: КолМорТех автоматизована стійка морпіхотного спорядження Стрільця
   description: Автоматизована стійка, під'єднана до величезного сховища зі стандартним спорядженням Стрільця морської піхоти.
   components:
   - type: AccessReader
@@ -12,7 +12,6 @@
   - type: Sprite
     sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/equipment.rsi
   - type: CMAutomatedVendor
-    pointsType: RFNVenderPoints
     sections:
     - name: Стандартне Спорядження
       takeAll: CMStandard
@@ -128,7 +127,7 @@
         points: 15
       - id: RMCBoxClaymoreMineFilled
         points: 20
-    - name: Особлива Амуніція
+    - name: Особливі Набої
       entries:
       - id: CMMagazineRifleM4SPRAP
         points: 10
@@ -142,12 +141,12 @@
         points: 10
       - id: CMMagazineRifleM54CExt
         points: 10
-    - name: Амуніція для Другої Зброї
+    - name: Набої Для Пістолетів
       entries:
       - id: RMCMagazinePistolM13Ext
         points: 6
-      - id: RMCSpeedLoader44Heavy
-        points: 10
+      #- id: M44 Heavy Speedloader
+      #  points: 10
       - id: RMCSpeedLoader44Marksman
         points: 10
       - id: RMCMagazinePistolM1984HP
@@ -217,8 +216,6 @@
         points: 15
       - id: RMCWhistle
         points: 5
-      - id: RMCGlassesMedicalHUDGlassesOld
-        points: 15
     - name: Біноклі
       entries:
       - id: RMCBinoculars
@@ -227,7 +224,7 @@
         points: 10
       - id: RMCLaserDesignator
         points: 15
-    - name: Візори для Шолома
+    - name: Візори Для Шолома
       entries:
       - id: RMCVisorMedical
         points: 15

@@ -61,7 +61,7 @@
       RMCSkillSpecialistWeapons: 2
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: peacekeeper
   - type: Hands
   - type: Puller
@@ -78,7 +78,6 @@
     - German
     - Chinese
     - Spanish
-    - Hindi
     - MREnglish
     - SignLanguage
     - Xeno
@@ -90,7 +89,6 @@
     - German
     - Chinese
     - Spanish
-    - Hindi
     - MREnglish
     - SignLanguage
     - Xeno
@@ -116,7 +114,8 @@
   - type: TacMapMarineAlert
   - type: TacticalMapUser
     actionId: RMCActionOpenTacticalMapGhost
-    allChannels: true
+    marines: true
+    xenos: true
     liveUpdate: true
   - type: ShowMarineIcons
     factions:

@@ -1934,7 +1934,7 @@ entities:
         - node:
             angle: 4.71238898038469 rad
             color: '#FF3B3BFF'
-            id: RMCDecalAlmayerSGO0
+            id: RMCDecalTSEGPMG
           decals:
             1158: -56,-12
         - node:
@@ -11515,14 +11515,14 @@ entities:
     - type: Transform
       pos: 0.5,1.5
       parent: 1
-- proto: CMSpawnPointRCMPVESmartGunner
+- proto: CMSpawnPointRCMPVEGPMGGunner
   entities:
   - uid: 792
     components:
     - type: Transform
       pos: 1.5,1.5
       parent: 1
-- proto: CMSpawnPointRCMPVEMedicalTechnician
+- proto: CMSpawnPointRCMPVEMedicalAssistant
   entities:
   - uid: 793
     components:
@@ -31439,7 +31439,7 @@ entities:
     - type: Transform
       pos: -19.5,-4.5
       parent: 1
-- proto: RMCClosetRCMSGOGear
+- proto: RMCClosetRCMGPMGGear
   entities:
   - uid: 4463
     components:

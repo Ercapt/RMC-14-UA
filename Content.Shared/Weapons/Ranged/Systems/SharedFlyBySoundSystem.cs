@@ -11,9 +11,9 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
-public abstract partial class SharedFlyBySoundSystem : EntitySystem
+public abstract class SharedFlyBySoundSystem : EntitySystem
 {
-    [Dependency] private FixtureSystem _fixtures = default!;
+    [Dependency] private readonly FixtureSystem _fixtures = default!;
 
     public const string FlyByFixture = "fly-by";
 
@@ -34,7 +34,7 @@ public abstract partial class SharedFlyBySoundSystem : EntitySystem
         // _fixtures.TryCreateFixture(uid, shape, FlyByFixture, collisionLayer: (int) CollisionGroup.MobMask, hard: false, body: body);
     }
 
-    private void OnShutdown(EntityUid uid, FlyBySoundComponent component, ref ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, FlyBySoundComponent component, ComponentShutdown args)
     {
         if (!TryComp<PhysicsComponent>(uid, out var body) ||
             MetaData(uid).EntityLifeStage >= EntityLifeStage.Terminating)

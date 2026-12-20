@@ -4,7 +4,7 @@
     children:
     - id: CMBootsBrownFilled
     - id: CMJumpsuitSPP
-    - id: RMCHeadsetSPPPVE
+    - id: RMCHeadsetSPP
 
 - type: entityTable
   id: RMCClosetSPPSLFill

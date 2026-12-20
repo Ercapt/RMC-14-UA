@@ -5,9 +5,6 @@
   components:
   - type: PresetIdCard
     job: CMHEFAShrapnelsworn
-  - type: ItemIFF
-    factions:
-    - FactionHEFA
 
 - type: entity
   parent: RMCIDCardHEFAShrapnelsworn

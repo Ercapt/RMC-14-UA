@@ -12,12 +12,12 @@ using System.Linq;
 
 namespace Content.Shared.Implants;
 
-public abstract partial class SharedSubdermalImplantSystem : EntitySystem
+public abstract class SharedSubdermalImplantSystem : EntitySystem
 {
-    [Dependency] private SharedActionsSystem _actionsSystem = default!;
-    [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private TagSystem _tag = default!;
-    [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private readonly SharedActionsSystem _actionsSystem = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
 
     public const string BaseStorageId = "storagebase";
 
@@ -53,7 +53,7 @@ public abstract partial class SharedSubdermalImplantSystem : EntitySystem
                 if (_tag.HasTag(implant, MicroBombTag))
                 {
                     _container.Remove(implant, implantContainer);
-                    QueueDel(implant);
+                    PredictedQueueDel(implant);
                 }
             }
         }
@@ -91,7 +91,7 @@ public abstract partial class SharedSubdermalImplantSystem : EntitySystem
     /// Add a list of implants to a person.
     /// Logs any implant ids that don't have <see cref="SubdermalImplantComponent"/>.
     /// </summary>
-    public void AddImplants(EntityUid uid, IEnumerable<EntProtoId> implants)
+    public void AddImplants(EntityUid uid, IEnumerable<String> implants)
     {
         foreach (var id in implants)
         {
@@ -109,7 +109,7 @@ public abstract partial class SharedSubdermalImplantSystem : EntitySystem
     public EntityUid? AddImplant(EntityUid uid, String implantId)
     {
         var coords = Transform(uid).Coordinates;
-        var ent = SpawnAttachedTo(implantId, coords);
+        var ent = Spawn(implantId, coords);
 
         if (TryComp<SubdermalImplantComponent>(ent, out var implant))
         {

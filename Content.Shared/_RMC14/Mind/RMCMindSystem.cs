@@ -5,9 +5,9 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Mind;
 
-public sealed partial class RMCMindSystem : EntitySystem
+public sealed class RMCMindSystem : EntitySystem
 {
-    [Dependency] private SharedRMCPvsSystem _rmcPvs = default!;
+    [Dependency] private readonly SharedRMCPvsSystem _rmcPvs = default!;
 
     public override void Initialize()
     {

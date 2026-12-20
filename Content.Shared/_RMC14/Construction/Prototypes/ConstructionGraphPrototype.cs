@@ -8,12 +8,12 @@ namespace Content.Shared.Construction.Prototypes;
 public sealed partial class ConstructionGraphPrototype : IInheritingPrototype, ICMSpecific
 {
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<ConstructionGraphPrototype>))]
-    public string[]? Parents { get; private set; }
+    public string[]? Parents { get; }
 
     [NeverPushInheritance]
     [AbstractDataField]
-    public bool Abstract { get; private set; }
+    public bool Abstract { get; }
 
     [DataField]
-    public bool IsCM { get; private set; }
+    public bool IsCM { get; }
 }

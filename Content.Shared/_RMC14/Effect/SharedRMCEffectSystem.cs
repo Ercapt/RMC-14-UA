@@ -2,9 +2,9 @@
 
 namespace Content.Shared._RMC14.Effect;
 
-public abstract partial class SharedRMCEffectSystem : EntitySystem
+public abstract class SharedRMCEffectSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {

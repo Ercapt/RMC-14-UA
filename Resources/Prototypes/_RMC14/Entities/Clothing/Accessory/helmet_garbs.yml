@@ -251,30 +251,13 @@
       sprite: _RMC14/Objects/Clothing/HelmetGarb/cartridge.rsi
       state: helmet
 
-- type: entity
-  parent: RMCHelmetGarbBase
-  id: RMCHelmetGarbXM43E1
-  name: 10x99mm XM43E1 casing pipe
-  description: The XM43E1 was an experimental weapons platform briefly fielded by the UNMC and We-Ya PMC teams. It was manufactured by AEGIS Armaments at a weapons facility. Unfortunately the project had its funding pulled alongside the M5 integrated gasmask program. This spent casing has been converted into a pipe, but there is too much tar in the mouthpiece for it to be useable.
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/HelmetGarb/bullet_pipe.rsi
-    state: icon
-  - type: Item
-    sprite: _RMC14/Objects/Clothing/HelmetGarb/bullet_pipe.rsi
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/HelmetGarb/bullet_pipe.rsi
-      state: helmet
-
-
 # Visors
 
 - type: entity
   parent: RMCHelmetGarbBase
   id: RMCHelmetGarbGasmask
-  name: інтегрований протигаз М5
-  description: Виробництво було припинено КМПОН, коли з'ясувалося, що не кожен боєць носить шолом 24/7. Якби це дивно не звучало – ця новина звела Вище Командування ОН у повний ступор.
+  name: інтегрований противогаз М5
+  description: Виробництво було припинено КМПОН, коли з’ясувалося, що не кожен боєць носить шолом 24/7. Якби це дивно не звучало – ця новина звела Вище Командування ОН у повний ступор.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/HelmetGarb/Gasmasks/gasmask.rsi
@@ -289,7 +272,7 @@
 - type: entity
   parent: RMCHelmetGarbGasmask
   id: RMCHelmetGarbGasmaskDesert
-  name: пустельний інтегрований протигаз М5
+  name: пустельний інтегрований противогаз М5
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/HelmetGarb/Gasmasks/gasmask_desert.rsi
@@ -305,7 +288,7 @@
 - type: entity
   parent: RMCHelmetGarbGasmask
   id: RMCHelmetGarbGasmaskJungle
-  name: джунглевий інтегрований протигаз М5
+  name: джунглевий інтегрований противогаз М5
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/HelmetGarb/Gasmasks/gasmask_jungle.rsi
@@ -320,7 +303,7 @@
 - type: entity
   parent: RMCHelmetGarbGasmask
   id: RMCHelmetGarbGasmaskUrban
-  name: міський інтегрований протигаз М5
+  name: міський інтегрований противогаз М5
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/HelmetGarb/Gasmasks/gasmask_urban.rsi
@@ -594,36 +577,4 @@
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/HelmetGarb/movie_ticket.rsi
-      state: helmet
-
-- type: entity
-  parent: RMCHelmetGarbBase
-  id: RMCHelmetGarbRabbitsFoot
-  name: Rabbit's Foot
-  description: Lucky for you, but not the rabbit, didn't really do it much good.
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/HelmetGarb/rabbitsfoot.rsi
-    state: icon
-  - type: Item
-    sprite: _RMC14/Objects/Clothing/HelmetGarb/rabbitsfoot.rsi
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/HelmetGarb/rabbitsfoot.rsi
-      state: helmet
-
-- type: entity
-  parent: RMCHelmetGarbBase
-  id: RMCHelmetGarbPestSpray
-  name: insect repellent
-  description: A store-brand insect repellent, to keep any variety of pest or mosquito away from you.
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/HelmetGarb/pestspray.rsi
-    state: icon
-  - type: Item
-    sprite: _RMC14/Objects/Clothing/HelmetGarb/pestspray.rsi
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/HelmetGarb/pestspray.rsi
       state: helmet

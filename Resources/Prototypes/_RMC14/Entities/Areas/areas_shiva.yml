@@ -110,7 +110,6 @@
     noTunnel: true
     unweedable: true
     weatherEnabled: false
-    excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaShivaInteriorOob

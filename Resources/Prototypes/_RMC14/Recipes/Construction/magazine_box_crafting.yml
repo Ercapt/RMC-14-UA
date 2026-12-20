@@ -273,18 +273,6 @@
   iconColor: "#727e90"
   objectType: Item
 
-- type: construction
-  parent: RMC
-  name: Magazine Box (M44 Heavy)
-  id: RMCBoxMagazineRevolverM44HeavyEmpty
-  graph: RMCBoxMagazine
-  startNode: start
-  targetNode: RMCBoxMagazineRevolverM44HeavyEmpty
-  category: construction-category-cm-box-magazine
-  description: A box for holding many heavy speedloaders with a carrying handle.
-  iconColor: "#727e90"
-  objectType: Item
-
 # M13
 - type: construction
   parent: RMC
@@ -725,8 +713,8 @@
         amount: 1
         doAfter: 0.25
 
-    # CR16
-    - to: RMCBoxMagazineRifleCR16Empty
+    # M16
+    - to: RMCBoxMagazineRifleM16Empty
       steps:
       - material: RMCSheetCardboard
         amount: 1
@@ -779,11 +767,6 @@
         amount: 1
         doAfter: 0.25
     - to: RMCBoxMagazineRevolverM44MarksmanEmpty
-      steps:
-      - material: RMCSheetCardboard
-        amount: 1
-        doAfter: 0.25
-    - to: RMCBoxMagazineRevolverM44HeavyEmpty
       steps:
       - material: RMCSheetCardboard
         amount: 1
@@ -951,9 +934,9 @@
   - node: RMCBoxBulletsPistolAPEmpty
     entity: RMCBoxBulletsPistolAPEmpty
 
-  # CR16
-  - node: RMCBoxMagazineRifleCR16Empty
-    entity: RMCBoxMagazineRifleCR16Empty
+  # M16
+  - node: RMCBoxMagazineRifleM16Empty
+    entity: RMCBoxMagazineRifleM16Empty
 
   # M1984
   - node: RMCBoxMagazinePistolM1984Empty
@@ -980,8 +963,6 @@
     entity: RMCBoxMagazineRevolverM44Empty
   - node: RMCBoxMagazineRevolverM44MarksmanEmpty
     entity: RMCBoxMagazineRevolverM44MarksmanEmpty
-  - node: RMCBoxMagazineRevolverM44HeavyEmpty
-    entity: RMCBoxMagazineRevolverM44HeavyEmpty
 
   # Nailgun
   - node: RMCBoxMagazineSMGNailgunEmpty

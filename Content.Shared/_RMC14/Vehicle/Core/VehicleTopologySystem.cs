@@ -78,10 +78,10 @@ public readonly record struct VehicleMountedFlamerProvider(
     RMCFlamerAmmoProviderComponent FlamerAmmo,
     int ExtraSlots);
 
-public sealed partial class VehicleTopologySystem : EntitySystem
+public sealed class VehicleTopologySystem : EntitySystem
 {
-    [Dependency] private SharedContainerSystem _containers = default!;
-    [Dependency] private ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private readonly SharedContainerSystem _containers = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
 
     private readonly List<VehicleMountedSlot> _internalSlotsBuffer = new();
 

@@ -23,40 +23,10 @@
   price: 100
 
 - type: contactStoreEntry
-  id: MRContactStorePlantedFlagExtendedRange
-  proto: RMCPlantedFlagExtendedRange
+  id: MRContactStoreKitEngineering
+  proto: RMCKitEngineering
   category: MRContactStoreEngineering
-  price: 100
-
-- type: contactStoreEntry
-  id: MRContactStorePlantedFlagWarbanner
-  proto: RMCPlantedFlagWarbanner
-  category: MRContactStoreEngineering
-  price: 100
-
-- type: contactStoreEntry
-  id: MRContactStorePlantedFlag
-  proto: RMCPlantedFlag
-  category: MRContactStoreEngineering
-  price: 100
-
-- type: contactStoreEntry
-  id: MRContactStoreSteel
-  proto: CMSheetMetal50
-  category: MRContactStoreEngineering
-  price: 25
-
-- type: contactStoreEntry
-  id: MRContactStorePlasteel
-  proto: CMSheetPlasteel50
-  category: MRContactStoreEngineering
-  price: 25
-
-- type: contactStoreEntry
-  id: MRContactStoreBarbedWire
-  proto: BarbedWire15
-  category: MRContactStoreEngineering
-  price: 25
+  price: 50
 
 - type: contactStoreEntry
   id: MRContactStoreToolboxMechanical
@@ -69,12 +39,6 @@
   proto: CMPamphletEngineer
   category: MRContactStoreEngineering
   price: 100
-
-- type: contactStoreEntry
-  id: MRContactStorePamphletEngineer4
-  proto: RMCPamphletAdminEngineer4
-  category: MRContactStoreEngineering
-  price: 500
 
 - type: contactStoreEntry
   id: MRContactStoreMagazineSentry
@@ -135,33 +99,3 @@
   proto: RMCPowerCellHigh
   category: MRContactStoreEngineering
   price: 15
-
-- type: contactStoreEntry
-  id: MRContactStoreFulton
-  proto: RMCFulton20
-  category: MRContactStoreEngineering
-  price: 50
-
-- type: contactStoreEntry
-  id: MRContactStoreIntelDetector
-  proto: RMCIntelDetector
-  category: MRContactStoreEngineering
-  price: 50
-
-- type: contactStoreEntry
-  id: MRContactStoreFoldingBarricadesMB6x3
-  proto: CMFoldingBarricadesMB6x3
-  category: MRContactStoreEngineering
-  price: 50
-
-- type: contactStoreEntry
-  id: MRContactStoreBoxPackFlare
-  proto: RMCBoxPackFlare
-  category: MRContactStoreEngineering
-  price: 27
-
-- type: contactStoreEntry
-  id: MRContactStoreBoxPackFlareCAS
-  proto: RMCBoxPackFlareCAS
-  category: MRContactStoreEngineering
-  price: 27

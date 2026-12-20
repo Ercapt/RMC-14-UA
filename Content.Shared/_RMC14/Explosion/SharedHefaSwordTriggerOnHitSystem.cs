@@ -8,11 +8,11 @@ using Robust.Shared.Network;
 
 namespace Content.Shared._RMC14.Explosion;
 
-public abstract partial class SharedHefaSwordTriggerOnHitSystem : EntitySystem
+public abstract class SharedHefaSwordTriggerOnHitSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {

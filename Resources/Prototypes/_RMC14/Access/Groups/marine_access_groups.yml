@@ -17,7 +17,6 @@
   tags:
   - CMAccessMarinePrep
   - CMAccessFTLPrep
-  - CMAccessColonyEngineering # TODO RMC14 APC Access Wire
 
 - type: accessGroup
   id: WeaponSpec
@@ -51,7 +50,7 @@
   tags:
   - CMAccessMarinePrep
   - CMAccessCombatTechPrep
-  - CMAccessColonyEngineering #TODO RMC14 APC Access Wire
+  - CMAccessColonyEngineering
 
 # this exists because other squad members will have their own equipment vendors.
 - type: accessGroup

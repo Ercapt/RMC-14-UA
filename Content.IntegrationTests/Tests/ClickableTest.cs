@@ -61,7 +61,7 @@ namespace Content.IntegrationTests.Tests
 
             await server.WaitPost(() =>
             {
-                serverEnt = serverEntManager.SpawnAttachedTo(prototype, testMap.GridCoords);
+                serverEnt = serverEntManager.SpawnEntity(prototype, testMap.GridCoords);
                 serverEntManager.System<SharedTransformSystem>().SetWorldRotation(serverEnt, angle);
             });
 
